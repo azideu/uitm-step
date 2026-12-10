@@ -1,0 +1,299 @@
+import { useForm } from "@tanstack/react-form";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ChevronLeft, ChevronRight, Info, RotateCcw, Search } from "lucide-react";
+import { t as FlyerCard } from "./FlyerCard-C6CV8egG.js";
+import { n as Footer, t as Navbar } from "./Navbar-C98MClU9.js";
+import { i as UITM_CAMPUSES, u as shortCampusName } from "./uitm-Bz8psKgy.js";
+import { g as listTags, h as listGigs, i as Route } from "./router-BR9-dhBM.js";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+// src/routes/marketplace.tsx?tsr-split=component
+function MarketplacePage() {
+	const search = Route.useSearch();
+	const normalizedSearch = {
+		search: search.search ?? "",
+		campus: search.campus,
+		tag: search.tag ?? "",
+		page: search.page ?? 1
+	};
+	const navigate = useNavigate({ from: Route.fullPath });
+	const queryClient = useQueryClient();
+	const { currentUser } = Route.useRouteContext();
+	const { data: listings } = useSuspenseQuery({
+		queryKey: ["gigs", normalizedSearch],
+		queryFn: () => listGigs({ data: normalizedSearch })
+	});
+	const { data: tags } = useSuspenseQuery({
+		queryKey: ["tags"],
+		queryFn: () => listTags()
+	});
+	const filterForm = useForm({
+		defaultValues: {
+			search: search.search || "",
+			tag: search.tag || ""
+		},
+		onSubmit: async ({ value }) => {
+			await navigate({ search: (prev) => ({
+				...prev,
+				search: value.search.trim(),
+				tag: value.tag,
+				page: 1
+			}) });
+		}
+	});
+	const homeCampusLabel = currentUser ? shortCampusName(currentUser.campus) : "Shah Alam";
+	const isLocalActive = listings.effectiveCampusScope === "local" || listings.effectiveCampusScope.toLowerCase() === homeCampusLabel.toLowerCase();
+	const isAllActive = listings.effectiveCampusScope === "all";
+	const isSpecificBranch = !isLocalActive && !isAllActive;
+	async function setCampusFilter(nextCampus) {
+		await navigate({ search: (prev) => ({
+			...prev,
+			campus: nextCampus,
+			page: 1
+		}) });
+	}
+	async function setTagFilter(nextTag) {
+		filterForm.setFieldValue("tag", nextTag);
+		await navigate({ search: (prev) => ({
+			...prev,
+			tag: nextTag,
+			page: 1
+		}) });
+	}
+	async function resetAllFilters() {
+		filterForm.reset();
+		await navigate({ search: {
+			search: "",
+			campus: "all",
+			tag: "",
+			page: 1
+		} });
+	}
+	function goToPage(nextPage) {
+		const targetParams = {
+			...normalizedSearch,
+			page: nextPage
+		};
+		queryClient.prefetchQuery({
+			queryKey: ["gigs", targetParams],
+			queryFn: () => listGigs({ data: targetParams })
+		});
+		navigate({ search: (prev) => ({
+			...prev,
+			page: nextPage
+		}) });
+	}
+	const scopeSummary = isAllActive ? "across all 34 UiTM campuses" : `in ${listings.userCampusShort || listings.effectiveCampusScope}`;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "pinboard-surface flex min-h-screen flex-col text-[#14111D]",
+		children: [
+			/* @__PURE__ */ jsx(Navbar, { currentUser }),
+			/* @__PURE__ */ jsxs("main", {
+				className: "mx-auto w-full max-w-[1344px] flex-1 px-4 py-8 sm:px-6 lg:px-10",
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						className: "flex flex-col justify-between gap-4 md:flex-row md:items-end",
+						children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h1", {
+							className: "font-display text-3xl font-bold tracking-tight text-[#330066] sm:text-4xl",
+							children: "Student Marketplace"
+						}), /* @__PURE__ */ jsxs("p", {
+							className: "mt-1.5 text-sm text-[#4B3D60]",
+							children: [
+								/* @__PURE__ */ jsx("span", {
+									className: "font-mono font-bold text-[#330066] tabular-nums",
+									children: listings.total
+								}),
+								" ",
+								"verified listings ",
+								scopeSummary,
+								search.tag ? ` · tagged ${search.tag}` : "",
+								search.search ? ` · matching "${search.search}"` : ""
+							]
+						})] }), /* @__PURE__ */ jsxs("div", {
+							className: "flex flex-wrap items-center gap-2",
+							children: [/* @__PURE__ */ jsx("label", {
+								htmlFor: "branch-select",
+								className: "sr-only",
+								children: "Filter by specific UiTM branch"
+							}), /* @__PURE__ */ jsxs("select", {
+								id: "branch-select",
+								value: isSpecificBranch ? listings.effectiveCampusScope : "",
+								onChange: (e) => {
+									setCampusFilter(e.target.value || "all");
+								},
+								className: "h-10 rounded-lg border border-[#E2DAEE] bg-white px-3 text-xs font-semibold text-[#1B112B]",
+								children: [/* @__PURE__ */ jsx("option", {
+									value: "",
+									children: "Jump to any UiTM branch..."
+								}), UITM_CAMPUSES.map((c) => /* @__PURE__ */ jsxs("option", {
+									value: c.label,
+									children: [
+										c.label,
+										" (",
+										c.state,
+										")"
+									]
+								}, c.code))]
+							})]
+						})]
+					}),
+					/* @__PURE__ */ jsxs("form", {
+						onSubmit: (e) => {
+							e.preventDefault();
+							filterForm.handleSubmit();
+						},
+						className: "mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2DAEE] bg-white p-3 shadow-[0_6px_20px_-8px_rgba(51,0,102,0.1)]",
+						children: [
+							/* @__PURE__ */ jsxs("div", {
+								className: "flex min-w-[220px] flex-1 items-center gap-2 sm:flex-initial sm:basis-[340px]",
+								children: [/* @__PURE__ */ jsx(filterForm.Field, {
+									name: "search",
+									children: (field) => /* @__PURE__ */ jsxs("div", {
+										className: "relative flex-1",
+										children: [/* @__PURE__ */ jsx(Search, {
+											"aria-hidden": "true",
+											className: "pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#65577B]"
+										}), /* @__PURE__ */ jsx("input", {
+											type: "search",
+											value: field.state.value,
+											onChange: (e) => field.handleChange(e.target.value),
+											placeholder: "Search title, skill, or course...",
+											className: "h-10 w-full rounded-lg border border-[#E2DAEE] bg-[#FAF9FC] pr-3 pl-9 text-[13.5px] text-[#14111D] placeholder-[#65577B] focus:border-[#330066] focus:bg-white focus:outline-none"
+										})]
+									})
+								}), /* @__PURE__ */ jsx("button", {
+									type: "submit",
+									className: "h-10 cursor-pointer rounded-lg bg-[#330066] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#24004A]",
+									children: "Search"
+								})]
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								role: "group",
+								"aria-label": "Campus scope toggle",
+								className: "inline-flex rounded-lg border border-[#E2DAEE] bg-[#F2EFF7] p-0.5",
+								children: [/* @__PURE__ */ jsxs("button", {
+									type: "button",
+									onClick: () => void setCampusFilter(currentUser ? "local" : homeCampusLabel),
+									"aria-pressed": isLocalActive,
+									className: `cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${isLocalActive ? "bg-[#330066] text-white" : "text-[#4B3D60] hover:text-[#330066]"}`,
+									children: ["My Campus: ", homeCampusLabel]
+								}), /* @__PURE__ */ jsx("button", {
+									type: "button",
+									onClick: () => void setCampusFilter("all"),
+									"aria-pressed": isAllActive,
+									className: `cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${isAllActive ? "bg-[#330066] text-white" : "text-[#4B3D60] hover:text-[#330066]"}`,
+									children: "All 34 Campuses"
+								})]
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								role: "group",
+								"aria-label": "Skill tags",
+								className: "flex flex-wrap items-center gap-1.5",
+								children: [/* @__PURE__ */ jsx("button", {
+									type: "button",
+									onClick: () => void setTagFilter(""),
+									"aria-pressed": !search.tag,
+									className: `cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${!search.tag ? "border-[#330066] bg-[#330066] text-white" : "border-[#E2DAEE] bg-white text-[#1B112B] hover:border-[#330066]"}`,
+									children: "All"
+								}), tags.map((t) => {
+									const active = search.tag === t.name;
+									return /* @__PURE__ */ jsxs("button", {
+										type: "button",
+										onClick: () => void setTagFilter(active ? "" : t.name),
+										"aria-pressed": active,
+										className: `cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${active ? "border-[#330066] bg-[#330066] text-white" : "border-[#E2DAEE] bg-white text-[#1B112B] hover:border-[#330066]"}`,
+										children: [
+											t.name,
+											" ",
+											/* @__PURE__ */ jsx("span", {
+												className: `font-mono text-[10px] ${active ? "text-[#FFD700]" : "text-[#65577B]"}`,
+												children: t.gigCount
+											})
+										]
+									}, t.tagId);
+								})]
+							})
+						]
+					}),
+					listings.didFallbackToAll && /* @__PURE__ */ jsxs("div", {
+						className: "mt-4 flex items-center gap-2.5 rounded-lg border border-[#B89200]/40 bg-[#FFFBE8] px-4 py-2.5 text-xs font-medium text-[#330066]",
+						children: [/* @__PURE__ */ jsx(Info, { className: "h-4 w-4 shrink-0 text-[#8A6D00]" }), /* @__PURE__ */ jsxs("span", { children: [
+							"No active listings in ",
+							listings.userCampusShort,
+							" matched yet — automatically expanded to show all 34 campuses."
+						] })]
+					}),
+					listings.items.length === 0 ? /* @__PURE__ */ jsxs("div", {
+						className: "flyer-paper mx-auto mt-10 max-w-xl p-10 text-center",
+						children: [
+							/* @__PURE__ */ jsx("span", {
+								"aria-hidden": "true",
+								className: "tape-pin-left"
+							}),
+							/* @__PURE__ */ jsx("span", {
+								"aria-hidden": "true",
+								className: "tape-pin-right"
+							}),
+							/* @__PURE__ */ jsx("h2", {
+								className: "font-display text-2xl font-bold text-[#330066]",
+								children: "No matching student gigs found"
+							}),
+							/* @__PURE__ */ jsx("p", {
+								className: "mt-2 text-sm text-[#4B3D60]",
+								children: "Try clearing your search keyword, picking a different tag, or switching to All 34 Campuses."
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								className: "mt-6 flex flex-wrap justify-center gap-3",
+								children: [/* @__PURE__ */ jsxs("button", {
+									type: "button",
+									onClick: () => void resetAllFilters(),
+									className: "inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#330066] px-5 py-2.5 text-xs font-semibold text-white",
+									children: [/* @__PURE__ */ jsx(RotateCcw, { className: "h-3.5 w-3.5" }), "Reset All Filters"]
+								}), /* @__PURE__ */ jsx(Link, {
+									to: "/register",
+									className: "rounded-full border border-[#330066] bg-white px-5 py-2.5 text-xs font-semibold text-[#330066]",
+									children: "Offer This Skill"
+								})]
+							})
+						]
+					}) : /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("div", {
+						className: "pinboard-settle mt-8 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-4",
+						children: listings.items.map((gig) => /* @__PURE__ */ jsx(FlyerCard, { gig }, gig.gigId))
+					}), listings.totalPages > 1 && /* @__PURE__ */ jsxs("nav", {
+						"aria-label": "Marketplace pagination",
+						className: "mt-10 flex flex-wrap items-center justify-center gap-2",
+						children: [
+							/* @__PURE__ */ jsxs("button", {
+								type: "button",
+								disabled: listings.page <= 1,
+								onClick: () => goToPage(listings.page - 1),
+								className: "inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border border-[#E2DAEE] bg-white px-3 text-xs font-semibold text-[#330066] disabled:cursor-not-allowed disabled:opacity-40",
+								children: [/* @__PURE__ */ jsx(ChevronLeft, { className: "h-4 w-4" }), "Previous"]
+							}),
+							Array.from({ length: listings.totalPages }).map((_, idx) => {
+								const p = idx + 1;
+								const current = p === listings.page;
+								return /* @__PURE__ */ jsx("button", {
+									type: "button",
+									onClick: () => goToPage(p),
+									"aria-current": current ? "page" : void 0,
+									className: `h-9 min-w-[36px] cursor-pointer rounded-lg border px-3 font-mono text-xs font-bold tabular-nums transition-colors ${current ? "border-[#330066] bg-[#330066] text-white" : "border-[#E2DAEE] bg-white text-[#1B112B] hover:border-[#330066]"}`,
+									children: p
+								}, p);
+							}),
+							/* @__PURE__ */ jsxs("button", {
+								type: "button",
+								disabled: listings.page >= listings.totalPages,
+								onClick: () => goToPage(listings.page + 1),
+								className: "inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border border-[#E2DAEE] bg-white px-3 text-xs font-semibold text-[#330066] disabled:cursor-not-allowed disabled:opacity-40",
+								children: ["Next", /* @__PURE__ */ jsx(ChevronRight, { className: "h-4 w-4" })]
+							})
+						]
+					})] })
+				]
+			}),
+			/* @__PURE__ */ jsx(Footer, {})
+		]
+	});
+}
+export { MarketplacePage as component };

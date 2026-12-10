@@ -1,0 +1,2356 @@
+{
+  "tool": "comp-spec",
+  "version": 1,
+  "createdAt": "2026-12-10T01:47:04.703Z",
+  "comp": ".impeccable/mocks/comp-2.webp",
+  "warnings": [
+    "region masthead-bar: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region filter-bar: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region flyer-1-card: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region flyer-2-card: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region flyer-3-card: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region flyer-4-card: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region campus-strip-bar: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)"
+  ],
+  "uncoveredInkCells": [
+    "D2"
+  ],
+  "compSize": {
+    "width": 1344,
+    "height": 756
+  },
+  "aspect": 1.7778,
+  "orientation": "landscape",
+  "palette": [
+    {
+      "hex": "#f1f1f4",
+      "coverage": 0.9599
+    },
+    {
+      "hex": "#d4d1db",
+      "coverage": 0.0204
+    },
+    {
+      "hex": "#360862",
+      "coverage": 0.0079
+    },
+    {
+      "hex": "#abb1b0",
+      "coverage": 0.0063
+    },
+    {
+      "hex": "#2b3535",
+      "coverage": 0.0055
+    }
+  ],
+  "bands": [
+    {
+      "y": 0.0278,
+      "strength": 0.6389
+    },
+    {
+      "y": 0.0694,
+      "strength": 0.4758
+    },
+    {
+      "y": 0.0972,
+      "strength": 0.2332
+    },
+    {
+      "y": 0.1667,
+      "strength": 0.28
+    },
+    {
+      "y": 0.2083,
+      "strength": 0.2841
+    },
+    {
+      "y": 0.625,
+      "strength": 0.2944
+    },
+    {
+      "y": 0.6528,
+      "strength": 0.7786
+    },
+    {
+      "y": 0.6944,
+      "strength": 0.5157
+    },
+    {
+      "y": 0.7778,
+      "strength": 0.228
+    },
+    {
+      "y": 0.8056,
+      "strength": 0.414
+    },
+    {
+      "y": 0.9583,
+      "strength": 0.5286
+    }
+  ],
+  "regions": [
+    {
+      "id": "pinboard-linen-texture",
+      "kind": "texture",
+      "note": "Clean uncoated lavender-linen pinboard ground texture with subtle paper weave",
+      "grid": null,
+      "box": {
+        "x": 0.006,
+        "y": 0.2222,
+        "w": 0.0402,
+        "h": 0.0714
+      },
+      "px": {
+        "x": 8,
+        "y": 168,
+        "w": 54,
+        "h": 54
+      },
+      "aspect": 1,
+      "palette": [
+        {
+          "hex": "#e8e8f2",
+          "coverage": 1
+        }
+      ],
+      "detail": {
+        "energy": 0.499
+      },
+      "medium": "raster",
+      "plate": "assets/plates/pinboard-linen-texture.png",
+      "text": null
+    },
+    {
+      "id": "masthead-bar",
+      "kind": "chrome",
+      "note": "Top white utility masthead container spanning full width",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 0.1005
+      },
+      "px": {
+        "x": 0,
+        "y": 0,
+        "w": 1344,
+        "h": 76
+      },
+      "aspect": 17.6842,
+      "palette": [
+        {
+          "hex": "#f7f7f7",
+          "coverage": 0.921
+        },
+        {
+          "hex": "#370864",
+          "coverage": 0.0525
+        },
+        {
+          "hex": "#13161c",
+          "coverage": 0.0101
+        },
+        {
+          "hex": "#d9c4e7",
+          "coverage": 0.0088
+        },
+        {
+          "hex": "#8d8d91",
+          "coverage": 0.0077
+        }
+      ],
+      "detail": {
+        "energy": 32.0564
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": true
+      }
+    },
+    {
+      "id": "brand-emblem",
+      "kind": "image",
+      "note": "UiTM STEP purple-and-gold shield brand emblem",
+      "grid": null,
+      "parentId": "masthead-bar",
+      "box": {
+        "x": 0.0491,
+        "y": 0.0185,
+        "w": 0.0313,
+        "h": 0.0635
+      },
+      "px": {
+        "x": 66,
+        "y": 14,
+        "w": 42,
+        "h": 48
+      },
+      "aspect": 0.875,
+      "palette": [
+        {
+          "hex": "#f6f5f7",
+          "coverage": 0.5535
+        },
+        {
+          "hex": "#7d407a",
+          "coverage": 0.2138
+        },
+        {
+          "hex": "#1b2c56",
+          "coverage": 0.1132
+        },
+        {
+          "hex": "#556274",
+          "coverage": 0.0692
+        },
+        {
+          "hex": "#906886",
+          "coverage": 0.0503
+        }
+      ],
+      "detail": {
+        "energy": 13.9619
+      },
+      "medium": "raster",
+      "plate": "assets/plates/brand-emblem.png",
+      "text": null
+    },
+    {
+      "id": "brand-wordmark",
+      "kind": "text",
+      "note": "UiTM STEP wordmark and Student Talent Empowerment Platform subtitle",
+      "grid": null,
+      "parentId": "masthead-bar",
+      "box": {
+        "x": 0.0833,
+        "y": 0.0212,
+        "w": 0.1488,
+        "h": 0.0582
+      },
+      "px": {
+        "x": 112,
+        "y": 16,
+        "w": 200,
+        "h": 44
+      },
+      "aspect": 4.5455,
+      "palette": [
+        {
+          "hex": "#f6f6f6",
+          "coverage": 0.7974
+        },
+        {
+          "hex": "#0c131a",
+          "coverage": 0.0669
+        },
+        {
+          "hex": "#bdc0c5",
+          "coverage": 0.0639
+        },
+        {
+          "hex": "#828488",
+          "coverage": 0.0609
+        },
+        {
+          "hex": "#595f61",
+          "coverage": 0.011
+        }
+      ],
+      "detail": {
+        "energy": 42.6922
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 8,
+          "capHeightPx": 16.9,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.6664,
+          "advTall": 0.6664,
+          "advX": null,
+          "gap": 0.3554,
+          "xRatio": null,
+          "stemW": 0.2119,
+          "contrast": 1.0846,
+          "serif": null,
+          "densTall": 0.6847,
+          "densX": null,
+          "weight": 0.6847
+        },
+        "widthClass": "normal",
+        "weightClass": "black",
+        "chosen": {
+          "family": "Reddit Sans",
+          "weight": 700,
+          "fontSizePx": 23,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 8,
+            "capHeightPx": 17,
+            "inkIsDark": true,
+            "allCaps": true,
+            "advance": 0.6309,
+            "advTall": 0.6309,
+            "advX": null,
+            "gap": 0.3521,
+            "xRatio": null,
+            "stemW": 0.2119,
+            "contrast": 1.084,
+            "serif": 0.8123,
+            "densTall": 0.6397,
+            "densX": null,
+            "weight": 0.6397
+          },
+          "stamp": "2ecfbd9a64bf"
+        }
+      }
+    },
+    {
+      "id": "nav-links",
+      "kind": "chrome",
+      "note": "Top navigation links: Marketplace, How It Works, Guides",
+      "grid": null,
+      "parentId": "masthead-bar",
+      "box": {
+        "x": 0.3906,
+        "y": 0.0317,
+        "w": 0.2195,
+        "h": 0.037
+      },
+      "px": {
+        "x": 525,
+        "y": 24,
+        "w": 295,
+        "h": 28
+      },
+      "aspect": 10.5357,
+      "palette": [
+        {
+          "hex": "#f7f7f7",
+          "coverage": 0.8689
+        },
+        {
+          "hex": "#1d1f22",
+          "coverage": 0.0539
+        },
+        {
+          "hex": "#555758",
+          "coverage": 0.0366
+        },
+        {
+          "hex": "#969798",
+          "coverage": 0.0346
+        },
+        {
+          "hex": "#c3c8cd",
+          "coverage": 0.0061
+        }
+      ],
+      "detail": {
+        "energy": 50.5737
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "signin-cta",
+      "kind": "control",
+      "note": "Solid UiTM Royal Purple Sign in with @student.uitm.edu.my pill button",
+      "grid": null,
+      "parentId": "masthead-bar",
+      "box": {
+        "x": 0.7574,
+        "y": 0.0212,
+        "w": 0.1964,
+        "h": 0.0582
+      },
+      "px": {
+        "x": 1018,
+        "y": 16,
+        "w": 264,
+        "h": 44
+      },
+      "aspect": 6,
+      "palette": [
+        {
+          "hex": "#350862",
+          "coverage": 0.4694
+        },
+        {
+          "hex": "#f8f7f8",
+          "coverage": 0.3592
+        },
+        {
+          "hex": "#2a0b48",
+          "coverage": 0.1311
+        },
+        {
+          "hex": "#e5caf0",
+          "coverage": 0.0225
+        },
+        {
+          "hex": "#604579",
+          "coverage": 0.0178
+        }
+      ],
+      "detail": {
+        "energy": 62.1604
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "filter-bar",
+      "kind": "chrome",
+      "note": "White elevated live-evaluating filter bar container on linen board",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0.0491,
+        "y": 0.1481,
+        "w": 0.9018,
+        "h": 0.082
+      },
+      "px": {
+        "x": 66,
+        "y": 112,
+        "w": 1212,
+        "h": 62
+      },
+      "aspect": 19.5484,
+      "palette": [
+        {
+          "hex": "#f5f5f5",
+          "coverage": 0.9331
+        },
+        {
+          "hex": "#35095f",
+          "coverage": 0.0367
+        },
+        {
+          "hex": "#8e8f91",
+          "coverage": 0.0153
+        },
+        {
+          "hex": "#e7d8f3",
+          "coverage": 0.0081
+        },
+        {
+          "hex": "#5a5a5b",
+          "coverage": 0.0068
+        }
+      ],
+      "detail": {
+        "energy": 27.8599
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": true
+      }
+    },
+    {
+      "id": "search-input",
+      "kind": "control",
+      "note": "Live search input box with magnifying glass icon and placeholder",
+      "grid": null,
+      "parentId": "filter-bar",
+      "box": {
+        "x": 0.0595,
+        "y": 0.164,
+        "w": 0.2232,
+        "h": 0.0476
+      },
+      "px": {
+        "x": 80,
+        "y": 124,
+        "w": 300,
+        "h": 36
+      },
+      "aspect": 8.3333,
+      "palette": [
+        {
+          "hex": "#f6f6f6",
+          "coverage": 0.9158
+        },
+        {
+          "hex": "#76787b",
+          "coverage": 0.0617
+        },
+        {
+          "hex": "#b1b2b5",
+          "coverage": 0.0217
+        },
+        {
+          "hex": "#585868",
+          "coverage": 0.0008
+        }
+      ],
+      "detail": {
+        "energy": 21.741
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "campus-toggle",
+      "kind": "control",
+      "note": "Segmented campus toggle switching My Campus: Shah Alam and All 34 Campuses",
+      "grid": null,
+      "parentId": "filter-bar",
+      "box": {
+        "x": 0.2902,
+        "y": 0.164,
+        "w": 0.2113,
+        "h": 0.0476
+      },
+      "px": {
+        "x": 390,
+        "y": 124,
+        "w": 284,
+        "h": 36
+      },
+      "aspect": 7.8889,
+      "palette": [
+        {
+          "hex": "#f7f3f8",
+          "coverage": 0.6078
+        },
+        {
+          "hex": "#35095f",
+          "coverage": 0.2838
+        },
+        {
+          "hex": "#e9d7f5",
+          "coverage": 0.0504
+        },
+        {
+          "hex": "#bfa1d8",
+          "coverage": 0.0317
+        },
+        {
+          "hex": "#b9b7be",
+          "coverage": 0.0261
+        }
+      ],
+      "detail": {
+        "energy": 54.4041
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "skill-tags",
+      "kind": "control",
+      "note": "Horizontal clickable skill tag chips: Programming, Design, Writing, Tutor, Video",
+      "grid": null,
+      "parentId": "filter-bar",
+      "box": {
+        "x": 0.6652,
+        "y": 0.164,
+        "w": 0.2783,
+        "h": 0.0476
+      },
+      "px": {
+        "x": 894,
+        "y": 124,
+        "w": 374,
+        "h": 36
+      },
+      "aspect": 10.3889,
+      "palette": [
+        {
+          "hex": "#f5f5f5",
+          "coverage": 0.9038
+        },
+        {
+          "hex": "#4f4f4f",
+          "coverage": 0.0397
+        },
+        {
+          "hex": "#9fa1a1",
+          "coverage": 0.0303
+        },
+        {
+          "hex": "#c2c6ca",
+          "coverage": 0.0134
+        },
+        {
+          "hex": "#787c83",
+          "coverage": 0.0128
+        }
+      ],
+      "detail": {
+        "energy": 29.9567
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "flyer-1-card",
+      "kind": "chrome",
+      "note": "White matte pinned flyer card with angled gold masking tape pins and notched tear-off footer",
+      "grid": null,
+      "container": true,
+      "reviewGroup": "flyer-card",
+      "box": {
+        "x": 0.0402,
+        "y": 0.2937,
+        "w": 0.2292,
+        "h": 0.5608
+      },
+      "px": {
+        "x": 54,
+        "y": 222,
+        "w": 308,
+        "h": 424
+      },
+      "aspect": 0.7264,
+      "palette": [
+        {
+          "hex": "#f2f1f4",
+          "coverage": 0.9097
+        },
+        {
+          "hex": "#2a3737",
+          "coverage": 0.0332
+        },
+        {
+          "hex": "#313646",
+          "coverage": 0.0309
+        },
+        {
+          "hex": "#c4c6c9",
+          "coverage": 0.0138
+        },
+        {
+          "hex": "#f1e2aa",
+          "coverage": 0.0125
+        }
+      ],
+      "detail": {
+        "energy": 20.1149
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "flyer-1-preview",
+      "kind": "image",
+      "note": "Editorial web development preview showing dark code editor and responsive wireframe mockup",
+      "grid": null,
+      "parentId": "flyer-1-card",
+      "box": {
+        "x": 0.0595,
+        "y": 0.3413,
+        "w": 0.1949,
+        "h": 0.2434
+      },
+      "px": {
+        "x": 80,
+        "y": 258,
+        "w": 262,
+        "h": 184
+      },
+      "aspect": 1.4239,
+      "palette": [
+        {
+          "hex": "#f3eff5",
+          "coverage": 0.7915
+        },
+        {
+          "hex": "#323545",
+          "coverage": 0.0873
+        },
+        {
+          "hex": "#273635",
+          "coverage": 0.0835
+        },
+        {
+          "hex": "#ddd7f4",
+          "coverage": 0.0194
+        },
+        {
+          "hex": "#f8daca",
+          "coverage": 0.0184
+        }
+      ],
+      "detail": {
+        "energy": 13.1981
+      },
+      "medium": "raster",
+      "plate": "assets/plates/flyer-1-preview.png",
+      "text": null
+    },
+    {
+      "id": "flyer-1-badge",
+      "kind": "chrome",
+      "note": "Emerald VERIFIED SHAH ALAM rectangular verification stamp",
+      "grid": null,
+      "parentId": "flyer-1-card",
+      "reviewGroup": "flyer-badge",
+      "box": {
+        "x": 0.0595,
+        "y": 0.6005,
+        "w": 0.1205,
+        "h": 0.0344
+      },
+      "px": {
+        "x": 80,
+        "y": 454,
+        "w": 162,
+        "h": 26
+      },
+      "aspect": 6.2308,
+      "palette": [
+        {
+          "hex": "#f4f6f5",
+          "coverage": 0.7583
+        },
+        {
+          "hex": "#c0c8c8",
+          "coverage": 0.0958
+        },
+        {
+          "hex": "#a1b7a9",
+          "coverage": 0.0604
+        },
+        {
+          "hex": "#3f7155",
+          "coverage": 0.0458
+        },
+        {
+          "hex": "#addbc1",
+          "coverage": 0.0396
+        }
+      ],
+      "detail": {
+        "energy": 35.7928
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "flyer-1-title",
+      "kind": "text",
+      "note": "Lead flyer headline: Web Development Fixes",
+      "grid": null,
+      "parentId": "flyer-1-card",
+      "reviewGroup": "flyer-title",
+      "box": {
+        "x": 0.0595,
+        "y": 0.6429,
+        "w": 0.1875,
+        "h": 0.045
+      },
+      "px": {
+        "x": 80,
+        "y": 486,
+        "w": 252,
+        "h": 34
+      },
+      "aspect": 7.4118,
+      "palette": [
+        {
+          "hex": "#f7f7f8",
+          "coverage": 0.801
+        },
+        {
+          "hex": "#0d0e13",
+          "coverage": 0.1055
+        },
+        {
+          "hex": "#aaacaf",
+          "coverage": 0.0647
+        },
+        {
+          "hex": "#626366",
+          "coverage": 0.0229
+        },
+        {
+          "hex": "#888898",
+          "coverage": 0.006
+        }
+      ],
+      "detail": {
+        "energy": 61.3987
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 19,
+          "capHeightPx": 15.5,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6762,
+          "advTall": 0.5796,
+          "advX": 0.6762,
+          "gap": 0.0805,
+          "xRatio": 0.7329,
+          "stemW": 0.2063,
+          "contrast": 1.1677,
+          "serif": 0.4859,
+          "densTall": 0.5821,
+          "densX": 0.639,
+          "weight": 0.5821
+        },
+        "widthClass": "normal",
+        "weightClass": "bold",
+        "chosen": {
+          "family": "Cause",
+          "weight": 700,
+          "fontSizePx": 22,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 19,
+            "capHeightPx": 15.7,
+            "inkIsDark": true,
+            "allCaps": false,
+            "advance": 0.7005,
+            "advTall": 0.5413,
+            "advX": 0.7005,
+            "gap": 0.1114,
+            "xRatio": 0.7238,
+            "stemW": 0.2158,
+            "contrast": 1.1671,
+            "serif": 0.6041,
+            "densTall": 0.58,
+            "densX": 0.681,
+            "weight": 0.58
+          },
+          "stamp": "82a92e4d2c25"
+        }
+      }
+    },
+    {
+      "id": "flyer-1-desc",
+      "kind": "text",
+      "note": "Short service summary under Web Development Fixes",
+      "grid": null,
+      "parentId": "flyer-1-card",
+      "reviewGroup": "flyer-desc",
+      "box": {
+        "x": 0.0595,
+        "y": 0.6905,
+        "w": 0.189,
+        "h": 0.0582
+      },
+      "px": {
+        "x": 80,
+        "y": 522,
+        "w": 254,
+        "h": 44
+      },
+      "aspect": 5.7727,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.9106
+        },
+        {
+          "hex": "#6e6f71",
+          "coverage": 0.0322
+        },
+        {
+          "hex": "#b3b4b7",
+          "coverage": 0.0243
+        },
+        {
+          "hex": "#353738",
+          "coverage": 0.0243
+        },
+        {
+          "hex": "#1b1b24",
+          "coverage": 0.0086
+        }
+      ],
+      "detail": {
+        "energy": 40.0865
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 27,
+          "capHeightPx": 10.8,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.5881,
+          "advTall": 0.681,
+          "advX": 0.5881,
+          "gap": 0.0619,
+          "xRatio": 0.7622,
+          "stemW": 0.184,
+          "contrast": 1.0171,
+          "serif": 0.2847,
+          "densTall": 0.5431,
+          "densX": 0.619,
+          "weight": 0.5431
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "flyer-1-footer",
+      "kind": "text",
+      "note": "Dashed tear-off tabular footer showing RM 50, Shah Alam, and 4.5 (2)",
+      "grid": null,
+      "parentId": "flyer-1-card",
+      "reviewGroup": "flyer-footer",
+      "box": {
+        "x": 0.0595,
+        "y": 0.7751,
+        "w": 0.1875,
+        "h": 0.045
+      },
+      "px": {
+        "x": 80,
+        "y": 586,
+        "w": 252,
+        "h": 34
+      },
+      "aspect": 7.4118,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.9102
+        },
+        {
+          "hex": "#302148",
+          "coverage": 0.0327
+        },
+        {
+          "hex": "#988fa2",
+          "coverage": 0.0235
+        },
+        {
+          "hex": "#dccce7",
+          "coverage": 0.0173
+        },
+        {
+          "hex": "#74638b",
+          "coverage": 0.0163
+        }
+      ],
+      "detail": {
+        "energy": 32.7874
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 19,
+          "capHeightPx": 11.4,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6448,
+          "advTall": 0.6448,
+          "advX": 0.6155,
+          "gap": 0.1172,
+          "xRatio": 0.7818,
+          "stemW": 0.2065,
+          "contrast": 1.0662,
+          "serif": 0.6169,
+          "densTall": 0.609,
+          "densX": 0.7448,
+          "weight": 0.609
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "flyer-2-card",
+      "kind": "chrome",
+      "note": "White matte pinned flyer card with angled gold masking tape pins and notched tear-off footer",
+      "grid": null,
+      "container": true,
+      "reviewGroup": "flyer-card",
+      "box": {
+        "x": 0.2708,
+        "y": 0.2937,
+        "w": 0.2292,
+        "h": 0.5608
+      },
+      "px": {
+        "x": 364,
+        "y": 222,
+        "w": 308,
+        "h": 424
+      },
+      "aspect": 0.7264,
+      "palette": [
+        {
+          "hex": "#f2f4f5",
+          "coverage": 0.928
+        },
+        {
+          "hex": "#bdc3c5",
+          "coverage": 0.038
+        },
+        {
+          "hex": "#8a8f93",
+          "coverage": 0.0148
+        },
+        {
+          "hex": "#f0e2ad",
+          "coverage": 0.0132
+        },
+        {
+          "hex": "#585d61",
+          "coverage": 0.006
+        }
+      ],
+      "detail": {
+        "energy": 20.2812
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "flyer-2-preview",
+      "kind": "image",
+      "note": "Vector brand logo geometry construction sheet illustration on off-white studio surface",
+      "grid": null,
+      "parentId": "flyer-2-card",
+      "box": {
+        "x": 0.2902,
+        "y": 0.3413,
+        "w": 0.1949,
+        "h": 0.2434
+      },
+      "px": {
+        "x": 390,
+        "y": 258,
+        "w": 262,
+        "h": 184
+      },
+      "aspect": 1.4239,
+      "palette": [
+        {
+          "hex": "#f2f6f6",
+          "coverage": 0.9392
+        },
+        {
+          "hex": "#a1a5a8",
+          "coverage": 0.0255
+        },
+        {
+          "hex": "#c3c5d1",
+          "coverage": 0.0211
+        },
+        {
+          "hex": "#54585f",
+          "coverage": 0.0074
+        },
+        {
+          "hex": "#797f86",
+          "coverage": 0.0068
+        }
+      ],
+      "detail": {
+        "energy": 16.8444
+      },
+      "medium": "raster",
+      "plate": "assets/plates/flyer-2-preview.png",
+      "text": null
+    },
+    {
+      "id": "flyer-2-badge",
+      "kind": "chrome",
+      "note": "Emerald VERIFIED SHAH ALAM rectangular verification stamp",
+      "grid": null,
+      "parentId": "flyer-2-card",
+      "reviewGroup": "flyer-badge",
+      "box": {
+        "x": 0.2902,
+        "y": 0.6005,
+        "w": 0.1205,
+        "h": 0.0344
+      },
+      "px": {
+        "x": 390,
+        "y": 454,
+        "w": 162,
+        "h": 26
+      },
+      "aspect": 6.2308,
+      "palette": [
+        {
+          "hex": "#f3f7f5",
+          "coverage": 0.751
+        },
+        {
+          "hex": "#b5c7c3",
+          "coverage": 0.1556
+        },
+        {
+          "hex": "#3b6e56",
+          "coverage": 0.0602
+        },
+        {
+          "hex": "#93aea0",
+          "coverage": 0.0207
+        },
+        {
+          "hex": "#93c5a5",
+          "coverage": 0.0124
+        }
+      ],
+      "detail": {
+        "energy": 36.2015
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "flyer-2-title",
+      "kind": "text",
+      "note": "Second flyer headline: Logo Design for FYP",
+      "grid": null,
+      "parentId": "flyer-2-card",
+      "reviewGroup": "flyer-title",
+      "box": {
+        "x": 0.2902,
+        "y": 0.6429,
+        "w": 0.1875,
+        "h": 0.045
+      },
+      "px": {
+        "x": 390,
+        "y": 486,
+        "w": 252,
+        "h": 34
+      },
+      "aspect": 7.4118,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.8528
+        },
+        {
+          "hex": "#0c0f15",
+          "coverage": 0.0806
+        },
+        {
+          "hex": "#b0b3b5",
+          "coverage": 0.0323
+        },
+        {
+          "hex": "#5e6365",
+          "coverage": 0.0202
+        },
+        {
+          "hex": "#888b90",
+          "coverage": 0.0141
+        }
+      ],
+      "detail": {
+        "energy": 50.4366
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 16,
+          "capHeightPx": 15.5,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6439,
+          "advTall": 0.6117,
+          "advX": 0.6761,
+          "gap": 0.0966,
+          "xRatio": 0.7319,
+          "stemW": 0.2057,
+          "contrast": 1.1373,
+          "serif": 0.4742,
+          "densTall": 0.5623,
+          "densX": 0.6537,
+          "weight": 0.5623
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "flyer-2-desc",
+      "kind": "text",
+      "note": "Short service summary under Logo Design for FYP",
+      "grid": null,
+      "parentId": "flyer-2-card",
+      "reviewGroup": "flyer-desc",
+      "box": {
+        "x": 0.2902,
+        "y": 0.6905,
+        "w": 0.189,
+        "h": 0.0582
+      },
+      "px": {
+        "x": 390,
+        "y": 522,
+        "w": 254,
+        "h": 44
+      },
+      "aspect": 5.7727,
+      "palette": [
+        {
+          "hex": "#f7f7f7",
+          "coverage": 0.9158
+        },
+        {
+          "hex": "#afb0b1",
+          "coverage": 0.0338
+        },
+        {
+          "hex": "#2f3133",
+          "coverage": 0.0275
+        },
+        {
+          "hex": "#747677",
+          "coverage": 0.0189
+        },
+        {
+          "hex": "#555865",
+          "coverage": 0.0039
+        }
+      ],
+      "detail": {
+        "energy": 43.6246
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 41,
+          "capHeightPx": 10.9,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6084,
+          "advTall": 0.402,
+          "advX": 0.6185,
+          "gap": 0.0619,
+          "xRatio": 0.7541,
+          "stemW": 0.1734,
+          "contrast": 0.9754,
+          "serif": 0.2798,
+          "densTall": 0.5443,
+          "densX": 0.5682,
+          "weight": 0.5443
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "flyer-2-footer",
+      "kind": "text",
+      "note": "Dashed tear-off tabular footer showing RM 30, Shah Alam, and 5.0 (2)",
+      "grid": null,
+      "parentId": "flyer-2-card",
+      "reviewGroup": "flyer-footer",
+      "box": {
+        "x": 0.2902,
+        "y": 0.7751,
+        "w": 0.1875,
+        "h": 0.045
+      },
+      "px": {
+        "x": 390,
+        "y": 586,
+        "w": 252,
+        "h": 34
+      },
+      "aspect": 7.4118,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.907
+        },
+        {
+          "hex": "#21103a",
+          "coverage": 0.0354
+        },
+        {
+          "hex": "#d4c9df",
+          "coverage": 0.0253
+        },
+        {
+          "hex": "#958ea5",
+          "coverage": 0.0233
+        },
+        {
+          "hex": "#513f5f",
+          "coverage": 0.0091
+        }
+      ],
+      "detail": {
+        "energy": 33.5038
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 19,
+          "capHeightPx": 11.4,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6446,
+          "advTall": 0.6446,
+          "advX": 0.6446,
+          "gap": 0.1172,
+          "xRatio": 0.7812,
+          "stemW": 0.2064,
+          "contrast": 1.0524,
+          "serif": 0.5769,
+          "densTall": 0.615,
+          "densX": 0.7323,
+          "weight": 0.615
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "flyer-3-card",
+      "kind": "chrome",
+      "note": "White matte pinned flyer card with angled gold masking tape pins and notched tear-off footer",
+      "grid": null,
+      "container": true,
+      "reviewGroup": "flyer-card",
+      "box": {
+        "x": 0.5015,
+        "y": 0.2937,
+        "w": 0.2292,
+        "h": 0.5608
+      },
+      "px": {
+        "x": 674,
+        "y": 222,
+        "w": 308,
+        "h": 424
+      },
+      "aspect": 0.7264,
+      "palette": [
+        {
+          "hex": "#f4f4f1",
+          "coverage": 0.9365
+        },
+        {
+          "hex": "#dcd2db",
+          "coverage": 0.0348
+        },
+        {
+          "hex": "#f1e4a9",
+          "coverage": 0.0113
+        },
+        {
+          "hex": "#a4aaa1",
+          "coverage": 0.0109
+        },
+        {
+          "hex": "#131318",
+          "coverage": 0.0065
+        }
+      ],
+      "detail": {
+        "energy": 21.5404
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "flyer-3-preview",
+      "kind": "image",
+      "note": "Ruled notebook sheet showing handwritten calculus integrals and coordinate graph",
+      "grid": null,
+      "parentId": "flyer-3-card",
+      "box": {
+        "x": 0.5208,
+        "y": 0.3413,
+        "w": 0.1949,
+        "h": 0.2434
+      },
+      "px": {
+        "x": 700,
+        "y": 258,
+        "w": 262,
+        "h": 184
+      },
+      "aspect": 1.4239,
+      "palette": [
+        {
+          "hex": "#f7f6ea",
+          "coverage": 0.9559
+        },
+        {
+          "hex": "#b7b8ad",
+          "coverage": 0.0135
+        },
+        {
+          "hex": "#9d9b99",
+          "coverage": 0.0125
+        },
+        {
+          "hex": "#4b4940",
+          "coverage": 0.0092
+        },
+        {
+          "hex": "#737068",
+          "coverage": 0.009
+        }
+      ],
+      "detail": {
+        "energy": 21.5191
+      },
+      "medium": "raster",
+      "plate": "assets/plates/flyer-3-preview.png",
+      "text": null
+    },
+    {
+      "id": "flyer-3-badge",
+      "kind": "chrome",
+      "note": "Emerald VERIFIED SHAH ALAM rectangular verification stamp",
+      "grid": null,
+      "parentId": "flyer-3-card",
+      "reviewGroup": "flyer-badge",
+      "box": {
+        "x": 0.5208,
+        "y": 0.6005,
+        "w": 0.1205,
+        "h": 0.0344
+      },
+      "px": {
+        "x": 700,
+        "y": 454,
+        "w": 162,
+        "h": 26
+      },
+      "aspect": 6.2308,
+      "palette": [
+        {
+          "hex": "#f3f7f5",
+          "coverage": 0.7893
+        },
+        {
+          "hex": "#c6cfca",
+          "coverage": 0.1157
+        },
+        {
+          "hex": "#8fb29f",
+          "coverage": 0.0496
+        },
+        {
+          "hex": "#48785f",
+          "coverage": 0.0269
+        },
+        {
+          "hex": "#a8dfc3",
+          "coverage": 0.0186
+        }
+      ],
+      "detail": {
+        "energy": 35.9455
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "flyer-3-title",
+      "kind": "text",
+      "note": "Third flyer headline: Calculus Tutoring",
+      "grid": null,
+      "parentId": "flyer-3-card",
+      "reviewGroup": "flyer-title",
+      "box": {
+        "x": 0.5208,
+        "y": 0.6429,
+        "w": 0.1875,
+        "h": 0.045
+      },
+      "px": {
+        "x": 700,
+        "y": 486,
+        "w": 252,
+        "h": 34
+      },
+      "aspect": 7.4118,
+      "palette": [
+        {
+          "hex": "#f7f8f8",
+          "coverage": 0.8673
+        },
+        {
+          "hex": "#0b0d12",
+          "coverage": 0.0599
+        },
+        {
+          "hex": "#32363a",
+          "coverage": 0.0289
+        },
+        {
+          "hex": "#b1b2b6",
+          "coverage": 0.0279
+        },
+        {
+          "hex": "#7a7f82",
+          "coverage": 0.016
+        }
+      ],
+      "detail": {
+        "energy": 45.4817
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 16,
+          "capHeightPx": 15.9,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6274,
+          "advTall": 0.2196,
+          "advX": 0.6274,
+          "gap": 0.0941,
+          "xRatio": 0.7379,
+          "stemW": 0.1993,
+          "contrast": 1.1232,
+          "serif": null,
+          "densTall": 0.8369,
+          "densX": 0.6405,
+          "weight": 0.8369
+        },
+        "widthClass": "normal",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "flyer-3-desc",
+      "kind": "text",
+      "note": "Short service summary under Calculus Tutoring",
+      "grid": null,
+      "parentId": "flyer-3-card",
+      "reviewGroup": "flyer-desc",
+      "box": {
+        "x": 0.5208,
+        "y": 0.6905,
+        "w": 0.189,
+        "h": 0.0582
+      },
+      "px": {
+        "x": 700,
+        "y": 522,
+        "w": 254,
+        "h": 44
+      },
+      "aspect": 5.7727,
+      "palette": [
+        {
+          "hex": "#f7f8f8",
+          "coverage": 0.9118
+        },
+        {
+          "hex": "#303132",
+          "coverage": 0.0276
+        },
+        {
+          "hex": "#b6b9ba",
+          "coverage": 0.0244
+        },
+        {
+          "hex": "#909091",
+          "coverage": 0.0205
+        },
+        {
+          "hex": "#66686a",
+          "coverage": 0.0157
+        }
+      ],
+      "detail": {
+        "energy": 41.8313
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 35,
+          "capHeightPx": 10.9,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6206,
+          "advTall": 0.6516,
+          "advX": 0.6206,
+          "gap": 0.0931,
+          "xRatio": 0.7509,
+          "stemW": 0.1834,
+          "contrast": 1.0536,
+          "serif": 0.2669,
+          "densTall": 0.563,
+          "densX": 0.5843,
+          "weight": 0.563
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "flyer-3-footer",
+      "kind": "text",
+      "note": "Dashed tear-off tabular footer showing RM 20, Shah Alam, and 5.0 (1)",
+      "grid": null,
+      "parentId": "flyer-3-card",
+      "reviewGroup": "flyer-footer",
+      "box": {
+        "x": 0.5208,
+        "y": 0.7751,
+        "w": 0.1875,
+        "h": 0.045
+      },
+      "px": {
+        "x": 700,
+        "y": 586,
+        "w": 252,
+        "h": 34
+      },
+      "aspect": 7.4118,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.9129
+        },
+        {
+          "hex": "#281640",
+          "coverage": 0.0348
+        },
+        {
+          "hex": "#847e92",
+          "coverage": 0.0256
+        },
+        {
+          "hex": "#ded6ec",
+          "coverage": 0.0174
+        },
+        {
+          "hex": "#7d6f9d",
+          "coverage": 0.0092
+        }
+      ],
+      "detail": {
+        "energy": 33.0391
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 19,
+          "capHeightPx": 11.4,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6451,
+          "advTall": 0.6451,
+          "advX": 0.6451,
+          "gap": 0.1173,
+          "xRatio": 0.7823,
+          "stemW": 0.2108,
+          "contrast": 1.1051,
+          "serif": 0.1851,
+          "densTall": 0.6093,
+          "densX": 0.7393,
+          "weight": 0.6093
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "flyer-4-card",
+      "kind": "chrome",
+      "note": "White matte pinned flyer card with angled gold masking tape pins and notched tear-off footer",
+      "grid": null,
+      "container": true,
+      "reviewGroup": "flyer-card",
+      "box": {
+        "x": 0.7321,
+        "y": 0.2937,
+        "w": 0.2292,
+        "h": 0.5608
+      },
+      "px": {
+        "x": 984,
+        "y": 222,
+        "w": 308,
+        "h": 424
+      },
+      "aspect": 0.7264,
+      "palette": [
+        {
+          "hex": "#f1f3f4",
+          "coverage": 0.9183
+        },
+        {
+          "hex": "#cecfd6",
+          "coverage": 0.0489
+        },
+        {
+          "hex": "#969ca1",
+          "coverage": 0.0144
+        },
+        {
+          "hex": "#efe2ab",
+          "coverage": 0.0126
+        },
+        {
+          "hex": "#0a0c12",
+          "coverage": 0.0058
+        }
+      ],
+      "detail": {
+        "energy": 21.246
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "flyer-4-preview",
+      "kind": "image",
+      "note": "Three clean mobile app UI wireframe screens displayed side by side",
+      "grid": null,
+      "parentId": "flyer-4-card",
+      "box": {
+        "x": 0.7515,
+        "y": 0.3413,
+        "w": 0.1949,
+        "h": 0.2434
+      },
+      "px": {
+        "x": 1010,
+        "y": 258,
+        "w": 262,
+        "h": 184
+      },
+      "aspect": 1.4239,
+      "palette": [
+        {
+          "hex": "#eef4f4",
+          "coverage": 0.8923
+        },
+        {
+          "hex": "#c7cdd3",
+          "coverage": 0.0655
+        },
+        {
+          "hex": "#303a45",
+          "coverage": 0.0188
+        },
+        {
+          "hex": "#838593",
+          "coverage": 0.0131
+        },
+        {
+          "hex": "#9da6aa",
+          "coverage": 0.0103
+        }
+      ],
+      "detail": {
+        "energy": 17.5641
+      },
+      "medium": "raster",
+      "plate": "assets/plates/flyer-4-preview.png",
+      "text": null
+    },
+    {
+      "id": "flyer-4-badge",
+      "kind": "chrome",
+      "note": "Emerald VERIFIED PUNCAK ALAM rectangular verification stamp",
+      "grid": null,
+      "parentId": "flyer-4-card",
+      "reviewGroup": "flyer-badge",
+      "box": {
+        "x": 0.7515,
+        "y": 0.6005,
+        "w": 0.1295,
+        "h": 0.0344
+      },
+      "px": {
+        "x": 1010,
+        "y": 454,
+        "w": 174,
+        "h": 26
+      },
+      "aspect": 6.6923,
+      "palette": [
+        {
+          "hex": "#f3f7f5",
+          "coverage": 0.7602
+        },
+        {
+          "hex": "#bac8c2",
+          "coverage": 0.1373
+        },
+        {
+          "hex": "#366a50",
+          "coverage": 0.0464
+        },
+        {
+          "hex": "#b9e7d1",
+          "coverage": 0.0309
+        },
+        {
+          "hex": "#7fa796",
+          "coverage": 0.0251
+        }
+      ],
+      "detail": {
+        "energy": 38.982
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "flyer-4-title",
+      "kind": "text",
+      "note": "Fourth flyer headline: Mobile App UI Design",
+      "grid": null,
+      "parentId": "flyer-4-card",
+      "reviewGroup": "flyer-title",
+      "box": {
+        "x": 0.7515,
+        "y": 0.6429,
+        "w": 0.1875,
+        "h": 0.045
+      },
+      "px": {
+        "x": 1010,
+        "y": 486,
+        "w": 252,
+        "h": 34
+      },
+      "aspect": 7.4118,
+      "palette": [
+        {
+          "hex": "#f7f8f8",
+          "coverage": 0.8111
+        },
+        {
+          "hex": "#0c0f15",
+          "coverage": 0.0848
+        },
+        {
+          "hex": "#96999d",
+          "coverage": 0.0444
+        },
+        {
+          "hex": "#c3c6ca",
+          "coverage": 0.0333
+        },
+        {
+          "hex": "#66666e",
+          "coverage": 0.0263
+        }
+      ],
+      "detail": {
+        "energy": 56.6863
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 17,
+          "capHeightPx": 15.6,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6743,
+          "advTall": 0.7065,
+          "advX": 0.6743,
+          "gap": 0.0963,
+          "xRatio": 0.7329,
+          "stemW": 0.2062,
+          "contrast": 1.158,
+          "serif": 0.5198,
+          "densTall": 0.6293,
+          "densX": 0.656,
+          "weight": 0.6293
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "flyer-4-desc",
+      "kind": "text",
+      "note": "Short service summary under Mobile App UI Design",
+      "grid": null,
+      "parentId": "flyer-4-card",
+      "reviewGroup": "flyer-desc",
+      "box": {
+        "x": 0.7515,
+        "y": 0.6905,
+        "w": 0.189,
+        "h": 0.0582
+      },
+      "px": {
+        "x": 1010,
+        "y": 522,
+        "w": 254,
+        "h": 44
+      },
+      "aspect": 5.7727,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.9213
+        },
+        {
+          "hex": "#b6b9bb",
+          "coverage": 0.0252
+        },
+        {
+          "hex": "#2d2f30",
+          "coverage": 0.0189
+        },
+        {
+          "hex": "#595a5a",
+          "coverage": 0.0181
+        },
+        {
+          "hex": "#84858a",
+          "coverage": 0.0165
+        }
+      ],
+      "detail": {
+        "energy": 37.54
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 30,
+          "capHeightPx": 10.8,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6121,
+          "advTall": 0.5566,
+          "advX": 0.6339,
+          "gap": 0.0618,
+          "xRatio": 0.7539,
+          "stemW": 0.187,
+          "contrast": 1.1087,
+          "serif": 0.2945,
+          "densTall": 0.5382,
+          "densX": 0.5947,
+          "weight": 0.5382
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "flyer-4-footer",
+      "kind": "text",
+      "note": "Dashed tear-off tabular footer showing RM 55, Puncak Alam, and 5.0 (1)",
+      "grid": null,
+      "parentId": "flyer-4-card",
+      "reviewGroup": "flyer-footer",
+      "box": {
+        "x": 0.7515,
+        "y": 0.7751,
+        "w": 0.1875,
+        "h": 0.045
+      },
+      "px": {
+        "x": 1010,
+        "y": 586,
+        "w": 252,
+        "h": 34
+      },
+      "aspect": 7.4118,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.8999
+        },
+        {
+          "hex": "#1f0e3a",
+          "coverage": 0.0317
+        },
+        {
+          "hex": "#8d859b",
+          "coverage": 0.0245
+        },
+        {
+          "hex": "#d2c5de",
+          "coverage": 0.0235
+        },
+        {
+          "hex": "#6d5e86",
+          "coverage": 0.0204
+        }
+      ],
+      "detail": {
+        "energy": 35.6175
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 21,
+          "capHeightPx": 11.4,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6459,
+          "advTall": 0.6459,
+          "advX": 0.6312,
+          "gap": 0.1028,
+          "xRatio": 0.783,
+          "stemW": 0.2104,
+          "contrast": 1.091,
+          "serif": 0.5787,
+          "densTall": 0.6009,
+          "densX": 0.7237,
+          "weight": 0.6009
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "campus-strip-bar",
+      "kind": "chrome",
+      "note": "Bottom directory strip container holding Browse All 34 Campuses and campus pills",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0.9206,
+        "w": 1,
+        "h": 0.0794
+      },
+      "px": {
+        "x": 0,
+        "y": 696,
+        "w": 1344,
+        "h": 60
+      },
+      "aspect": 22.4,
+      "palette": [
+        {
+          "hex": "#f4f4f6",
+          "coverage": 0.9578
+        },
+        {
+          "hex": "#808384",
+          "coverage": 0.0147
+        },
+        {
+          "hex": "#464849",
+          "coverage": 0.0133
+        },
+        {
+          "hex": "#b6b7ba",
+          "coverage": 0.0104
+        },
+        {
+          "hex": "#171717",
+          "coverage": 0.0038
+        }
+      ],
+      "detail": {
+        "energy": 22.6288
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "campus-strip-heading",
+      "kind": "text",
+      "note": "Bottom bar label: Browse All 34 Campuses",
+      "grid": null,
+      "parentId": "campus-strip-bar",
+      "box": {
+        "x": 0.0476,
+        "y": 0.9339,
+        "w": 0.122,
+        "h": 0.0476
+      },
+      "px": {
+        "x": 64,
+        "y": 706,
+        "w": 164,
+        "h": 36
+      },
+      "aspect": 4.5556,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.9018
+        },
+        {
+          "hex": "#cacad1",
+          "coverage": 0.0307
+        },
+        {
+          "hex": "#515151",
+          "coverage": 0.0276
+        },
+        {
+          "hex": "#0e0f14",
+          "coverage": 0.023
+        },
+        {
+          "hex": "#88898e",
+          "coverage": 0.0169
+        }
+      ],
+      "detail": {
+        "energy": 31.4041
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 16,
+          "capHeightPx": 10.1,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6619,
+          "advTall": 0.7281,
+          "advX": 0.6454,
+          "gap": 0.0662,
+          "xRatio": 0.722,
+          "stemW": 0.2091,
+          "contrast": 1.179,
+          "serif": 0.2911,
+          "densTall": 0.6078,
+          "densX": 0.6638,
+          "weight": 0.6078
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "campus-strip-chips",
+      "kind": "control",
+      "note": "Row of clickable Malaysian UiTM campus chips along bottom bar",
+      "grid": null,
+      "parentId": "campus-strip-bar",
+      "box": {
+        "x": 0.1741,
+        "y": 0.9339,
+        "w": 0.7768,
+        "h": 0.0476
+      },
+      "px": {
+        "x": 234,
+        "y": 706,
+        "w": 1044,
+        "h": 36
+      },
+      "aspect": 29,
+      "palette": [
+        {
+          "hex": "#f7f7f7",
+          "coverage": 0.9239
+        },
+        {
+          "hex": "#4b4e4e",
+          "coverage": 0.0301
+        },
+        {
+          "hex": "#8e9193",
+          "coverage": 0.0277
+        },
+        {
+          "hex": "#bfc3c4",
+          "coverage": 0.0125
+        },
+        {
+          "hex": "#2a2a2f",
+          "coverage": 0.0058
+        }
+      ],
+      "detail": {
+        "energy": 40.3478
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    }
+  ],
+  "compSha256": "1325025d0450306afafd0a4f1f4557f7edd3c71294f0f9c88455bfe02e4c6726",
+  "regionsSource": {
+    "path": "/Users/Addin/.gemini/antigravity/brain/87bd93bb-a6d2-4945-822e-3655d92db7e6/scratch/regions.json",
+    "sha256": "494718fa92c61e09b3519edd86a56120b6b32ffbbd0aa1875e210fd4f73cd3ac"
+  }
+}

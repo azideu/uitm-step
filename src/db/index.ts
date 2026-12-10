@@ -1,0 +1,60 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { PGlite } from '@electric-sql/pglite'
+import { drizzle as drizzlePg } from 'drizzle-orm/node-postgres'
+import { drizzle as drizzlePglite } from 'drizzle-orm/pglite'
+import { Pool } from 'pg'
+import { POSTGRES_DDL, seedDatabaseIfEmpty } from './bootstrap'
+import * as schema from './schema'
+
+type DbInstance = ReturnType<typeof drizzlePg<typeof schema>>
+
+const globalForDb = globalThis as unknown as {
+  __uitmStepDb?: DbInstance
+  __uitmStepPool?: Pool
+  __uitmStepPglite?: PGlite
+  __uitmStepReady?: Promise<void>
+}
+
+function createDb(): { db: DbInstance; ready: Promise<void> } {
+  if (globalForDb.__uitmStepDb && globalForDb.__uitmStepReady) {
+    return { db: globalForDb.__uitmStepDb, ready: globalForDb.__uitmStepReady }
+  }
+
+  const databaseUrl = process.env.DATABASE_URL?.trim()
+
+  if (databaseUrl) {
+    const pool =
+      globalForDb.__uitmStepPool ?? new Pool({ connectionString: databaseUrl })
+    globalForDb.__uitmStepPool = pool
+    const db = drizzlePg(pool, { schema })
+    globalForDb.__uitmStepDb = db
+    globalForDb.__uitmStepReady = (async () => {
+      await pool.query(POSTGRES_DDL)
+      await seedDatabaseIfEmpty(db)
+    })()
+    return { db, ready: globalForDb.__uitmStepReady }
+  }
+
+  const dataDir = path.resolve(process.cwd(), '.data/pgdata')
+  fs.mkdirSync(dataDir, { recursive: true })
+  const client = globalForDb.__uitmStepPglite ?? new PGlite(dataDir)
+  globalForDb.__uitmStepPglite = client
+
+  const db = drizzlePglite(client, { schema }) as unknown as DbInstance
+  globalForDb.__uitmStepDb = db
+  globalForDb.__uitmStepReady = (async () => {
+    await client.exec(POSTGRES_DDL)
+    await seedDatabaseIfEmpty(db)
+  })()
+
+  return { db, ready: globalForDb.__uitmStepReady }
+}
+
+export async function getDb(): Promise<DbInstance> {
+  const { db, ready } = createDb()
+  await ready
+  return db
+}
+
+export { schema }

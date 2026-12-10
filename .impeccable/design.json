@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T02:15:00Z",
+  "title": "Design System: UiTM STEP",
+  "extensions": {
+    "colorMeta": {
+      "uitm-purple": {
+        "role": "primary",
+        "displayName": "UiTM Royal Purple",
+        "canonical": "#330066",
+        "tonalRamp": ["#110022", "#1D003A", "#290052", "#330066", "#4F1A85", "#7646A8", "#B393D6", "#EAE0F7"]
+      },
+      "uitm-purple-hover": {
+        "role": "primary",
+        "displayName": "Deep Royal Purple",
+        "canonical": "#24004A",
+        "tonalRamp": ["#0D001C", "#170030", "#24004A", "#360A66", "#532587", "#7D52AD", "#B79CD9", "#ECE4F7"]
+      },
+      "uitm-purple-soft": {
+        "role": "primary",
+        "displayName": "Soft Royal Purple",
+        "canonical": "#4F1A85",
+        "tonalRamp": ["#160429", "#240942", "#381163", "#4F1A85", "#6B33A3", "#8F5EC2", "#BD9CE0", "#EFE6FA"]
+      },
+      "uitm-gold": {
+        "role": "secondary",
+        "displayName": "UiTM Gold",
+        "canonical": "#FFD700",
+        "tonalRamp": ["#332B00", "#594B00", "#857000", "#B39700", "#DFBD00", "#FFD700", "#FFE766", "#FFF8CC"]
+      },
+      "uitm-gold-hover": {
+        "role": "secondary",
+        "displayName": "Gold Hover",
+        "canonical": "#F0C800",
+        "tonalRamp": ["#302800", "#544600", "#7D6800", "#A88C00", "#D1AE00", "#F0C800", "#FFE259", "#FFF6C4"]
+      },
+      "uitm-gold-border": {
+        "role": "secondary",
+        "displayName": "Burnished Gold",
+        "canonical": "#B89200",
+        "tonalRamp": ["#292000", "#4A3B00", "#705900", "#947500", "#B89200", "#D6B224", "#ECD476", "#FAF2CC"]
+      },
+      "uitm-gold-tape": {
+        "role": "secondary",
+        "displayName": "Masking Tape Gold",
+        "canonical": "rgba(242, 210, 92, 0.72)",
+        "tonalRamp": ["#332B0A", "#574A14", "#806E22", "#A89232", "#CFBA4B", "#F2D25C", "#F7E396", "#FCF5D9"]
+      },
+      "hero-star-amber": {
+        "role": "secondary",
+        "displayName": "Hero Star Amber",
+        "canonical": "#D99B00",
+        "tonalRamp": ["#2E2000", "#523A00", "#7A5700", "#A87700", "#D99B00", "#EBBA3B", "#F5D682", "#FCF2D4"]
+      },
+      "verified-emerald": {
+        "role": "tertiary",
+        "displayName": "Verified Emerald",
+        "canonical": "#0B5E48",
+        "tonalRamp": ["#031F18", "#063629", "#084A39", "#0B5E48", "#188266", "#3EA68B", "#88CCB9", "#DCF2EC"]
+      },
+      "verified-emerald-token": {
+        "role": "tertiary",
+        "displayName": "Verified Emerald Root Token",
+        "canonical": "#0F7B5F",
+        "tonalRamp": ["#04241B", "#073B2D", "#0B5743", "#0F7B5F", "#24997A", "#4BB89B", "#91D6C3", "#E0F5EF"]
+      },
+      "verified-bg": {
+        "role": "tertiary",
+        "displayName": "Verified Mint",
+        "canonical": "#F1F8F5",
+        "tonalRamp": ["#16241E", "#283D34", "#3E594D", "#5B7A6C", "#7FA192", "#ABD1C0", "#D6EDE3", "#F1F8F5"]
+      },
+      "notice-amber-bg": {
+        "role": "tertiary",
+        "displayName": "Warm Amber Notice",
+        "canonical": "#FFFBE8",
+        "tonalRamp": ["#2E2914", "#4A4222", "#6B6034", "#8F814A", "#B5A567", "#D9CA8E", "#F2E9BE", "#FFFBE8"]
+      },
+      "notice-amber-ink": {
+        "role": "tertiary",
+        "displayName": "Warm Amber Ink",
+        "canonical": "#8A6D00",
+        "tonalRamp": ["#241C00", "#423400", "#665000", "#8A6D00", "#B08D12", "#D1B038", "#EBD688", "#FAF2D4"]
+      },
+      "hero-backdrop": {
+        "role": "neutral",
+        "displayName": "Hero Backdrop",
+        "canonical": "#FAF8FD",
+        "tonalRamp": ["#1E1C24", "#34303D", "#4E495C", "#6C667D", "#8E87A1", "#B5AFC7", "#DCD8E8", "#FAF8FD"]
+      },
+      "ground-linen": {
+        "role": "neutral",
+        "displayName": "Lavender Linen",
+        "canonical": "#F2EFF7",
+        "tonalRamp": ["#1D1A24", "#322D3D", "#4B445C", "#68607D", "#8A81A1", "#B0A8C7", "#D7D1E6", "#F2EFF7"]
+      },
+      "surface-paper": {
+        "role": "neutral",
+        "displayName": "Uncoated Paper",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["#1F1E22", "#38363D", "#54525C", "#73707D", "#94919E", "#B8B5C2", "#DCDADF", "#FFFFFF"]
+      },
+      "hero-glass-surface": {
+        "role": "neutral",
+        "displayName": "Hero Frosted Search Surface",
+        "canonical": "rgba(255, 255, 255, 0.8)",
+        "tonalRamp": ["#1F1E22", "#38363D", "#54525C", "#73707D", "#94919E", "#B8B5C2", "#DCDADF", "#FFFFFF"]
+      },
+      "hero-glass-card": {
+        "role": "neutral",
+        "displayName": "Hero Frosted Card Surface",
+        "canonical": "rgba(255, 255, 255, 0.84)",
+        "tonalRamp": ["#1F1E22", "#38363D", "#54525C", "#73707D", "#94919E", "#B8B5C2", "#DCDADF", "#FFFFFF"]
+      },
+      "hero-glass-chip": {
+        "role": "neutral",
+        "displayName": "Hero Frosted Chip Surface",
+        "canonical": "rgba(255, 255, 255, 0.74)",
+        "tonalRamp": ["#1F1E22", "#38363D", "#54525C", "#73707D", "#94919E", "#B8B5C2", "#DCDADF", "#FFFFFF"]
+      },
+      "chalk-lavender": {
+        "role": "neutral",
+        "displayName": "Chalk Lavender",
+        "canonical": "#FAF9FC",
+        "tonalRamp": ["#1E1C24", "#34303D", "#4F4A5C", "#6D677D", "#8F88A1", "#B6B0C7", "#DDD9E8", "#FAF9FC"]
+      },
+      "preview-lavender": {
+        "role": "neutral",
+        "displayName": "Preview Lavender",
+        "canonical": "#F6F4FA",
+        "tonalRamp": ["#1D1B24", "#332F3D", "#4D485C", "#6A647D", "#8B84A1", "#B2ACC7", "#D9D4E8", "#F6F4FA"]
+      },
+      "surface-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Lavender",
+        "canonical": "#EAE3F4",
+        "tonalRamp": ["#1C1824", "#312A3D", "#49405C", "#655A7D", "#8679A1", "#AC9EC7", "#D1C6E6", "#EAE3F4"]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Obsidian Plum",
+        "canonical": "#14111D",
+        "tonalRamp": ["#14111D", "#262136", "#3D3554", "#584E75", "#766B96", "#998EB8", "#C4BCDC", "#EAE6F5"]
+      },
+      "ink-charcoal": {
+        "role": "neutral",
+        "displayName": "Plum Charcoal",
+        "canonical": "#1B112B",
+        "tonalRamp": ["#1B112B", "#2D1E45", "#442F66", "#5E438A", "#7B5EA8", "#9D82C7", "#C6B2E3", "#ECE4F7"]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Muted Plum",
+        "canonical": "#4B3D60",
+        "tonalRamp": ["#1A1424", "#2E243D", "#4B3D60", "#64537D", "#83709E", "#A694BF", "#CCBFE0", "#EDE7F5"]
+      },
+      "ink-subtitle": {
+        "role": "neutral",
+        "displayName": "Subtitle Plum",
+        "canonical": "#5C4E73",
+        "tonalRamp": ["#1A1524", "#2F263D", "#463B59", "#5C4E73", "#7B6B94", "#9E8FB5", "#C6BCD9", "#EAE5F2"]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Dusty Plum",
+        "canonical": "#65577B",
+        "tonalRamp": ["#1B1624", "#30283D", "#483D59", "#65577B", "#827299", "#A596BA", "#CCC2DB", "#ECE8F2"]
+      },
+      "rule-hairline": {
+        "role": "neutral",
+        "displayName": "Lavender Hairline",
+        "canonical": "#E2DAEE",
+        "tonalRamp": ["#1C1824", "#312B3D", "#49415C", "#655B7D", "#867AA1", "#ABA0C7", "#CFC7E6", "#EAE4F5"]
+      },
+      "card-hairline": {
+        "role": "neutral",
+        "displayName": "Card Hairline",
+        "canonical": "#E5DFEF",
+        "tonalRamp": ["#1C1924", "#312C3D", "#49425C", "#655C7D", "#867BA1", "#ACA1C7", "#D1C9E6", "#ECE7F5"]
+      },
+      "pill-border": {
+        "role": "neutral",
+        "displayName": "Pill Border",
+        "canonical": "#DCD3EC",
+        "tonalRamp": ["#1C1824", "#30293D", "#483E5C", "#63577D", "#8476A1", "#A99CC7", "#CEC3E6", "#EAE4F5"]
+      },
+      "tearoff-dashed": {
+        "role": "neutral",
+        "displayName": "Tear-Off Dashed Rule",
+        "canonical": "#D7CDE6",
+        "tonalRamp": ["#1C1824", "#30293D", "#473E5C", "#62567D", "#8275A1", "#A79AC7", "#CCC1E6", "#E8E2F5"]
+      },
+      "card-hover-border": {
+        "role": "neutral",
+        "displayName": "Hover Lavender Border",
+        "canonical": "#C9BBE2",
+        "tonalRamp": ["#1B1724", "#2F273D", "#463B5C", "#60527D", "#7F6FA1", "#A495C7", "#C9BBE2", "#E7E0F5"]
+      },
+      "scrollbar-thumb": {
+        "role": "neutral",
+        "displayName": "Scrollbar Thumb",
+        "canonical": "#C7B9DF",
+        "tonalRamp": ["#1B1724", "#2F273D", "#463B5C", "#60527D", "#7F6FA1", "#A394C7", "#C7B9DF", "#E7E0F5"]
+      }
+    },
+    "typographyMeta": {
+      "hero-display": {
+        "displayName": "Hero Display",
+        "purpose": "Landing split-hero headline (40px mobile, 48px sm, 58px desktop) in Cause Bold."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Sub-page display headings (Student Marketplace) in Cause Bold."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Major landing section titles (Featured Campus Pinboard, On-Platform Order Workflow) and masthead wordmark."
+      },
+      "title": {
+        "displayName": "Flyer Title",
+        "purpose": "Service flyer card headings and 4-stage workflow step titles in Cause Bold."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Hero value proposition, search inputs, 2-line flyer descriptions, workflow explanations, and footer copy in Reddit Sans."
+      },
+      "label": {
+        "displayName": "Label & Stamp",
+        "purpose": "Uppercase campus verification seals, hero card category tags, tabular RM pricing, ratings, and stage badges in JetBrains Mono."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hero-glass-surface",
+        "value": "0 18px 42px -14px rgba(51, 0, 102, 0.14), 0 2px 6px rgba(51, 0, 102, 0.05)",
+        "purpose": "Frosted search bar elevation over the split hero campus photo scrim."
+      },
+      {
+        "name": "hero-glass-card",
+        "value": "0 20px 44px -16px rgba(20, 17, 29, 0.16), 0 4px 10px rgba(51, 0, 102, 0.06)",
+        "purpose": "Resting depth on desktop tilted .hero-glass-card showcase listings."
+      },
+      {
+        "name": "hero-glass-card-hover",
+        "value": "0 26px 52px -16px rgba(51, 0, 102, 0.24), 0 6px 14px rgba(51, 0, 102, 0.08)",
+        "purpose": "Hover and focus elevation paired with translateY(-6px) rotate(0deg) on .hero-glass-card."
+      },
+      {
+        "name": "flyer-resting",
+        "value": "0 2px 4px rgba(51, 0, 102, 0.04), 0 12px 26px -10px rgba(27, 17, 43, 0.1)",
+        "purpose": "Resting paper elevation for .flyer-paper cards and workflow container on linen ground."
+      },
+      {
+        "name": "flyer-hover",
+        "value": "0 4px 8px rgba(51, 0, 102, 0.06), 0 18px 32px -12px rgba(51, 0, 102, 0.16)",
+        "purpose": "Lifted hover shadow paired with translateY(-4px) on flyer cards."
+      },
+      {
+        "name": "filter-bar",
+        "value": "0 6px 20px -8px rgba(51, 0, 102, 0.1)",
+        "purpose": "Soft lift separating the white pinboard filter toolbar from the linen wall."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-hero-card",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "240ms hero showcase card hover lift, un-tilt, border darkening, and shadow transition."
+      },
+      {
+        "name": "ease-flyer",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "220ms flyer lift, border darkening, and shadow transition on hover."
+      },
+      {
+        "name": "ease-settle",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "280ms pinboardSettle entrance animation when filter scopes change."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary pill action button in UiTM Royal Purple for student sign-in and marketplace navigation.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Sign in with @student.uitm.edu.my</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 9999px; background-color: var(--uitm-purple, #330066); color: var(--surface-paper, #FFFFFF); font-family: var(--font-sans, 'Reddit Sans', sans-serif); font-size: 13px; font-weight: 600; line-height: 1.25; padding: 10px 20px; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-primary:hover { background-color: var(--uitm-purple-hover, #24004A); } .ds-btn-primary:focus-visible { outline: 2px solid var(--uitm-gold-border, #B89200); outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Gold Accent Button",
+      "kind": "button",
+      "refersTo": "button-gold",
+      "description": "High-contrast UiTM Gold pill CTA paired exclusively with Royal Purple ink for student email verification.",
+      "html": "<button type=\"button\" class=\"ds-btn-gold\">Verify Student Email</button>",
+      "css": ".ds-btn-gold { display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 9999px; background-color: var(--uitm-gold, #FFD700); color: var(--uitm-purple, #330066); font-family: var(--font-sans, 'Reddit Sans', sans-serif); font-size: 12px; font-weight: 700; line-height: 1.25; padding: 10px 20px; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-gold:hover { background-color: #F0C800; } .ds-btn-gold:focus-visible { outline: 2px solid var(--uitm-gold-border, #B89200); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary pill button in white with a 1px Royal Purple outline for sign-out and guide links.",
+      "html": "<button type=\"button\" class=\"ds-btn-outline\">Read Student Guides</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--uitm-purple, #330066); border-radius: 9999px; background-color: var(--surface-paper, #FFFFFF); color: var(--uitm-purple, #330066); font-family: var(--font-sans, 'Reddit Sans', sans-serif); font-size: 12px; font-weight: 600; line-height: 1.25; padding: 10px 20px; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-btn-outline:hover { background-color: var(--ground-linen, #F2EFF7); } .ds-btn-outline:focus-visible { outline: 2px solid var(--uitm-gold-border, #B89200); outline-offset: 2px; }"
+    },
+    {
+      "name": "Hero Frosted Search Bar",
+      "kind": "input",
+      "refersTo": "input-hero-search",
+      "description": "Hero-scoped frosted glass search container pairing an inline search input with a 44px Royal Purple Search pill.",
+      "html": "<div style=\"padding:16px;background:radial-gradient(circle at 20% 20%, rgba(51,0,102,0.12), transparent 55%), #FAF8FD;\"><form class=\"ds-hero-search\"><div class=\"ds-hero-search-field\"><svg class=\"ds-hero-search-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" class=\"ds-hero-search-input\" placeholder=\"What service do you need?\" /></div><button type=\"submit\" class=\"ds-hero-search-btn\">Search</button></form></div>",
+      "css": ".ds-hero-search { display: flex; align-items: center; gap: 8px; max-width: 672px; padding: 8px; border-radius: 16px; background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 18px 42px -14px rgba(51, 0, 102, 0.14), 0 2px 6px rgba(51, 0, 102, 0.05); } .ds-hero-search-field { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; padding-left: 8px; } .ds-hero-search-icon { width: 20px; height: 20px; flex-shrink: 0; color: var(--ink-muted, #65577B); } .ds-hero-search-input { width: 100%; height: 44px; min-width: 0; border: none; background: transparent; color: var(--ink-primary, #14111D); font-family: var(--font-sans, 'Reddit Sans', sans-serif); font-size: 16px; } .ds-hero-search-input::placeholder { color: var(--ink-muted, #65577B); } .ds-hero-search-input:focus { outline: none; } .ds-hero-search-btn { height: 44px; flex-shrink: 0; padding: 0 28px; border: none; border-radius: 9999px; background-color: var(--uitm-purple, #330066); color: #FFFFFF; font-family: var(--font-sans, 'Reddit Sans', sans-serif); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease; } .ds-hero-search-btn:hover { background-color: var(--uitm-purple-hover, #24004A); } .ds-hero-search-btn:focus-visible { outline: 2px solid var(--uitm-gold-border, #B89200); outline-offset: 2px; }"
+    },
+    {
+      "name": "Pinboard Search Field",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "40px live-filtering keyword search field inside the pinboard toolbar.",
+      "html": "<div class=\"ds-search-wrap\"><svg class=\"ds-search-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" class=\"ds-input-search\" placeholder=\"Search student services...\" /></div>",
+      "css": ".ds-search-wrap { position: relative; width: 320px; max-width: 100%; } .ds-search-icon { position: absolute; top: 50%; left: 14px; width: 16px; height: 16px; transform: translateY(-50%); color: var(--ink-muted, #65577B); pointer-events: none; } .ds-input-search { width: 100%; height: 40px; padding: 0 12px 0 36px; border: 1px solid var(--rule-hairline, #E2DAEE); border-radius: 8px; background-color: #FAF9FC; color: var(--ink-primary, #14111D); font-family: var(--font-sans, 'Reddit Sans', sans-serif); font-size: 13.5px; transition: border-color 150ms ease, background-color 150ms ease; } .ds-input-search::placeholder { color: var(--ink-muted, #65577B); } .ds-input-search:focus { outline: none; border-color: var(--uitm-purple, #330066); background-color: var(--surface-paper, #FFFFFF); } .ds-input-search:focus-visible { outline: 2px solid var(--uitm-gold-border, #B89200); outline-offset: 2px; }"
+    },
+    {
+      "name": "Skill Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-tag",
+      "description": "Clickable pill tag filter with optional monospace listing count, toggling between white paper and solid Royal Purple.",
+      "html": "<div style=\"display:flex;gap:8px;\"><button type=\"button\" class=\"ds-chip-tag ds-chip-tag--active\">Design <span class=\"ds-chip-count\">8</span></button><button type=\"button\" class=\"ds-chip-tag\">Programming <span class=\"ds-chip-count\">7</span></button></div>",
+      "css": ".ds-chip-tag { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--rule-hairline, #E2DAEE); border-radius: 9999px; background-color: var(--surface-paper, #FFFFFF); color: #1B112B; font-family: var(--font-sans, 'Reddit Sans', sans-serif); font-size: 12px; font-weight: 600; padding: 6px 14px; cursor: pointer; transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease; } .ds-chip-tag:hover { border-color: var(--uitm-purple, #330066); color: var(--uitm-purple, #330066); } .ds-chip-tag--active, .ds-chip-tag--active:hover { border-color: var(--uitm-purple, #330066); background-color: var(--uitm-purple, #330066); color: var(--surface-paper, #FFFFFF); } .ds-chip-count { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 10px; color: var(--ink-muted, #65577B); } .ds-chip-tag--active .ds-chip-count { color: var(--uitm-gold, #FFD700); } .ds-chip-tag:focus-visible { outline: 2px solid var(--uitm-gold-border, #B89200); outline-offset: 2px; }"
+    },
+    {
+      "name": "Campus Scope Switch",
+      "kind": "custom",
+      "refersTo": "segmented-campus",
+      "description": "Recessed lavender-linen segmented control switching between local campus proximity and all 34 UiTM campuses.",
+      "html": "<div role=\"group\" aria-label=\"Campus scope\" class=\"ds-campus-switch\"><button type=\"button\" class=\"ds-campus-option\">My Campus: Shah Alam</button><button type=\"button\" class=\"ds-campus-option ds-campus-option--active\">All 34 Campuses</button></div>",
+      "css": ".ds-campus-switch { display: inline-flex; border: 1px solid var(--rule-hairline, #E2DAEE); border-radius: 8px; background-color: var(--ground-linen, #F2EFF7); padding: 2px; } .ds-campus-option { border: none; border-radius: 6px; background: transparent; color: var(--ink-secondary, #4B3D60); font-family: var(--font-sans, 'Reddit Sans', sans-serif); font-size: 12.5px; font-weight: 600; padding: 6px 14px; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-campus-option:hover { color: var(--uitm-purple, #330066); } .ds-campus-option--active, .ds-campus-option--active:hover { background-color: var(--uitm-purple, #330066); color: var(--surface-paper, #FFFFFF); } .ds-campus-option:focus-visible { outline: 2px solid var(--uitm-gold-border, #B89200); outline-offset: 2px; }"
+    },
+    {
+      "name": "Sticky Masthead Navigation",
+      "kind": "nav",
+      "refersTo": "nav-masthead",
+      "description": "76px white sticky header with Royal Purple brand tile, gold-underlined active navigation links, and student sign-in pill.",
+      "html": "<header class=\"ds-nav-bar\"><div class=\"ds-nav-brand\"><span class=\"ds-nav-tile\">STEP</span><div><div class=\"ds-nav-title\">UiTM STEP</div><div class=\"ds-nav-sub\">Student Talent Empowerment Platform</div></div></div><nav class=\"ds-nav-links\"><a href=\"#\" class=\"ds-nav-link ds-nav-link--active\">Marketplace</a><a href=\"#\" class=\"ds-nav-link\">How It Works</a><a href=\"#\" class=\"ds-nav-link\">Guides</a></nav><button type=\"button\" class=\"ds-nav-cta\">Sign in with @student.uitm.edu.my</button></header>",
+      "css": ".ds-nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 76px; padding: 0 24px; background-color: var(--surface-paper, #FFFFFF); border-bottom: 1px solid #E5DFEF; font-family: var(--font-sans, 'Reddit Sans', sans-serif); } .ds-nav-brand { display: flex; align-items: center; gap: 12px; } .ds-nav-tile { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; background-color: var(--uitm-purple, #330066); color: var(--uitm-gold, #FFD700); font-family: var(--font-mono, monospace); font-size: 10px; font-weight: 700; } .ds-nav-title { font-size: 23px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; color: var(--ink-primary, #14111D); } .ds-nav-sub { font-size: 11px; font-weight: 500; color: #5C4E73; } .ds-nav-links { display: flex; align-items: center; gap: 32px; font-size: 14px; font-weight: 500; } .ds-nav-link { color: #1B112B; text-decoration: none; transition: color 150ms ease; } .ds-nav-link:hover { color: var(--uitm-purple, #330066); } .ds-nav-link--active { font-weight: 600; color: var(--uitm-purple, #330066); text-decoration: underline; text-decoration-color: var(--uitm-gold-border, #B89200); text-decoration-thickness: 2px; text-underline-offset: 6px; } .ds-nav-cta { border: none; border-radius: 9999px; background-color: var(--uitm-purple, #330066); color: var(--surface-paper, #FFFFFF); font-size: 13px; font-weight: 600; padding: 10px 20px; cursor: pointer; transition: background-color 150ms ease; } .ds-nav-cta:hover { background-color: var(--uitm-purple-hover, #24004A); }"
+    },
+    {
+      "name": "Hero Frosted Showcase Card",
+      "kind": "card",
+      "refersTo": "card-hero-showcase",
+      "description": "Tilted 296px frosted glass card inside the split hero showing seller monogram, live gig title, tabular RM rate, rating, and campus code seal.",
+      "html": "<div style=\"padding:24px;background:radial-gradient(circle at 80% 80%, rgba(255,215,0,0.18), transparent 60%), #FAF8FD;\"><a href=\"#\" class=\"ds-hero-card\"><div class=\"ds-hero-card-top\"><span class=\"ds-hero-avatar\">SO</span><div class=\"ds-hero-seller\"><div class=\"ds-hero-name\">Student One</div><div class=\"ds-hero-sub\">Web Development Fixes (Shah Alam)</div></div></div><div class=\"ds-hero-mid\"><span class=\"ds-hero-tag\">PROGRAMMING</span><span class=\"ds-hero-price\">RM 50</span></div><div class=\"ds-hero-foot\"><span class=\"ds-hero-rating\"><svg class=\"ds-hero-star\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/></svg><strong>4.5</strong> <span class=\"ds-hero-reviews\">(2 reviews)</span></span><span class=\"ds-hero-seal\">VERIFIED · SHA</span></div></a></div>",
+      "css": ".ds-hero-card { display: block; width: 296px; max-width: 100%; padding: 20px; border-radius: 12px; background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); border: 1px solid rgba(226, 218, 238, 0.9); text-decoration: none; transform: rotate(-2deg); box-shadow: 0 20px 44px -16px rgba(20, 17, 29, 0.16), 0 4px 10px rgba(51, 0, 102, 0.06); transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background-color 200ms ease; } .ds-hero-card:hover, .ds-hero-card:focus-visible { background: rgba(255, 255, 255, 0.96); border-color: rgba(51, 0, 102, 0.35); box-shadow: 0 26px 52px -16px rgba(51, 0, 102, 0.24), 0 6px 14px rgba(51, 0, 102, 0.08); transform: translateY(-6px) rotate(0deg); } .ds-hero-card:focus-visible { outline: 2px solid var(--uitm-gold-border, #B89200); outline-offset: 2px; } .ds-hero-card-top { display: flex; align-items: center; gap: 12px; } .ds-hero-avatar { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 9999px; background-color: var(--uitm-purple, #330066); font-family: var(--font-brand, 'Reddit Sans', sans-serif); font-size: 12px; font-weight: 700; color: #FFFFFF; } .ds-hero-seller { min-width: 0; flex: 1; } .ds-hero-name { font-family: var(--font-sans, 'Reddit Sans', sans-serif); font-size: 14px; font-weight: 700; color: var(--ink-primary, #14111D); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-hero-sub { font-family: var(--font-sans, 'Reddit Sans', sans-serif); font-size: 12px; font-weight: 500; color: var(--ink-secondary, #4B3D60); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-hero-mid { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(226, 218, 238, 0.8); display: flex; align-items: center; justify-content: space-between; gap: 12px; } .ds-hero-tag { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--uitm-purple, #330066); } .ds-hero-price { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-primary, #14111D); } .ds-hero-foot { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; } .ds-hero-rating { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; color: var(--ink-primary, #14111D); } .ds-hero-star { width: 14px; height: 14px; color: #D99B00; } .ds-hero-reviews { font-family: var(--font-sans, 'Reddit Sans', sans-serif); color: var(--ink-secondary, #4B3D60); } .ds-hero-seal { border-radius: 4px; border: 1px solid rgba(11, 94, 72, 0.45); background-color: var(--verified-bg, #F1F8F5); padding: 2px 8px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; color: #0B5E48; }"
+    },
+    {
+      "name": "Pinned Student Flyer Card",
+      "kind": "card",
+      "refersTo": "card-flyer",
+      "description": "Signature paper flyer card pinned with dual angled masking-tape strips, rectangular campus verification seal, and dashed tear-off footer.",
+      "html": "<div style=\"padding:18px;background:#F2EFF7;\"><a href=\"#\" class=\"ds-flyer-card\"><span class=\"ds-tape-left\" aria-hidden=\"true\"></span><span class=\"ds-tape-right\" aria-hidden=\"true\"></span><div class=\"ds-flyer-thumb\"><div class=\"ds-flyer-thumb-art\"></div></div><div class=\"ds-flyer-seal-row\"><span class=\"ds-flyer-seal\">VERIFIED · SHAH ALAM</span></div><h3 class=\"ds-flyer-title\">Web Development Fixes</h3><p class=\"ds-flyer-desc\">I will fix your HTML/CSS bugs and responsive layout issues.</p><div class=\"ds-flyer-tearoff\"><div class=\"ds-flyer-meta\"><span>RM 50 <span class=\"ds-flyer-campus\">· Shah Alam</span></span><span>4.5 (2)</span></div></div></a></div>",
+      "css": ".ds-flyer-card { position: relative; display: flex; flex-direction: column; width: 294px; max-width: 100%; padding: 16px; border: 1px solid #E5DFEF; border-radius: 12px; background-color: var(--surface-paper, #FFFFFF); text-decoration: none; box-shadow: 0 2px 4px rgba(51, 0, 102, 0.04), 0 12px 26px -10px rgba(27, 17, 43, 0.1); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease; } .ds-flyer-card:hover { transform: translateY(-4px); border-color: #C9BBE2; box-shadow: 0 4px 8px rgba(51, 0, 102, 0.06), 0 18px 32px -12px rgba(51, 0, 102, 0.16); } .ds-flyer-card:focus-visible { outline: 2px solid var(--uitm-gold-border, #B89200); outline-offset: 2px; } .ds-tape-left, .ds-tape-right { position: absolute; top: -7px; width: 44px; height: 15px; background-color: var(--uitm-gold-tape, rgba(242, 210, 92, 0.72)); border-top: 1px solid rgba(184, 146, 0, 0.28); border-bottom: 1px solid rgba(184, 146, 0, 0.28); pointer-events: none; z-index: 2; } .ds-tape-left { left: 10px; transform: rotate(-14deg); } .ds-tape-right { right: 10px; transform: rotate(14deg); } .ds-flyer-thumb { aspect-ratio: 262 / 184; width: 100%; overflow: hidden; border-radius: 8px; border: 1px solid #ECE7F4; background-color: #F6F4FA; } .ds-flyer-thumb-art { width: 100%; height: 100%; background: linear-gradient(135deg, #24004A 0%, #330066 55%, #5C4E73 100%); } .ds-flyer-seal-row { margin-top: 16px; display: flex; } .ds-flyer-seal { display: inline-flex; align-items: center; border-radius: 4px; border: 1px solid rgba(11, 94, 72, 0.45); background-color: var(--verified-bg, #F1F8F5); padding: 2px 10px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 10px; font-weight: 700; letter-spacing: 0.05em; color: #0B5E48; } .ds-flyer-title { margin: 12px 0 0; font-family: var(--font-display, 'Cause', sans-serif); font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; color: var(--ink-primary, #14111D); transition: color 150ms ease; } .ds-flyer-card:hover .ds-flyer-title { color: var(--uitm-purple, #330066); } .ds-flyer-desc { margin: 6px 0 0; font-family: var(--font-sans, 'Reddit Sans', sans-serif); font-size: 13px; line-height: 1.45; color: var(--ink-secondary, #4B3D60); } .ds-flyer-tearoff { position: relative; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed #D7CDE6; } .ds-flyer-tearoff::before, .ds-flyer-tearoff::after { content: ''; position: absolute; top: -6px; width: 10px; height: 10px; border-radius: 9999px; background-color: var(--ground-linen, #F2EFF7); } .ds-flyer-tearoff::before { left: -21px; box-shadow: inset -1px 0 0 #E5DFEF; } .ds-flyer-tearoff::after { right: -21px; box-shadow: inset 1px 0 0 #E5DFEF; } .ds-flyer-meta { display: flex; align-items: baseline; justify-content: space-between; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--uitm-purple, #330066); } .ds-flyer-campus { font-weight: 500; color: var(--ink-secondary, #4B3D60); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Faculty Pinboard & Critique Wall",
+    "overview": "UiTM STEP digitizes the campus faculty noticeboard into a calm, legible peer-to-peer marketplace for verified Universiti Teknologi MARA students across 34 campuses. On the landing page, a split campus-photography hero introduces frosted white translucent search and three tilted real-listing showcase cards over a soft #FAF8FD-to-#F2EFF7 scrim, then hands off directly to the 34-campus directory strip and the matte cool lavender-linen pinboard wall where crisp uncoated white paper flyers are anchored by deep UiTM Royal Purple chrome and translucent matte UiTM Gold masking tape.\n\nEvery visual decision serves peer verification and rapid price-plus-campus scanning: rectangular emerald verification seals identify each seller's campus branch, horizontal dashed tear-off footers separate tabular RM pricing and ratings from the service pitch, and interactive filter controls live directly at the top of the pinboard wall. Frosted glass (backdrop-filter: blur) is scoped exclusively to the opening hero surface over campus photography; across the pinboard wall, workflow panels, and sub-pages, dark-mode gradients, glassmorphism, and hard neobrutalist offset shadows remain deliberately absent so the tactile contrast between linen board and pinned paper carries the surface.",
+    "keyCharacteristics": [
+      "Split campus-photo hero with frosted translucent search bar, popular skill chips, and three asymmetric tilted showcase cards pulled from live database listings.",
+      "Tactile matte lavender-linen board paired with crisp white paper flyer cards and subtle plum-tinted ambient lift.",
+      "Dual-strip angled gold masking tape and perforated horizontal tear-off footers with semicircular linen punch-hole cutouts.",
+      "Deep UiTM Royal Purple primary actions and typographic anchors balanced by constrained, high-contrast UiTM Gold accents.",
+      "Monospace tabular metadata (JetBrains Mono) for campus verification seals, RM pricing, review counts, and 4-stage order badges."
+    ],
+    "rules": [
+      {
+        "name": "The Royal Accent Discipline Rule",
+        "body": "UiTM Royal Purple (#330066) anchors primary actions, selected filters, hero emphasis, and key figures—never flood full-bleed backgrounds with purple.",
+        "section": "colors"
+      },
+      {
+        "name": "The Gold-On-Purple Pairing Rule",
+        "body": "Never place white text on UiTM Gold (#FFD700); pair solid #FFD700 fills strictly with #330066 ink, and use Burnished Gold (#B89200) for underlines, focus rings, and borders on light surfaces.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Campus Stamp Rule",
+        "body": "Every RM price, review rating, campus code, gig count, and VERIFIED · <CAMPUS> badge uses JetBrains Mono with font-variant-numeric: tabular-nums so prices and counts align vertically across hero showcase cards and the pinboard wall.",
+        "section": "typography"
+      },
+      {
+        "name": "The Asymmetric Wall Stagger Rule",
+        "body": "Desktop landing grids offset odd flyer columns by 8px vertically (lg:mt-2) and hero showcase slots by diagonal coordinates (0 / 154px / bottom) to preserve noticeboard cadence without breaking scanlines.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hero-Scoped Glass Exception Rule",
+        "body": "Frosted backdrop-filter: blur surfaces (.hero-glass-surface, .hero-glass-card, .hero-glass-chip) exist exclusively inside #hero-section; pinboard flyers, filter strips, workflow cards, and sub-page containers remain opaque #FFFFFF paper.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Tactile Paper Lift Rule",
+        "body": "Interactive pinboard flyers rest close to the linen wall and lift 4px on hover with a soft purple-tinted shadow—never apply hard offset borders or backdrop-filter blur on .flyer-paper.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Pinned Tear-Off Anatomy Rule",
+        "body": "Every student gig flyer keeps the four-part vertical anatomy: angled corner tape strips, 262/184 framed preview, rectangular VERIFIED · <CAMPUS> seal above title/description, and a dashed horizontal tear-off strip holding tabular RM price and rating.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Verification-First Chrome Rule",
+        "body": "Every student-facing card and primary entry action surfaces UiTM student verification (VERIFIED · <CAMPUS> seal or @student.uitm.edu.my sign-in) without decorative eyebrow labels above headings.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do keep the lavender-linen pinboard ground (#F2EFF7) and uncoated white paper (#FFFFFF) flyers visually distinct using subtle purple-tinted ambient shadows and #E5DFEF hairlines.",
+      "Do scope frosted glass (backdrop-filter: blur(18px) / 10px) strictly to the split hero (#hero-section) over hero_bg.jpg and ambient purple/gold glows, while keeping pinboard cards opaque #FFFFFF paper.",
+      "Do format every RM price, campus code, review count, and VERIFIED · <CAMPUS> seal in JetBrains Mono with tabular-nums.",
+      "Do pair solid #FFD700 fills strictly with #330066 ink, and reserve #B89200 for light-surface focus rings, underlines, and tape borders.",
+      "Do honor prefers-reduced-motion: reduce by disabling .flyer-paper, .hero-glass-card hover/focus transforms, and .pinboard-settle entrance animations.",
+      "Do use rounded-full pills for standalone CTAs and filter tags while keeping showcase/flyer cards at 12px (rounded-xl), the hero search shell at 16px (rounded-2xl), and verification seals rectangular (4px)."
+    ],
+    "donts": [
+      "Don't apply glassmorphic backdrop-filter: blur(), dark gradients, or hard neobrutalist offset shadows on pinboard flyers, filter strips, or below-hero panels.",
+      "Don't place white text on #FFD700 gold or use #330066 as a heavy full-page background outside the small brand mark tile, circular hero avatars, and primary buttons.",
+      "Don't omit the dual angled masking-tape pins or horizontal dashed tear-off footer when creating new gig flyer variants.",
+      "Don't invent decorative uppercase eyebrow kickers above section headings; use direct Cause headings and inline filter bars instead.",
+      "Don't replace Lucide inline vector icons or bundled @font-face fonts (Cause, Reddit Sans, JetBrains Mono) with emoji glyphs or system display fonts."
+    ]
+  }
+}

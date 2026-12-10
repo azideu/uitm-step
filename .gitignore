@@ -1,0 +1,12 @@
+node_modules/
+.output/
+.vinxi/
+.tanstack/
+.nitro/
+.data/
+.env
+.env.local
+.impeccable/config.local.json
+legacy/vendor/
+*.log
+.DS_Store
