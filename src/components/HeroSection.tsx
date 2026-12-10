@@ -99,7 +99,7 @@ export function HeroSection({ showcaseGigs, tags }: HeroSectionProps) {
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#4B3D60] sm:text-lg">
               Discover verified UiTM student talent across 34 campuses for
-              assignments, creative projects, or campus needs — priced in RM.
+              assignments, creative projects, or campus needs.
             </p>
 
             <form
@@ -215,9 +215,6 @@ export function HeroSection({ showcaseGigs, tags }: HeroSectionProps) {
                         <span className="font-semibold text-[#4B3D60]">New</span>
                       )}
                     </div>
-                    <span className="rounded border border-[#0B5E48]/45 bg-[#F1F8F5] px-2 py-0.5 font-mono text-[9.5px] font-bold tracking-[0.05em] text-[#0B5E48]">
-                      VERIFIED · {gig.sellerCampusCode}
-                    </span>
                   </div>
                 </Link>
               )

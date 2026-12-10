@@ -1,5 +1,6 @@
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { MapPin } from 'lucide-react'
 import { Footer } from '../components/Footer'
 import { Navbar } from '../components/Navbar'
 import { formatRm, getTagFallbackImage } from '../lib/uitm'
@@ -90,8 +91,9 @@ function GigDetailsPage() {
           <section className="flyer-paper p-6 lg:col-span-8">
             <span aria-hidden="true" className="tape-pin-left" />
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5DFEF] pb-4">
-              <span className="rounded border border-[#0B5E48]/45 bg-[#F1F8F5] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#0B5E48]">
-                VERIFIED · {gig.sellerCampusShort.toUpperCase()}
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#4B3D60]">
+                <MapPin aria-hidden="true" className="h-3.5 w-3.5 text-[#330066]" />
+                {gig.sellerCampusShort}
               </span>
               <div className="flex flex-wrap gap-2">
                 {gig.tags.map((t) => (

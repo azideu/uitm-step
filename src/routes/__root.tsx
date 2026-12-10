@@ -6,7 +6,7 @@ import {
   Outlet,
   Scripts,
 } from '@tanstack/react-router'
-import { CANONICAL_FULL_NAME } from '../lib/uitm'
+import { CANONICAL_APP_NAME } from '../lib/uitm'
 import { getCurrentUser } from '../server/auth'
 import appCss from '../styles/app.css?url'
 
@@ -23,7 +23,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: CANONICAL_FULL_NAME },
+      { title: CANONICAL_APP_NAME },
       { name: 'theme-color', content: '#330066' },
     ],
     links: [

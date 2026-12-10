@@ -66,6 +66,8 @@
   --verified-emerald: #0F7B5F;
   --verified-bg: #F1F8F5;
   --rule-hairline: #E2DAEE;
+  --scrollbar-thumb: #65577B;
+  --scrollbar-track: transparent;
   --font-display: "Cause", "Reddit Sans", ui-sans-serif, system-ui, sans-serif;
   --font-brand: "Reddit Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Reddit Sans", ui-sans-serif, system-ui, sans-serif;
@@ -78,6 +80,9 @@
     color: var(--ink-primary);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 
   body {
@@ -100,23 +105,29 @@
   }
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
+@supports not (scrollbar-color: auto) {
+  html {
+    scrollbar-width: auto;
+  }
 
-::-webkit-scrollbar-track {
-  background: var(--ground-linen);
-}
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: #C7B9DF;
-  border-radius: 9999px;
-  border: 2px solid var(--ground-linen);
-}
+  ::-webkit-scrollbar-track {
+    background: var(--ground-linen);
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--uitm-purple);
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid var(--ground-linen);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--uitm-purple);
+  }
 }
 
 .font-display {
@@ -163,6 +174,36 @@
     0 18px 32px -12px rgba(51, 0, 102, 0.16);
 }
 
+.flyer-paper:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+.tape-pin-center {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .tape-pin-center {
+    display: block;
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 48px;
+    height: 12px;
+    transform: translateX(-50%) rotate(-1.5deg);
+    background-color: rgba(242, 210, 92, 0.56);
+    border-top: 1px solid rgba(184, 146, 0, 0.24);
+    border-bottom: 1px solid rgba(184, 146, 0, 0.24);
+    pointer-events: none;
+    z-index: 2;
+  }
+}
+
+.specimen-plate-grid {
+  background-image: radial-gradient(rgba(51, 0, 102, 0.08) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
 .tape-pin-left,
 .tape-pin-right {
   position: absolute;
@@ -204,29 +245,6 @@
 .flyer-tearoff {
   position: relative;
   border-top: 1.5px dashed #D7CDE6;
-}
-
-@media (min-width: 640px) {
-  .flyer-tearoff::before,
-  .flyer-tearoff::after {
-    content: "";
-    position: absolute;
-    top: -6px;
-    width: 10px;
-    height: 10px;
-    border-radius: 9999px;
-    background-color: var(--ground-linen);
-  }
-
-  .flyer-tearoff::before {
-    left: -17px;
-    box-shadow: inset -1px 0 0 #E5DFEF;
-  }
-
-  .flyer-tearoff::after {
-    right: -17px;
-    box-shadow: inset 1px 0 0 #E5DFEF;
-  }
 }
 
 @keyframes pinboardSettle {
@@ -323,16 +341,47 @@
   color: var(--uitm-purple);
 }
 
+@keyframes reviewMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.review-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: reviewMarquee 42s linear infinite;
+  will-change: transform;
+}
+
+.review-marquee-viewport:hover .review-marquee-track,
+.review-marquee-viewport:focus-within .review-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flyer-paper,
   .flyer-paper:hover,
+  .flyer-paper:active,
   .pinboard-settle,
   .hero-glass-card,
   .hero-glass-card:hover,
-  .hero-glass-card:focus-visible {
+  .hero-glass-card:focus-visible,
+  .review-marquee-track {
     transition: none !important;
     animation: none !important;
     rotate: 0deg !important;
     transform: none !important;
+  }
+
+  .review-marquee-viewport {
+    overflow-x: auto;
+  }
+
+  .review-marquee-duplicate {
+    display: none;
   }
 }

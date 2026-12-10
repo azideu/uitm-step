@@ -1,8 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
-import { and, asc, count, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gte, ilike, inArray, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb, schema } from '../db'
-import { getCampusCode, shortCampusName, UITM_CAMPUSES } from '../lib/uitm'
+import { getCampusCode, getCampusMatchValues, shortCampusName } from '../lib/uitm'
 import { getCurrentUser } from './auth'
 
 export interface GigListItem {
@@ -31,17 +31,21 @@ export interface TagSummary {
   gigCount: number
 }
 
-export interface CampusCountItem {
-  value: string
-  label: string
-  code: string
-  state: string
-  gigCount: number
+export interface RecentReviewItem {
+  reviewId: number
+  rating: number
+  reviewText: string
+  createdAt: string
+  gigId: number
+  gigTitle: string
+  buyerId: number
+  buyerName: string
+  buyerCampusShort: string
 }
 
 const listGigsSchema = z.object({
   search: z.string().optional().default(''),
-  campus: z.string().optional(),
+  campus: z.enum(['local', 'all']).optional(),
   tag: z.string().optional().default(''),
   page: z.number().int().min(1).optional().default(1),
   limit: z.number().int().min(1).max(48).optional().default(12),
@@ -49,7 +53,7 @@ const listGigsSchema = z.object({
 
 async function queryGigs(opts: {
   search: string
-  campusFilter: string
+  campusFilter: 'local' | 'all'
   userCampus: string | null
   tag: string
   page: number
@@ -59,23 +63,14 @@ async function queryGigs(opts: {
   const conditions = [
     eq(schema.gigs.status, 'active'),
     eq(schema.users.role, 'student'),
+    eq(schema.users.isVerified, true),
   ]
 
   if (opts.campusFilter === 'local' && opts.userCampus) {
-    conditions.push(eq(schema.users.campus, opts.userCampus))
-  } else if (
-    opts.campusFilter &&
-    opts.campusFilter !== 'all' &&
-    opts.campusFilter !== 'local'
-  ) {
-    const shortTarget = shortCampusName(opts.campusFilter)
-    conditions.push(
-      or(
-        eq(schema.users.campus, opts.campusFilter),
-        eq(schema.users.campus, shortTarget),
-        ilike(schema.users.campus, `%${shortTarget}%`),
-      )!,
-    )
+    const matchValues = getCampusMatchValues(opts.userCampus)
+    if (matchValues.length > 0) {
+      conditions.push(inArray(sql`LOWER(${schema.users.campus})`, matchValues))
+    }
   }
 
   const trimmedSearch = opts.search.trim()
@@ -192,8 +187,10 @@ export const listGigs = createServerFn({ method: 'GET' })
   .validator(listGigsSchema)
   .handler(async ({ data }) => {
     const user = await getCurrentUser()
-    const campusExplicit = data.campus !== undefined && data.campus !== ''
-    let effectiveCampusScope = data.campus || (user ? 'local' : 'all')
+    const campusExplicit = data.campus !== undefined
+    let effectiveCampusScope: 'local' | 'all' = user
+      ? (data.campus ?? 'local')
+      : 'all'
     let didFallbackToAll = false
 
     let result = await queryGigs({
@@ -289,40 +286,6 @@ export const listTags = createServerFn({ method: 'GET' }).handler(
       tagId: r.tagId,
       name: r.name,
       gigCount: Number(r.gigCount || 0),
-    }))
-  },
-)
-
-export const getCampusDirectory = createServerFn({ method: 'GET' }).handler(
-  async (): Promise<CampusCountItem[]> => {
-    const db = await getDb()
-    const rows = await db
-      .select({
-        campus: schema.users.campus,
-        gigCount: sql<number>`COUNT(${schema.gigs.gigId})::int`,
-      })
-      .from(schema.gigs)
-      .innerJoin(schema.users, eq(schema.gigs.sellerId, schema.users.userId))
-      .where(
-        and(
-          eq(schema.gigs.status, 'active'),
-          eq(schema.users.role, 'student'),
-        ),
-      )
-      .groupBy(schema.users.campus)
-
-    const countByLabel = new Map<string, number>()
-    for (const row of rows) {
-      const key = shortCampusName(row.campus).toLowerCase()
-      countByLabel.set(
-        key,
-        (countByLabel.get(key) ?? 0) + Number(row.gigCount || 0),
-      )
-    }
-
-    return UITM_CAMPUSES.map((c) => ({
-      ...c,
-      gigCount: countByLabel.get(c.label.toLowerCase()) ?? 0,
     }))
   },
 )
@@ -470,3 +433,49 @@ export const createOrderForGig = createServerFn({ method: 'POST' })
 
     return { ok: true as const, orderId: created.orderId }
   })
+
+export const listRecentReviews = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<RecentReviewItem[]> => {
+    const db = await getDb()
+    const rows = await db
+      .select({
+        reviewId: schema.reviews.reviewId,
+        rating: schema.reviews.rating,
+        reviewText: schema.reviews.reviewText,
+        createdAt: schema.reviews.createdAt,
+        gigId: schema.gigs.gigId,
+        gigTitle: schema.gigs.title,
+        buyerId: schema.users.userId,
+        buyerName: schema.users.name,
+        buyerCampus: schema.users.campus,
+      })
+      .from(schema.reviews)
+      .innerJoin(schema.users, eq(schema.reviews.buyerId, schema.users.userId))
+      .innerJoin(schema.gigs, eq(schema.reviews.gigId, schema.gigs.gigId))
+      .where(
+        and(
+          gte(schema.reviews.rating, 4),
+          eq(schema.gigs.status, 'active'),
+          eq(schema.users.isVerified, true),
+        ),
+      )
+      .orderBy(
+        desc(schema.reviews.rating),
+        desc(schema.reviews.createdAt),
+        desc(schema.reviews.reviewId),
+      )
+      .limit(10)
+
+    return rows.map((row) => ({
+      reviewId: row.reviewId,
+      rating: row.rating,
+      reviewText: row.reviewText,
+      createdAt: row.createdAt.toISOString(),
+      gigId: row.gigId,
+      gigTitle: row.gigTitle,
+      buyerId: row.buyerId,
+      buyerName: row.buyerName,
+      buyerCampusShort: shortCampusName(row.buyerCampus),
+    }))
+  },
+)

@@ -1,5 +1,5 @@
 export const CANONICAL_APP_NAME = 'UiTM STEP'
-export const CANONICAL_FULL_NAME = 'UiTM STEP — Student Talent Empowerment Platform'
+export const CANONICAL_FULL_NAME = 'UiTM STEP — Student Talent Exchange Platform'
 export const SUPPORT_EMAIL = 'support@step.uitm.edu.my'
 export const ALLOWED_EMAIL_DOMAINS = (
   process.env.UITM_STUDENT_EMAIL_DOMAINS || 'student.uitm.edu.my'
@@ -83,6 +83,27 @@ export function getCampusCode(campus: string | null | undefined): string {
   )
   if (found) return found.code
   return short.slice(0, 3).toUpperCase()
+}
+
+export function getCampusMatchValues(campus: string): string[] {
+  const lower = campus.trim().toLowerCase()
+  if (!lower) return []
+  const short = shortCampusName(campus).toLowerCase()
+  const found = UITM_CAMPUSES.find(
+    (c) =>
+      c.value.toLowerCase() === lower ||
+      c.label.toLowerCase() === short ||
+      (c.code === 'KTC' && short === 'kuala terengganu'),
+  )
+  const values = new Set<string>([lower, short])
+  if (found) {
+    values.add(found.value.toLowerCase())
+    values.add(found.label.toLowerCase())
+    if (found.code === 'KTC') {
+      values.add('kuala terengganu')
+    }
+  }
+  return Array.from(values)
 }
 
 export function extractStudentId(email: string): string | null {

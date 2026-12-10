@@ -14,7 +14,7 @@ web
 
 ## Product Purpose
 
-UiTM STEP (**Student Talent Empowerment Platform**) is a live/pilot peer-to-peer student talent marketplace for the UiTM ecosystem, actively evolving beyond its origin as a CSC264 & ISP250 group project.
+UiTM STEP (**Student Talent Exchange Platform**) is a live/pilot peer-to-peer student talent marketplace for the UiTM ecosystem, actively evolving beyond its origin as a CSC264 & ISP250 group project.
 
 It exists to eliminate campus isolation by enabling verified UiTM students to discover, hire, and collaborate with student freelancers either within their own campus or across all 34 campuses nationwide. Success means sustained student adoption across campuses, completed peer-to-peer orders with clear handovers, and safe on-platform communication and settlement.
 
@@ -42,7 +42,7 @@ Built exclusively for verified UiTM students—every account is anchored to an o
   - Preserve the mandatory 10-digit `@student.uitm.edu.my` student verification gate.
   - Preserve local-campus vs. all-34-campuses marketplace filtering.
   - English-only UI for now (no Bahasa Melayu / bilingual requirement yet).
-- **Canonical terminology & copy drift:** The canonical full name is **UiTM STEP (Student Talent Empowerment Platform)** (matching `USER_MANUAL.md` and `terms.php`). Existing copy drift to align over time: `README.md` and `index.php` currently use "Student Talent Exchange Platform", and `about.php` uses "Student Talent Engagement Platform".
+- **Canonical terminology:** The canonical full name is **UiTM STEP (Student Talent Exchange Platform)** (matching `README.md` and `index.php`; legacy `USER_MANUAL.md`, `terms.php`, and `about.php` previously drifted between "Empowerment" and "Engagement").
 - **Explicitly undecided product decisions:**
   - **Payment settlement roadmap:** `payment-gateway.php` currently runs simulated checkout (issuing `STEP-TXN-*` receipts and marking orders `paid` immediately), whereas `README.md` describes manual bank transfer / DuitNow proof verification; live payment gateway or real escrow integration is not yet decided.
   - **Institutional endorsement & credits:** Official UiTM affiliation/endorsement status and whether `about.php` preserves founding CSC264/ISP250 Group 6 credits or transitions to an active operations/team page remain open.
@@ -50,7 +50,7 @@ Built exclusively for verified UiTM students—every account is anchored to an o
 
 ## Brand Commitments
 
-- **Canonical name:** UiTM STEP — Student Talent Empowerment Platform.
+- **Canonical name:** UiTM STEP — Student Talent Exchange Platform.
 - **Domain & support contact in repo:** `uitmstep.app` (`README.md`), `support@step.uitm.edu.my` (`terms.php`).
 - **Existing brand & media assets:** `assets/img/STEP.svg`, `assets/img/uitm_logo.png`, hero/category/guide imagery under `assets/img/`, and founding team portraits under `assets/img/team/`.
 - **Voice:** Clear, direct, trustworthy peer-to-peer student voice.

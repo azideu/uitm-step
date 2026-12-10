@@ -8,18 +8,21 @@ export const Route = createFileRoute('/guides')({
 
 const GUIDES = [
   {
+    id: 'portfolio',
     title: 'Building a Student Portfolio Flyer',
     image: '/images/guide_portfolio.jpg',
     summary:
       'Show concrete coursework samples, clear scope limits (word counts, revision caps), and realistic turnaround times.',
   },
   {
+    id: 'pricing',
     title: 'Pricing Student Gigs in MYR (RM)',
     image: '/images/cat_design.jpg',
     summary:
       'Anchor rates to peer budgets (RM 10–RM 60 for focused tasks) while keeping deliverables explicit before payment.',
   },
   {
+    id: 'time',
     title: 'Balancing Semester Deadlines & Orders',
     image: '/images/guide_time.jpg',
     summary:
@@ -43,7 +46,11 @@ function GuidesPage() {
 
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {GUIDES.map((g) => (
-            <article key={g.title} className="flyer-paper p-5">
+            <article
+              key={g.id}
+              id={g.id}
+              className="flyer-paper scroll-mt-24 p-5"
+            >
               <span aria-hidden="true" className="tape-pin-left" />
               <img
                 src={g.image}

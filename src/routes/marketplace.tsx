@@ -1,17 +1,25 @@
 import { useForm } from '@tanstack/react-form'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { ChevronLeft, ChevronRight, Info, RotateCcw, Search } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Globe,
+  Info,
+  MapPin,
+  RotateCcw,
+  Search,
+} from 'lucide-react'
 import { z } from 'zod'
 import { FlyerCard } from '../components/FlyerCard'
 import { Footer } from '../components/Footer'
 import { Navbar } from '../components/Navbar'
-import { shortCampusName, UITM_CAMPUSES } from '../lib/uitm'
+import { shortCampusName } from '../lib/uitm'
 import { listGigs, listTags } from '../server/marketplace'
 
 const marketplaceSearchSchema = z.object({
   search: z.string().optional(),
-  campus: z.string().optional(),
+  campus: z.enum(['local', 'all']).optional().catch(undefined),
   tag: z.string().optional(),
   page: z.coerce.number().int().min(1).optional(),
 })
@@ -43,7 +51,7 @@ export const Route = createFileRoute('/marketplace')({
 function MarketplacePending() {
   return (
     <div className="pinboard-surface min-h-screen text-[#14111D]">
-      <div className="h-[76px] border-b border-[#E5DFEF] bg-white" />
+      <div className="h-16 border-b border-[#4F1A85]/60 bg-[#330066]" />
       <main className="mx-auto max-w-[1344px] px-4 py-8 sm:px-6 lg:px-10">
         <div className="h-16 rounded-xl border border-[#E2DAEE] bg-white" />
         <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -104,14 +112,13 @@ function MarketplacePage() {
 
   const homeCampusLabel = currentUser
     ? shortCampusName(currentUser.campus)
-    : 'Shah Alam'
-  const isLocalActive =
-    listings.effectiveCampusScope === 'local' ||
-    listings.effectiveCampusScope.toLowerCase() === homeCampusLabel.toLowerCase()
-  const isAllActive = listings.effectiveCampusScope === 'all'
-  const isSpecificBranch = !isLocalActive && !isAllActive
+    : null
+  const isLocalActive = Boolean(
+    currentUser && listings.effectiveCampusScope === 'local',
+  )
+  const isAllActive = !isLocalActive
 
-  async function setCampusFilter(nextCampus: string) {
+  async function setCampusFilter(nextCampus: 'local' | 'all') {
     await navigate({
       search: (prev) => ({
         ...prev,
@@ -158,9 +165,9 @@ function MarketplacePage() {
     })
   }
 
-  const scopeSummary = isAllActive
-    ? 'across all 34 UiTM campuses'
-    : `in ${listings.userCampusShort || listings.effectiveCampusScope}`
+  const scopeSummary = isLocalActive
+    ? `at ${homeCampusLabel}`
+    : 'across all 34 UiTM campuses'
 
   return (
     <div className="pinboard-surface flex min-h-screen flex-col text-[#14111D]">
@@ -180,28 +187,6 @@ function MarketplacePage() {
               {search.tag ? ` · tagged ${search.tag}` : ''}
               {search.search ? ` · matching "${search.search}"` : ''}
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <label htmlFor="branch-select" className="sr-only">
-              Filter by specific UiTM branch
-            </label>
-            <select
-              id="branch-select"
-              value={isSpecificBranch ? listings.effectiveCampusScope : ''}
-              onChange={(e) => {
-                const v = e.target.value
-                void setCampusFilter(v || 'all')
-              }}
-              className="h-10 rounded-lg border border-[#E2DAEE] bg-white px-3 text-xs font-semibold text-[#1B112B]"
-            >
-              <option value="">Jump to any UiTM branch...</option>
-              {UITM_CAMPUSES.map((c) => (
-                <option key={c.code} value={c.label}>
-                  {c.label} ({c.state})
-                </option>
-              ))}
-            </select>
           </div>
         </div>
 
@@ -244,30 +229,58 @@ function MarketplacePage() {
             aria-label="Campus scope toggle"
             className="inline-flex rounded-lg border border-[#E2DAEE] bg-[#F2EFF7] p-0.5"
           >
-            <button
-              type="button"
-              onClick={() => void setCampusFilter(currentUser ? 'local' : homeCampusLabel)}
-              aria-pressed={isLocalActive}
-              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                isLocalActive
-                  ? 'bg-[#330066] text-white'
-                  : 'text-[#4B3D60] hover:text-[#330066]'
-              }`}
-            >
-              My Campus: {homeCampusLabel}
-            </button>
-            <button
-              type="button"
-              onClick={() => void setCampusFilter('all')}
-              aria-pressed={isAllActive}
-              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                isAllActive
-                  ? 'bg-[#330066] text-white'
-                  : 'text-[#4B3D60] hover:text-[#330066]'
-              }`}
-            >
-              All 34 Campuses
-            </button>
+            {currentUser ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void setCampusFilter('local')}
+                  aria-pressed={isLocalActive}
+                  title="Show listings at your campus"
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    isLocalActive
+                      ? 'bg-[#330066] text-white'
+                      : 'text-[#4B3D60] hover:text-[#330066]'
+                  }`}
+                >
+                  <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
+                  Your Campus: {homeCampusLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void setCampusFilter('all')}
+                  aria-pressed={isAllActive}
+                  title="Show listings across all 34 UiTM campuses"
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    isAllActive
+                      ? 'bg-[#330066] text-white'
+                      : 'text-[#4B3D60] hover:text-[#330066]'
+                  }`}
+                >
+                  <Globe aria-hidden="true" className="h-3.5 w-3.5" />
+                  All Campuses
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  title="Sign in with your @student.uitm.edu.my account to filter listings at your campus"
+                  className="inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold text-[#4B3D60] transition-colors hover:text-[#330066]"
+                >
+                  <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
+                  Your Campus (Sign in)
+                </Link>
+                <button
+                  type="button"
+                  aria-pressed={true}
+                  title="Showing listings across all 34 UiTM campuses"
+                  className="inline-flex cursor-default items-center gap-1.5 rounded-md bg-[#330066] px-3.5 py-1.5 text-xs font-semibold text-white"
+                >
+                  <Globe aria-hidden="true" className="h-3.5 w-3.5" />
+                  All Campuses
+                </button>
+              </>
+            )}
           </div>
 
           <div
@@ -320,7 +333,7 @@ function MarketplacePage() {
             <Info className="h-4 w-4 shrink-0 text-[#8A6D00]" />
             <span>
               No active listings in {listings.userCampusShort} matched yet —
-              automatically expanded to show all 34 campuses.
+              switched to All Campuses automatically.
             </span>
           </div>
         )}
@@ -334,7 +347,7 @@ function MarketplacePage() {
             </h2>
             <p className="mt-2 text-sm text-[#4B3D60]">
               Try clearing your search keyword, picking a different tag, or
-              switching to All 34 Campuses.
+              switching to All Campuses.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button
@@ -355,9 +368,14 @@ function MarketplacePage() {
           </div>
         ) : (
           <>
-            <div className="pinboard-settle mt-8 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-4">
+            <div className="pinboard-settle mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {listings.items.map((gig) => (
-                <FlyerCard key={gig.gigId} gig={gig} />
+                <FlyerCard
+                  key={gig.gigId}
+                  gig={gig}
+                  headingLevel="h2"
+                  userCampus={currentUser?.campus ?? null}
+                />
               ))}
             </div>
 

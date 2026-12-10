@@ -1,11 +1,16 @@
 node_modules/
+dist/
+dist-ssr/
 .output/
 .vinxi/
 .tanstack/
 .nitro/
 .data/
+coverage/
+*.tsbuildinfo
 .env
 .env.local
+.env.*.local
 .impeccable/config.local.json
 legacy/vendor/
 *.log
