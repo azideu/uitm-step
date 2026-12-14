@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Eye,
   Loader2,
+  MessageSquare,
   PauseCircle,
   Pencil,
   PlayCircle,
@@ -242,6 +243,20 @@ function OrderActionCell({
   onTransition: (orderId: number, action: 'cancel' | 'deliver' | 'complete') => void
 }) {
   const isBusy = pendingOrderId === order.orderId
+  const counterpartyId = mode === 'buying' ? order.sellerId : order.buyerId
+  const messageButton = (
+    <Button
+      asChild
+      variant="outline"
+      size="xs"
+      className="h-7 rounded-full border-[#DCD3EC] bg-white px-2.5 text-xs font-semibold text-[#330066] hover:border-[#330066] hover:bg-[#F2EFF7] hover:text-[#330066]"
+    >
+      <Link to="/chat" search={{ user: counterpartyId }}>
+        <MessageSquare className="h-3 w-3" />
+        Chat
+      </Link>
+    </Button>
+  )
 
   if (mode === 'buying') {
     if (order.status === 'pending') {
@@ -296,23 +311,29 @@ function OrderActionCell({
 
     if (order.status === 'paid') {
       return (
-        <span className="text-xs font-medium text-[#4B3D60]">
-          In progress with seller
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-[#4B3D60]">
+            In progress with seller
+          </span>
+          {messageButton}
+        </div>
       )
     }
 
     if (order.status === 'delivered') {
       return (
-        <Button
-          type="button"
-          size="sm"
-          disabled={isBusy}
-          onClick={() => onTransition(order.orderId, 'complete')}
-          className="rounded-full bg-[#0B5E48] px-3.5 text-xs font-bold text-white hover:bg-[#094D3B]"
-        >
-          {isBusy ? 'Confirming...' : 'Confirm Complete'}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            disabled={isBusy}
+            onClick={() => onTransition(order.orderId, 'complete')}
+            className="rounded-full bg-[#0B5E48] px-3.5 text-xs font-bold text-white hover:bg-[#094D3B]"
+          >
+            {isBusy ? 'Confirming...' : 'Confirm Complete'}
+          </Button>
+          {messageButton}
+        </div>
       )
     }
 
@@ -348,31 +369,40 @@ function OrderActionCell({
   // Selling mode actions
   if (order.status === 'pending') {
     return (
-      <span className="text-xs font-medium text-[#8A6D00]">
-        Awaiting buyer payment
-      </span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium text-[#8A6D00]">
+          Awaiting buyer payment
+        </span>
+        {messageButton}
+      </div>
     )
   }
 
   if (order.status === 'paid') {
     return (
-      <Button
-        type="button"
-        size="sm"
-        disabled={isBusy}
-        onClick={() => onTransition(order.orderId, 'deliver')}
-        className="rounded-full px-3.5 text-xs font-bold"
-      >
-        {isBusy ? 'Updating...' : 'Mark Delivered'}
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          disabled={isBusy}
+          onClick={() => onTransition(order.orderId, 'deliver')}
+          className="rounded-full px-3.5 text-xs font-bold"
+        >
+          {isBusy ? 'Updating...' : 'Mark Delivered'}
+        </Button>
+        {messageButton}
+      </div>
     )
   }
 
   if (order.status === 'delivered') {
     return (
-      <span className="text-xs font-medium text-[#4B3D60]">
-        Awaiting buyer confirmation
-      </span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium text-[#4B3D60]">
+          Awaiting buyer confirmation
+        </span>
+        {messageButton}
+      </div>
     )
   }
 

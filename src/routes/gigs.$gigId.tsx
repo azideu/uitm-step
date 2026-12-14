@@ -1,6 +1,6 @@
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Loader2, MapPin, Pencil, Star } from 'lucide-react'
+import { Loader2, MapPin, MessageSquare, Pencil, Star } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -325,20 +325,35 @@ function GigDetailsPage() {
                     </AlertDescription>
                   </Alert>
                 ) : currentUser ? (
-                  <Button
-                    type="button"
-                    size="lg"
-                    disabled={orderMutation.isPending}
-                    onClick={() => orderMutation.mutate()}
-                    className="h-11 w-full rounded-full font-bold"
-                  >
-                    {orderMutation.isPending && (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                  <>
+                    <Button
+                      type="button"
+                      size="lg"
+                      disabled={orderMutation.isPending}
+                      onClick={() => orderMutation.mutate()}
+                      className="h-11 w-full rounded-full font-bold"
+                    >
+                      {orderMutation.isPending && (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      )}
+                      {orderMutation.isPending
+                        ? 'Creating Order...'
+                        : `Hire Student · ${formatRm(gig.price)}`}
+                    </Button>
+                    {currentUser.role === 'student' && (
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="lg"
+                        className="h-10 w-full rounded-full border-[#330066] bg-white font-bold text-[#330066] hover:bg-[#F2EFF7] hover:text-[#330066]"
+                      >
+                        <Link to="/chat" search={{ user: gig.sellerId }}>
+                          <MessageSquare className="h-4 w-4" />
+                          Message Seller
+                        </Link>
+                      </Button>
                     )}
-                    {orderMutation.isPending
-                      ? 'Creating Order...'
-                      : `Hire Student · ${formatRm(gig.price)}`}
-                  </Button>
+                  </>
                 ) : (
                   <Button
                     asChild

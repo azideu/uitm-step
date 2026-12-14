@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { Link, useRouter } from '@tanstack/react-router'
 import { Menu, Plus } from 'lucide-react'
 import { useState } from 'react'
@@ -13,6 +14,7 @@ import {
 } from '@/components/ui/sheet'
 import type { AuthUser } from '../server/auth'
 import { logoutStudent } from '../server/auth'
+import { getUnreadMessageCount } from '../server/chat'
 import { shortCampusName } from '../lib/uitm'
 
 interface NavbarProps {
@@ -38,6 +40,15 @@ function getInitials(name: string): string {
 export function Navbar({ currentUser }: NavbarProps) {
   const router = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  const { data: unreadData } = useQuery({
+    queryKey: ['chat-unread-count'],
+    queryFn: () => getUnreadMessageCount(),
+    enabled: Boolean(currentUser && currentUser.role === 'student'),
+    refetchInterval: 5000,
+    refetchIntervalInBackground: false,
+  })
+  const unreadCount = unreadData?.count ?? 0
 
   async function handleLogout() {
     await logoutStudent()
@@ -98,6 +109,22 @@ export function Navbar({ currentUser }: NavbarProps) {
               activeProps={NAV_ACTIVE_PROPS}
             >
               Dashboard
+            </Link>
+          )}
+          {currentUser?.role === 'student' && (
+            <Link
+              to="/chat"
+              search={{ user: undefined }}
+              activeOptions={{ includeSearch: false }}
+              className={`inline-flex items-center gap-1.5 ${NAV_LINK_CLASS}`}
+              activeProps={NAV_ACTIVE_PROPS}
+            >
+              <span>Chat</span>
+              {unreadCount > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FFD700] px-1.5 font-mono text-xs font-bold text-[#330066] tabular-nums">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
             </Link>
           )}
         </nav>
@@ -246,6 +273,21 @@ export function Navbar({ currentUser }: NavbarProps) {
                     className="rounded-md px-3 py-2 text-[#FFD700] transition-colors hover:bg-white/10 focus-visible:outline-[#FFD700]"
                   >
                     Dashboard ({shortCampusName(currentUser.campus)})
+                  </Link>
+                )}
+                {currentUser?.role === 'student' && (
+                  <Link
+                    to="/chat"
+                    search={{ user: undefined }}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-between rounded-md px-3 py-2 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700]"
+                  >
+                    <span>Chat</span>
+                    {unreadCount > 0 && (
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FFD700] px-1.5 font-mono text-xs font-bold text-[#330066] tabular-nums">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
+                    )}
                   </Link>
                 )}
               </div>
