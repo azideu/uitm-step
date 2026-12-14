@@ -6,6 +6,8 @@ import {
   Outlet,
   Scripts,
 } from '@tanstack/react-router'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { CANONICAL_APP_NAME } from '../lib/uitm'
 import { getCurrentUser } from '../server/auth'
 import appCss from '../styles/app.css?url'
@@ -33,29 +35,33 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   }),
   notFoundComponent: () => (
     <main className="mx-auto max-w-3xl px-4 py-16">
-      <div className="border border-[#DCD3EC] bg-white p-8">
-        <h1 className="text-2xl font-bold text-[#330066]">
-          Notice not found on this board
-        </h1>
-        <p className="mt-2 text-sm text-[#4B3D60]">
-          The campus listing or route you opened does not exist.
-        </p>
-        <div className="mt-6 flex gap-3">
-          <Link
-            to="/"
-            className="bg-[#330066] px-4 py-2 text-sm font-semibold text-white"
-          >
-            Back to Pinboard
-          </Link>
-          <Link
-            to="/marketplace"
-            search={{ search: '', campus: undefined, tag: '', page: 1 }}
-            className="border border-[#330066] px-4 py-2 text-sm font-semibold text-[#330066]"
-          >
-            Open Marketplace
-          </Link>
-        </div>
-      </div>
+      <Card className="border border-[#DCD3EC] p-4 ring-0">
+        <CardContent className="p-4">
+          <h1 className="font-display text-2xl font-bold text-[#330066]">
+            Notice not found on this board
+          </h1>
+          <p className="mt-2 text-sm text-[#4B3D60]">
+            The campus listing or route you opened does not exist.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild className="rounded-full px-5">
+              <Link to="/">Back to Pinboard</Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="rounded-full border-[#330066] px-5 text-[#330066] hover:bg-[#F2EFF7] hover:text-[#330066]"
+            >
+              <Link
+                to="/marketplace"
+                search={{ search: '', campus: undefined, tag: '', page: 1 }}
+              >
+                Open Marketplace
+              </Link>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </main>
   ),
   component: RootDocument,

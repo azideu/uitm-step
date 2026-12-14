@@ -1,9 +1,11 @@
 import { Link } from '@tanstack/react-router'
+import { Separator } from '@/components/ui/separator'
 import { CANONICAL_FULL_NAME, SUPPORT_EMAIL } from '../lib/uitm'
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#E5DFEF] bg-white text-[#14111D]">
+    <footer className="bg-white text-[#14111D]">
+      <Separator className="bg-[#E5DFEF]" />
       <div className="mx-auto flex max-w-[1344px] flex-col justify-between gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center lg:px-10">
         <div>
           <div className="flex items-center gap-2.5">

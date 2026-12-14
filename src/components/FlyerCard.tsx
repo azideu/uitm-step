@@ -10,7 +10,8 @@ import {
   Play,
   Star,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { formatRm, getCampusMatchValues } from '../lib/uitm'
 import { getGigById, type GigListItem } from '../server/marketplace'
 
@@ -19,6 +20,7 @@ interface FlyerCardProps {
   headingLevel?: 'h2' | 'h3'
   userCampus?: string | null
   staggerClass?: string
+  previewMode?: boolean
 }
 
 const AVATAR_TONES = ['bg-[#330066]', 'bg-[#0B5E48]', 'bg-[#4F1A85]'] as const
@@ -73,10 +75,14 @@ export function FlyerCard({
   headingLevel = 'h3',
   userCampus = null,
   staggerClass = '',
+  previewMode = false,
 }: FlyerCardProps) {
   const queryClient = useQueryClient()
   const [imgFailed, setImgFailed] = useState(false)
-  const [avatarFailed, setAvatarFailed] = useState(false)
+
+  useEffect(() => {
+    setImgFailed(false)
+  }, [gig.imageUrl])
 
   const hasLiveImage = Boolean(gig.imageUrl && !imgFailed)
   const primaryTag = gig.tags[0] || gig.category
@@ -98,20 +104,17 @@ export function FlyerCard({
       : undefined
 
   function prefetchGig() {
+    if (previewMode) return
     void queryClient.prefetchQuery({
       queryKey: ['gig', gig.gigId],
       queryFn: () => getGigById({ data: { gigId: gig.gigId } }),
     })
   }
 
-  return (
-    <Link
-      to="/gigs/$gigId"
-      params={{ gigId: String(gig.gigId) }}
-      onMouseEnter={prefetchGig}
-      onFocus={prefetchGig}
-      className={`flyer-paper group flex h-full flex-col p-4 ${staggerClass}`}
-    >
+  const cardClass = `flyer-paper group flex h-full flex-col p-4 ${staggerClass}`
+
+  const cardInner = (
+    <>
       <span aria-hidden="true" className="tape-pin-center" />
 
       <div
@@ -176,21 +179,16 @@ export function FlyerCard({
       </p>
 
       <div className="mt-auto flex items-center gap-2 pt-3.5 text-xs">
-        {gig.sellerProfilePicture && !avatarFailed ? (
-          <img
-            src={gig.sellerProfilePicture}
-            alt=""
-            onError={() => setAvatarFailed(true)}
-            className="h-6 w-6 shrink-0 rounded-full border border-[#E2DAEE] object-cover"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-brand text-[10px] font-bold text-white ${avatarTone}`}
+        <Avatar size="sm" className="after:border-[#E2DAEE]">
+          {gig.sellerProfilePicture && (
+            <AvatarImage src={gig.sellerProfilePicture} alt="" />
+          )}
+          <AvatarFallback
+            className={`font-brand text-[10px] font-bold text-white ${avatarTone}`}
           >
             {getSellerInitials(gig.sellerName)}
-          </span>
-        )}
+          </AvatarFallback>
+        </Avatar>
 
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <span className="truncate font-semibold text-[#1B112B]">
@@ -244,6 +242,22 @@ export function FlyerCard({
         </div>
         {gig.youtubeUrl && <span className="sr-only"> (includes video demo)</span>}
       </div>
+    </>
+  )
+
+  if (previewMode) {
+    return <article className={cardClass}>{cardInner}</article>
+  }
+
+  return (
+    <Link
+      to="/gigs/$gigId"
+      params={{ gigId: String(gig.gigId) }}
+      onMouseEnter={prefetchGig}
+      onFocus={prefetchGig}
+      className={cardClass}
+    >
+      {cardInner}
     </Link>
   )
 }

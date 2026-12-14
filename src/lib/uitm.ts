@@ -1,6 +1,67 @@
 export const CANONICAL_APP_NAME = 'UiTM STEP'
 export const CANONICAL_FULL_NAME = 'UiTM STEP — Student Talent Exchange Platform'
 export const SUPPORT_EMAIL = 'support@step.uitm.edu.my'
+
+export const GIG_CATEGORIES = [
+  { value: 'Tech', label: 'Tech / Programming' },
+  { value: 'Creative', label: 'Creative / Design' },
+  { value: 'Writing', label: 'Writing / Translation' },
+  { value: 'Education', label: 'Education / Tutoring' },
+  { value: 'Admin', label: 'Admin / Data Entry' },
+  { value: 'Other', label: 'Other' },
+] as const
+
+export type GigCategory = (typeof GIG_CATEGORIES)[number]['value']
+
+export const STEP_PAY_FPX_BANKS = [
+  'Maybank2u',
+  'CIMB Clicks',
+  'Bank Islam',
+  'RHB Now',
+  'Public Bank',
+  'Hong Leong Connect',
+  'AmOnline',
+] as const
+
+export const STEP_PAY_EWALLETS = [
+  "Touch 'n Go eWallet",
+  'GrabPay',
+  'Boost',
+  'MAE by Maybank',
+] as const
+
+export function extractYouTubeVideoId(url: string | null | undefined): string | null {
+  if (!url) return null
+  const trimmed = url.trim()
+  if (!trimmed) return null
+  try {
+    const parsed = new URL(trimmed)
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '')
+    let candidate: string | null = null
+    if (host === 'youtu.be') {
+      candidate = parsed.pathname.split('/').filter(Boolean)[0] ?? null
+    } else if (
+      host === 'youtube.com' ||
+      host === 'm.youtube.com' ||
+      host === 'youtube-nocookie.com'
+    ) {
+      if (parsed.pathname === '/watch') {
+        candidate = parsed.searchParams.get('v')
+      } else {
+        const parts = parsed.pathname.split('/').filter(Boolean)
+        if (parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live') {
+          candidate = parts[1] ?? null
+        }
+      }
+    }
+    if (candidate && /^[A-Za-z0-9_-]{11}$/.test(candidate)) {
+      return candidate
+    }
+    return null
+  } catch {
+    return null
+  }
+}
 export const ALLOWED_EMAIL_DOMAINS = (
   process.env.UITM_STUDENT_EMAIL_DOMAINS || 'student.uitm.edu.my'
 )

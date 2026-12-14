@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Footer } from '../components/Footer'
 import { Navbar } from '../components/Navbar'
 
@@ -51,9 +53,12 @@ function HowItWorksPage() {
           {STEPS.map((s) => (
             <div key={s.stage} className="flyer-paper p-5">
               <span aria-hidden="true" className="tape-pin-left" />
-              <span className="inline-block rounded bg-[#FFD700] px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-[#330066]">
+              <Badge
+                variant="secondary"
+                className="rounded-md px-2.5 py-0.5 font-mono text-xs font-bold uppercase"
+              >
                 {s.stage}
-              </span>
+              </Badge>
               <h2 className="mt-3 text-base font-bold text-[#1B112B]">
                 {s.title}
               </h2>
@@ -65,13 +70,14 @@ function HowItWorksPage() {
         </div>
 
         <div className="mt-10 flex gap-3">
-          <Link
-            to="/marketplace"
-            search={{ search: '', campus: undefined, tag: '', page: 1 }}
-            className="bg-[#330066] px-5 py-3 text-sm font-bold text-white"
-          >
-            Browse Student Marketplace
-          </Link>
+          <Button asChild size="lg" className="rounded-full px-6 font-bold">
+            <Link
+              to="/marketplace"
+              search={{ search: '', campus: undefined, tag: '', page: 1 }}
+            >
+              Browse Student Marketplace
+            </Link>
+          </Button>
         </div>
       </main>
       <Footer />

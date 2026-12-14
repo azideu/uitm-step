@@ -16,7 +16,11 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
 import { Route as GigsGigIdRouteImport } from './routes/gigs.$gigId'
+import { Route as GigsNewRouteImport } from './routes/gigs.new'
+import { Route as GigsGigIdEditRouteImport } from './routes/gigs.$gigId_.edit'
+import { Route as UploadsGigsFilenameRouteImport } from './routes/uploads.gigs.$filename'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -53,9 +57,29 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutOrderIdRoute = CheckoutOrderIdRouteImport.update({
+  id: '/checkout/$orderId',
+  path: '/checkout/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GigsGigIdRoute = GigsGigIdRouteImport.update({
   id: '/gigs/$gigId',
   path: '/gigs/$gigId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GigsNewRoute = GigsNewRouteImport.update({
+  id: '/gigs/new',
+  path: '/gigs/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GigsGigIdEditRoute = GigsGigIdEditRouteImport.update({
+  id: '/gigs/$gigId_/edit',
+  path: '/gigs/$gigId/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UploadsGigsFilenameRoute = UploadsGigsFilenameRouteImport.update({
+  id: '/uploads/gigs/$filename',
+  path: '/uploads/gigs/$filename',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -67,7 +91,11 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
   '/register': typeof RegisterRoute
+  '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
+  '/gigs/new': typeof GigsNewRoute
+  '/gigs/$gigId/edit': typeof GigsGigIdEditRoute
+  '/uploads/gigs/$filename': typeof UploadsGigsFilenameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -77,7 +105,11 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
   '/register': typeof RegisterRoute
+  '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
+  '/gigs/new': typeof GigsNewRoute
+  '/gigs/$gigId/edit': typeof GigsGigIdEditRoute
+  '/uploads/gigs/$filename': typeof UploadsGigsFilenameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -88,7 +120,11 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
   '/register': typeof RegisterRoute
+  '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
+  '/gigs/new': typeof GigsNewRoute
+  '/gigs/$gigId_/edit': typeof GigsGigIdEditRoute
+  '/uploads/gigs/$filename': typeof UploadsGigsFilenameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -100,7 +136,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/marketplace'
     | '/register'
+    | '/checkout/$orderId'
     | '/gigs/$gigId'
+    | '/gigs/new'
+    | '/gigs/$gigId/edit'
+    | '/uploads/gigs/$filename'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -110,7 +150,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/marketplace'
     | '/register'
+    | '/checkout/$orderId'
     | '/gigs/$gigId'
+    | '/gigs/new'
+    | '/gigs/$gigId/edit'
+    | '/uploads/gigs/$filename'
   id:
     | '__root__'
     | '/'
@@ -120,7 +164,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/marketplace'
     | '/register'
+    | '/checkout/$orderId'
     | '/gigs/$gigId'
+    | '/gigs/new'
+    | '/gigs/$gigId_/edit'
+    | '/uploads/gigs/$filename'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -131,7 +179,11 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MarketplaceRoute: typeof MarketplaceRoute
   RegisterRoute: typeof RegisterRoute
+  CheckoutOrderIdRoute: typeof CheckoutOrderIdRoute
   GigsGigIdRoute: typeof GigsGigIdRoute
+  GigsNewRoute: typeof GigsNewRoute
+  GigsGigIdEditRoute: typeof GigsGigIdEditRoute
+  UploadsGigsFilenameRoute: typeof UploadsGigsFilenameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -185,11 +237,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout/$orderId': {
+      id: '/checkout/$orderId'
+      path: '/checkout/$orderId'
+      fullPath: '/checkout/$orderId'
+      preLoaderRoute: typeof CheckoutOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gigs/$gigId': {
       id: '/gigs/$gigId'
       path: '/gigs/$gigId'
       fullPath: '/gigs/$gigId'
       preLoaderRoute: typeof GigsGigIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gigs/new': {
+      id: '/gigs/new'
+      path: '/gigs/new'
+      fullPath: '/gigs/new'
+      preLoaderRoute: typeof GigsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gigs/$gigId_/edit': {
+      id: '/gigs/$gigId_/edit'
+      path: '/gigs/$gigId/edit'
+      fullPath: '/gigs/$gigId/edit'
+      preLoaderRoute: typeof GigsGigIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/uploads/gigs/$filename': {
+      id: '/uploads/gigs/$filename'
+      path: '/uploads/gigs/$filename'
+      fullPath: '/uploads/gigs/$filename'
+      preLoaderRoute: typeof UploadsGigsFilenameRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -203,7 +283,11 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MarketplaceRoute: MarketplaceRoute,
   RegisterRoute: RegisterRoute,
+  CheckoutOrderIdRoute: CheckoutOrderIdRoute,
   GigsGigIdRoute: GigsGigIdRoute,
+  GigsNewRoute: GigsNewRoute,
+  GigsGigIdEditRoute: GigsGigIdEditRoute,
+  UploadsGigsFilenameRoute: UploadsGigsFilenameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

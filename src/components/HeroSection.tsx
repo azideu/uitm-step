@@ -2,6 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Search, Star } from 'lucide-react'
 import { useState } from 'react'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 import { formatRm } from '../lib/uitm'
 import {
   getGigById,
@@ -123,12 +125,12 @@ export function HeroSection({ showcaseGigs, tags }: HeroSectionProps) {
                   className="h-11 min-w-0 w-full bg-transparent text-[13px] text-[#14111D] placeholder-[#65577B] focus:outline-none sm:text-base"
                 />
               </div>
-              <button
+              <Button
                 type="submit"
-                className="h-11 shrink-0 cursor-pointer rounded-full bg-[#330066] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#24004A] sm:px-7"
+                className="h-11 shrink-0 rounded-full px-4 text-sm font-semibold sm:px-7"
               >
                 Search
-              </button>
+              </Button>
             </form>
 
             <div className="mt-6 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#4B3D60]">
@@ -170,12 +172,13 @@ export function HeroSection({ showcaseGigs, tags }: HeroSectionProps) {
                   className={`hero-glass-card absolute block rounded-xl p-5 ${slot.posClass}`}
                 >
                   <div className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-brand text-xs font-bold text-white ${slot.avatarBg}`}
-                    >
-                      {getInitials(gig.sellerName)}
-                    </span>
+                    <Avatar size="lg" className="after:border-transparent">
+                      <AvatarFallback
+                        className={`font-brand text-xs font-bold text-white ${slot.avatarBg}`}
+                      >
+                        {getInitials(gig.sellerName)}
+                      </AvatarFallback>
+                    </Avatar>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-bold text-[#14111D]">
                         {gig.sellerName}

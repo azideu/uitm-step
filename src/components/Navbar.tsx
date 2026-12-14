@@ -1,6 +1,16 @@
 import { Link, useRouter } from '@tanstack/react-router'
-import { Menu, X } from 'lucide-react'
+import { Menu, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
 import type { AuthUser } from '../server/auth'
 import { logoutStudent } from '../server/auth'
 import { shortCampusName } from '../lib/uitm'
@@ -15,6 +25,14 @@ const NAV_LINK_CLASS =
 const NAV_ACTIVE_PROPS = {
   className:
     '!text-[#FFD700] font-semibold underline decoration-[#FFD700] decoration-2 underline-offset-[6px]',
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+  }
+  return (parts[0]?.slice(0, 2) || 'US').toUpperCase()
 }
 
 export function Navbar({ currentUser }: NavbarProps) {
@@ -74,6 +92,8 @@ export function Navbar({ currentUser }: NavbarProps) {
           {currentUser && (
             <Link
               to="/dashboard"
+              search={{ mode: undefined, search: undefined, status: undefined }}
+              activeOptions={{ includeSearch: false }}
               className={NAV_LINK_CLASS}
               activeProps={NAV_ACTIVE_PROPS}
             >
@@ -84,124 +104,208 @@ export function Navbar({ currentUser }: NavbarProps) {
 
         <div className="flex items-center gap-2">
           {currentUser ? (
-            <div className="hidden items-center gap-2.5 md:flex">
+            <div className="hidden items-center gap-2 md:flex">
+              {currentUser.role === 'student' && (
+                <Button
+                  asChild
+                  variant="secondary"
+                  size="sm"
+                  className="rounded-full px-3.5 text-xs font-bold"
+                >
+                  <Link to="/gigs/new">
+                    <Plus aria-hidden="true" className="h-3.5 w-3.5" />
+                    Post a Gig
+                  </Link>
+                </Button>
+              )}
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700]"
+                search={{ mode: undefined, search: undefined, status: undefined }}
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1 pr-3 pl-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700]"
               >
+                <Avatar size="sm" className="after:border-transparent">
+                  {currentUser.profilePicture && (
+                    <AvatarImage src={currentUser.profilePicture} alt="" />
+                  )}
+                  <AvatarFallback className="bg-[#FFD700] text-[10px] font-extrabold text-[#330066]">
+                    {getInitials(currentUser.name)}
+                  </AvatarFallback>
+                </Avatar>
                 <span>{currentUser.name}</span>
                 <span className="border-l border-white/25 pl-2 font-mono text-xs text-[#FFE875]">
                   {shortCampusName(currentUser.campus)}
                 </span>
               </Link>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={handleLogout}
-                className="cursor-pointer rounded-full border border-white/35 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700]"
+                className="rounded-full border-white/35 bg-transparent px-4 text-xs font-semibold text-white hover:border-white hover:bg-white/15 hover:text-white focus-visible:outline-[#FFD700]"
               >
                 Sign out
-              </button>
+              </Button>
             </div>
           ) : (
             <>
               <div className="hidden items-center gap-2 md:flex">
-                <Link
-                  to="/login"
-                  className="rounded-md px-3.5 py-2 text-sm font-semibold text-white/90 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700]"
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="default"
+                  className="text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-[#FFD700]"
                 >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  className="rounded-full bg-[#FFD700] px-5 py-2 text-sm font-bold text-[#330066] transition-colors hover:bg-[#F0C800] focus-visible:outline-white"
+                  <Link to="/login">Login</Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="secondary"
+                  size="default"
+                  className="rounded-full px-5 text-sm font-bold"
                 >
-                  Register
-                </Link>
+                  <Link to="/register">Register</Link>
+                </Button>
               </div>
-              <Link
-                to="/register"
-                className="inline-flex rounded-full bg-[#FFD700] px-3.5 py-1.5 text-xs font-bold text-[#330066] transition-colors hover:bg-[#F0C800] focus-visible:outline-white md:hidden"
+              <Button
+                asChild
+                variant="secondary"
+                size="sm"
+                className="rounded-full px-3.5 text-xs font-bold md:hidden"
               >
-                Register
-              </Link>
+                <Link to="/register">Register</Link>
+              </Button>
             </>
           )}
 
-          <button
-            type="button"
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700] md:hidden"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <SheetTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={
+                  mobileOpen ? 'Close navigation menu' : 'Open navigation menu'
+                }
+                aria-expanded={mobileOpen}
+                className="h-10 w-10 rounded-lg border border-white/25 bg-white/10 text-white hover:bg-white/15 hover:text-white focus-visible:outline-[#FFD700] md:hidden"
+              >
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="right"
+              className="w-[290px] border-[#4F1A85] bg-[#330066] p-4 text-white"
+            >
+              <SheetHeader className="p-0 pb-3 text-left">
+                <SheetTitle className="flex items-center gap-2 text-white">
+                  <img
+                    src="/images/STEP.svg"
+                    alt="UiTM STEP"
+                    className="h-8 w-8 object-contain"
+                  />
+                  <span className="font-brand text-base font-bold text-white">
+                    UiTM STEP
+                  </span>
+                </SheetTitle>
+              </SheetHeader>
+
+              <Separator className="bg-white/15" />
+
+              <div className="flex flex-col gap-1 py-2 text-sm font-semibold text-white">
+                <Link
+                  to="/marketplace"
+                  search={{ search: '', campus: undefined, tag: '', page: 1 }}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-md px-3 py-2 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700]"
+                >
+                  Marketplace
+                </Link>
+                <Link
+                  to="/how-it-works"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-md px-3 py-2 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700]"
+                >
+                  How It Works
+                </Link>
+                <Link
+                  to="/guides"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-md px-3 py-2 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700]"
+                >
+                  Guides
+                </Link>
+                {currentUser && (
+                  <Link
+                    to="/dashboard"
+                    search={{
+                      mode: undefined,
+                      search: undefined,
+                      status: undefined,
+                    }}
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-md px-3 py-2 text-[#FFD700] transition-colors hover:bg-white/10 focus-visible:outline-[#FFD700]"
+                  >
+                    Dashboard ({shortCampusName(currentUser.campus)})
+                  </Link>
+                )}
+              </div>
+
+              <Separator className="bg-white/15" />
+
+              <div className="mt-2 flex flex-col gap-2.5">
+                {currentUser ? (
+                  <>
+                    {currentUser.role === 'student' && (
+                      <Button
+                        asChild
+                        variant="secondary"
+                        className="w-full rounded-full font-bold"
+                      >
+                        <Link
+                          to="/gigs/new"
+                          onClick={() => setMobileOpen(false)}
+                        >
+                          <Plus aria-hidden="true" className="h-4 w-4" />
+                          Post a Gig
+                        </Link>
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleLogout}
+                      className="w-full rounded-full border-white/35 bg-transparent text-xs font-semibold text-white hover:border-white hover:bg-white/15 hover:text-white"
+                    >
+                      Sign out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="w-full rounded-full border-white/35 bg-transparent font-semibold text-white hover:border-white hover:bg-white/10 hover:text-white"
+                    >
+                      <Link to="/login" onClick={() => setMobileOpen(false)}>
+                        Login
+                      </Link>
+                    </Button>
+                    <Button
+                      asChild
+                      variant="secondary"
+                      className="w-full rounded-full font-bold"
+                    >
+                      <Link to="/register" onClick={() => setMobileOpen(false)}>
+                        Register
+                      </Link>
+                    </Button>
+                  </>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
-
-      {mobileOpen && (
-        <div className="border-t border-white/15 bg-[#330066] px-4 py-4 md:hidden">
-          <div className="flex flex-col gap-1.5 text-sm font-semibold text-white">
-            <Link
-              to="/marketplace"
-              search={{ search: '', campus: undefined, tag: '', page: 1 }}
-              onClick={() => setMobileOpen(false)}
-              className="rounded-md px-3 py-2 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700]"
-            >
-              Marketplace
-            </Link>
-            <Link
-              to="/how-it-works"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-md px-3 py-2 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700]"
-            >
-              How It Works
-            </Link>
-            <Link
-              to="/guides"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-md px-3 py-2 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700]"
-            >
-              Guides
-            </Link>
-            {currentUser ? (
-              <>
-                <Link
-                  to="/dashboard"
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-md px-3 py-2 text-[#FFD700] transition-colors hover:bg-white/10 focus-visible:outline-[#FFD700]"
-                >
-                  Dashboard ({shortCampusName(currentUser.campus)})
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="mt-2 w-full cursor-pointer rounded-full border border-white/35 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700]"
-                >
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <div className="mt-2 flex flex-col gap-2 border-t border-white/15 pt-3">
-                <Link
-                  to="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className="block rounded-full border border-white/35 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-[#FFD700]"
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setMobileOpen(false)}
-                  className="block rounded-full bg-[#FFD700] px-4 py-2.5 text-center text-sm font-bold text-[#330066] transition-colors hover:bg-[#F0C800] focus-visible:outline-white"
-                >
-                  Register
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </header>
   )
 }

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { Button } from '@/components/ui/button'
 import { Footer } from '../components/Footer'
 import { Navbar } from '../components/Navbar'
 
@@ -68,13 +69,14 @@ function GuidesPage() {
         </div>
 
         <div className="mt-10">
-          <Link
-            to="/marketplace"
-            search={{ search: '', campus: undefined, tag: '', page: 1 }}
-            className="inline-block bg-[#330066] px-5 py-3 text-sm font-bold text-white"
-          >
-            Explore Active Student Listings
-          </Link>
+          <Button asChild size="lg" className="rounded-full px-6 font-bold">
+            <Link
+              to="/marketplace"
+              search={{ search: '', campus: undefined, tag: '', page: 1 }}
+            >
+              Explore Active Student Listings
+            </Link>
+          </Button>
         </div>
       </main>
       <Footer />

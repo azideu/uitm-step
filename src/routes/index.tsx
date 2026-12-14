@@ -12,6 +12,9 @@ import {
   Zap,
 } from 'lucide-react'
 import { useState } from 'react'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { FlyerCard } from '../components/FlyerCard'
 import { Footer } from '../components/Footer'
 import { HeroSection } from '../components/HeroSection'
@@ -149,12 +152,13 @@ function ReviewMarqueeCard({
       </div>
 
       <div className="mt-5 flex items-center gap-3 border-t border-[#E5DFEF] pt-4">
-        <span
-          aria-hidden="true"
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-brand text-xs font-bold text-white ${avatarTone}`}
-        >
-          {getInitials(review.buyerName)}
-        </span>
+        <Avatar className="h-9 w-9 after:border-transparent">
+          <AvatarFallback
+            className={`font-brand text-xs font-bold text-white ${avatarTone}`}
+          >
+            {getInitials(review.buyerName)}
+          </AvatarFallback>
+        </Avatar>
         <div className="min-w-0">
           <div className="truncate text-sm font-bold text-[#14111D]">
             {review.buyerName}
@@ -283,22 +287,32 @@ function LandingPage() {
 
             <div className="flex shrink-0 items-center">
               {currentUser ? (
-                <Link
-                  to="/marketplace"
-                  search={{ search: '', campus: 'local', tag: '', page: 1 }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#330066] bg-[#FAF9FC] px-4 py-2 text-xs font-bold text-[#330066] transition-colors hover:bg-[#F2EFF7]"
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="h-8 rounded-full border-[#330066] bg-[#FAF9FC] px-4 text-xs font-bold text-[#330066] hover:bg-[#F2EFF7] hover:text-[#330066]"
                 >
-                  Filter {homeCampusLabel}
-                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-                </Link>
+                  <Link
+                    to="/marketplace"
+                    search={{ search: '', campus: 'local', tag: '', page: 1 }}
+                  >
+                    Filter {homeCampusLabel}
+                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                  </Link>
+                </Button>
               ) : (
-                <Link
-                  to="/login"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#330066] bg-[#FAF9FC] px-4 py-2 text-xs font-bold text-[#330066] transition-colors hover:bg-[#F2EFF7]"
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="h-8 rounded-full border-[#330066] bg-[#FAF9FC] px-4 text-xs font-bold text-[#330066] hover:bg-[#F2EFF7] hover:text-[#330066]"
                 >
-                  Sign in for Your Campus
-                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-                </Link>
+                  <Link to="/login">
+                    Sign in for Your Campus
+                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                  </Link>
+                </Button>
               )}
             </div>
           </div>
@@ -338,13 +352,13 @@ function LandingPage() {
                   aria-hidden="true"
                   className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#65577B]"
                 />
-                <input
+                <Input
                   id="landing-search"
                   type="search"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search student services..."
-                  className="h-10 w-full rounded-lg border border-[#E2DAEE] bg-[#FAF9FC] pr-3 pl-9 text-[13.5px] text-[#14111D] placeholder-[#65577B] transition-colors focus:border-[#330066] focus:bg-white focus:outline-none"
+                  className="h-10 border-[#E2DAEE] bg-[#FAF9FC] pr-3 pl-9 text-[13.5px] text-[#14111D] placeholder:text-[#65577B] focus-visible:bg-white"
                 />
               </div>
             </div>
@@ -453,20 +467,25 @@ function LandingPage() {
                   browse every verified UiTM student listing.
                 </p>
                 <div className="mt-5 flex flex-wrap justify-center gap-3">
-                  <button
+                  <Button
                     type="button"
                     onClick={resetFilters}
-                    className="cursor-pointer rounded-full bg-[#330066] px-5 py-2 text-xs font-semibold text-white"
+                    className="h-9 rounded-full px-5 text-xs font-semibold"
                   >
                     Reset Pinboard Filters
-                  </button>
-                  <Link
-                    to="/marketplace"
-                    search={{ search: '', campus: 'all', tag: '', page: 1 }}
-                    className="rounded-full border border-[#330066] bg-white px-5 py-2 text-xs font-semibold text-[#330066]"
+                  </Button>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="h-9 rounded-full border-[#330066] bg-white px-5 text-xs font-semibold text-[#330066] hover:bg-[#F2EFF7] hover:text-[#330066]"
                   >
-                    Open Full Marketplace
-                  </Link>
+                    <Link
+                      to="/marketplace"
+                      search={{ search: '', campus: 'all', tag: '', page: 1 }}
+                    >
+                      Open Full Marketplace
+                    </Link>
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -771,27 +790,35 @@ function LandingPage() {
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               {currentUser ? (
-                <Link
-                  to="/marketplace"
-                  search={{ search: '', campus: undefined, tag: '', page: 1 }}
-                  className="rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#330066] transition-colors hover:bg-[#FAF8FD]"
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-12 rounded-full bg-white px-7 text-sm font-bold text-[#330066] hover:bg-[#FAF8FD]"
                 >
-                  Explore Marketplace
-                </Link>
+                  <Link
+                    to="/marketplace"
+                    search={{ search: '', campus: undefined, tag: '', page: 1 }}
+                  >
+                    Explore Marketplace
+                  </Link>
+                </Button>
               ) : (
-                <Link
-                  to="/register"
-                  className="rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#330066] transition-colors hover:bg-[#FAF8FD]"
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-12 rounded-full bg-white px-7 text-sm font-bold text-[#330066] hover:bg-[#FAF8FD]"
                 >
-                  Join UiTM STEP
-                </Link>
+                  <Link to="/register">Join UiTM STEP</Link>
+                </Button>
               )}
-              <Link
-                to="/how-it-works"
-                className="rounded-full border border-white/40 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="h-12 rounded-full border-white/40 bg-transparent px-6 text-sm font-semibold text-white hover:border-white hover:bg-white/10 hover:text-white"
               >
-                See How It Works
-              </Link>
+                <Link to="/how-it-works">See How It Works</Link>
+              </Button>
             </div>
           </div>
         </section>

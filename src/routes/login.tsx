@@ -1,6 +1,11 @@
 import { useForm } from '@tanstack/react-form'
 import { createFileRoute, Link, useNavigate, useRouter } from '@tanstack/react-router'
+import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Footer } from '../components/Footer'
 import { Navbar } from '../components/Navbar'
 import { loginStudent } from '../server/auth'
@@ -47,9 +52,14 @@ function LoginPage() {
           </p>
 
           {serverError && (
-            <div className="mt-4 border border-rose-300 bg-rose-50 p-3 text-xs font-medium text-rose-800">
-              {serverError}
-            </div>
+            <Alert
+              variant="destructive"
+              className="mt-4 border-rose-300 bg-rose-50 text-rose-800"
+            >
+              <AlertDescription className="text-xs font-medium text-rose-800">
+                {serverError}
+              </AlertDescription>
+            </Alert>
           )}
 
           <form
@@ -62,20 +72,20 @@ function LoginPage() {
             <form.Field name="email">
               {(field) => (
                 <div>
-                  <label
+                  <Label
                     htmlFor="login-email"
-                    className="block text-xs font-bold text-[#1B112B]"
+                    className="mb-1.5 text-xs font-bold text-[#1B112B]"
                   >
                     UiTM Student Email
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     id="login-email"
                     type="email"
                     required
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                     placeholder="2024000005@student.uitm.edu.my"
-                    className="mt-1.5 w-full border border-[#DCD3EC] bg-[#F8F6FC] px-3 py-2.5 text-sm text-[#1B112B]"
+                    className="h-10 bg-[#F8F6FC] px-3 text-[#1B112B]"
                   />
                 </div>
               )}
@@ -84,35 +94,53 @@ function LoginPage() {
             <form.Field name="password">
               {(field) => (
                 <div>
-                  <label
+                  <Label
                     htmlFor="login-password"
-                    className="block text-xs font-bold text-[#1B112B]"
+                    className="mb-1.5 text-xs font-bold text-[#1B112B]"
                   >
                     Password
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     id="login-password"
                     type="password"
                     required
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
-                    className="mt-1.5 w-full border border-[#DCD3EC] bg-[#F8F6FC] px-3 py-2.5 text-sm text-[#1B112B]"
+                    className="h-10 bg-[#F8F6FC] px-3 text-[#1B112B]"
                   />
                 </div>
               )}
             </form.Field>
 
-            <button
-              type="submit"
-              className="w-full cursor-pointer bg-[#330066] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#25004D]"
-            >
-              Sign In
-            </button>
+            <form.Subscribe selector={(state) => state.isSubmitting}>
+              {(isSubmitting) => (
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={isSubmitting}
+                  className="h-11 w-full rounded-full text-sm font-bold"
+                >
+                  {isSubmitting && (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  )}
+                  {isSubmitting ? 'Signing In...' : 'Sign In'}
+                </Button>
+              )}
+            </form.Subscribe>
           </form>
 
-          <div className="mt-5 border border-[#DCD3EC] bg-[#F2EFF7] p-3 text-xs text-[#4B3D60]">
-            Seed test student: <span className="font-mono font-semibold text-[#330066]">2024000005@student.uitm.edu.my</span> / password <span className="font-mono font-semibold text-[#330066]">password</span>
-          </div>
+          <Alert className="mt-5 border-[#DCD3EC] bg-[#F2EFF7]">
+            <AlertDescription className="text-xs text-[#4B3D60]">
+              Seed test student:{' '}
+              <span className="font-mono font-semibold text-[#330066]">
+                2024000005@student.uitm.edu.my
+              </span>{' '}
+              / password{' '}
+              <span className="font-mono font-semibold text-[#330066]">
+                password
+              </span>
+            </AlertDescription>
+          </Alert>
 
           <p className="mt-5 text-center text-xs text-[#4B3D60]">
             New UiTM student?{' '}

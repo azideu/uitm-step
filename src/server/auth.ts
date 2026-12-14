@@ -127,6 +127,13 @@ export const loginStudent = createServerFn({ method: 'POST' })
       }
     }
 
+    if (user.role === 'banned') {
+      return {
+        ok: false as const,
+        error: 'Your account has been suspended.',
+      }
+    }
+
     await createUserSession(user.userId)
     return {
       ok: true as const,

@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { getDb, schema } from '../db'
 import { getCampusCode, getCampusMatchValues, shortCampusName } from '../lib/uitm'
 import { getCurrentUser } from './auth'
+import { requireVerifiedStudent } from './guard'
 
 export interface GigListItem {
   gigId: number
@@ -320,7 +321,7 @@ export const getGigById = createServerFn({ method: 'GET' })
     if (!gig) return null
 
     const tagRows = await db
-      .select({ name: schema.tags.name })
+      .select({ tagId: schema.tags.tagId, name: schema.tags.name })
       .from(schema.gigTags)
       .innerJoin(schema.tags, eq(schema.gigTags.tagId, schema.tags.tagId))
       .where(eq(schema.gigTags.gigId, gig.gigId))
@@ -361,6 +362,7 @@ export const getGigById = createServerFn({ method: 'GET' })
       sellerCampusCode: getCampusCode(gig.sellerCampus),
       sellerBio: gig.sellerBio,
       sellerProfilePicture: gig.sellerProfilePicture,
+      tagIds: tagRows.map((t) => t.tagId),
       tags: tagRows.map((t) => t.name),
       avgRating,
       reviewCount: reviewRows.length,
@@ -378,13 +380,14 @@ export const getGigById = createServerFn({ method: 'GET' })
 export const createOrderForGig = createServerFn({ method: 'POST' })
   .validator(z.object({ gigId: z.number().int().positive() }))
   .handler(async ({ data }) => {
-    const user = await getCurrentUser()
-    if (!user) {
+    const auth = await requireVerifiedStudent()
+    if (!auth.ok) {
       return {
         ok: false as const,
-        error: 'Sign in with your @student.uitm.edu.my account to place an order.',
+        error: auth.error,
       }
     }
+    const { user } = auth
 
     const db = await getDb()
     const [gig] = await db
@@ -395,6 +398,12 @@ export const createOrderForGig = createServerFn({ method: 'POST' })
 
     if (!gig) {
       return { ok: false as const, error: 'Listing not found.' }
+    }
+    if (gig.status !== 'active') {
+      return {
+        ok: false as const,
+        error: 'This listing is currently paused or unavailable.',
+      }
     }
     if (gig.sellerId === user.userId) {
       return {
@@ -410,7 +419,7 @@ export const createOrderForGig = createServerFn({ method: 'POST' })
         and(
           eq(schema.orders.buyerId, user.userId),
           eq(schema.orders.gigId, gig.gigId),
-          inArray(schema.orders.status, ['pending', 'paid', 'delivered']),
+          inArray(schema.orders.status, ['pending', 'paid']),
         ),
       )
       .limit(1)

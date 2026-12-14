@@ -11,6 +11,10 @@ import {
   Search,
 } from 'lucide-react'
 import { z } from 'zod'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { FlyerCard } from '../components/FlyerCard'
 import { Footer } from '../components/Footer'
 import { Navbar } from '../components/Navbar'
@@ -53,17 +57,17 @@ function MarketplacePending() {
     <div className="pinboard-surface min-h-screen text-[#14111D]">
       <div className="h-16 border-b border-[#4F1A85]/60 bg-[#330066]" />
       <main className="mx-auto max-w-[1344px] px-4 py-8 sm:px-6 lg:px-10">
-        <div className="h-16 rounded-xl border border-[#E2DAEE] bg-white" />
+        <Skeleton className="h-16 rounded-xl border border-[#E2DAEE] bg-white" />
         <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-[340px] animate-pulse rounded-xl border border-[#E5DFEF] bg-white p-4"
+              className="h-[340px] rounded-xl border border-[#E5DFEF] bg-white p-4"
             >
-              <div className="aspect-[262/184] rounded-lg bg-[#EAE3F4]" />
-              <div className="mt-4 h-5 w-32 rounded bg-[#EAE3F4]" />
-              <div className="mt-3 h-6 w-3/4 rounded bg-[#EAE3F4]" />
-              <div className="mt-2 h-4 w-full rounded bg-[#F2EFF7]" />
+              <Skeleton className="aspect-[262/184] w-full rounded-lg bg-[#EAE3F4]" />
+              <Skeleton className="mt-4 h-5 w-32 bg-[#EAE3F4]" />
+              <Skeleton className="mt-3 h-6 w-3/4 bg-[#EAE3F4]" />
+              <Skeleton className="mt-2 h-4 w-full bg-[#F2EFF7]" />
             </div>
           ))}
         </div>
@@ -206,22 +210,23 @@ function MarketplacePage() {
                     aria-hidden="true"
                     className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#65577B]"
                   />
-                  <input
+                  <Input
                     type="search"
+                    aria-label="Search title, skill, or course"
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                     placeholder="Search title, skill, or course..."
-                    className="h-10 w-full rounded-lg border border-[#E2DAEE] bg-[#FAF9FC] pr-3 pl-9 text-[13.5px] text-[#14111D] placeholder-[#65577B] focus:border-[#330066] focus:bg-white focus:outline-none"
+                    className="h-10 border-[#E2DAEE] bg-[#FAF9FC] pr-3 pl-9 text-[13.5px] text-[#14111D] placeholder:text-[#65577B] focus-visible:bg-white"
                   />
                 </div>
               )}
             </filterForm.Field>
-            <button
+            <Button
               type="submit"
-              className="h-10 cursor-pointer rounded-lg bg-[#330066] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#24004A]"
+              className="h-10 shrink-0 rounded-lg px-4 text-xs font-semibold"
             >
               Search
-            </button>
+            </Button>
           </div>
 
           <div
@@ -329,13 +334,13 @@ function MarketplacePage() {
         </form>
 
         {listings.didFallbackToAll && (
-          <div className="mt-4 flex items-center gap-2.5 rounded-lg border border-[#B89200]/40 bg-[#FFFBE8] px-4 py-2.5 text-xs font-medium text-[#330066]">
+          <Alert className="mt-4 items-center border-[#B89200]/40 bg-[#FFFBE8] px-4 py-2.5 text-[#330066]">
             <Info className="h-4 w-4 shrink-0 text-[#8A6D00]" />
-            <span>
+            <AlertDescription className="text-xs font-medium text-[#330066]">
               No active listings in {listings.userCampusShort} matched yet —
               switched to All Campuses automatically.
-            </span>
-          </div>
+            </AlertDescription>
+          </Alert>
         )}
 
         {listings.items.length === 0 ? (
@@ -350,20 +355,21 @@ function MarketplacePage() {
               switching to All Campuses.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <button
+              <Button
                 type="button"
                 onClick={() => void resetAllFilters()}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#330066] px-5 py-2.5 text-xs font-semibold text-white"
+                className="h-9 rounded-full px-5 text-xs font-semibold"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset All Filters
-              </button>
-              <Link
-                to="/register"
-                className="rounded-full border border-[#330066] bg-white px-5 py-2.5 text-xs font-semibold text-[#330066]"
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="h-9 rounded-full border-[#330066] bg-white px-5 text-xs font-semibold text-[#330066] hover:bg-[#F2EFF7] hover:text-[#330066]"
               >
-                Offer This Skill
-              </Link>
+                <Link to="/register">Offer This Skill</Link>
+              </Button>
             </div>
           </div>
         ) : (
@@ -384,45 +390,48 @@ function MarketplacePage() {
                 aria-label="Marketplace pagination"
                 className="mt-10 flex flex-wrap items-center justify-center gap-2"
               >
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   disabled={listings.page <= 1}
                   onClick={() => goToPage(listings.page - 1)}
-                  className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border border-[#E2DAEE] bg-white px-3 text-xs font-semibold text-[#330066] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-9 rounded-lg border-[#E2DAEE] bg-white px-3 text-xs font-semibold text-[#330066] hover:border-[#330066] hover:bg-[#FAF9FC] hover:text-[#330066]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                   Previous
-                </button>
+                </Button>
 
                 {Array.from({ length: listings.totalPages }).map((_, idx) => {
                   const p = idx + 1
                   const current = p === listings.page
                   return (
-                    <button
+                    <Button
                       key={p}
                       type="button"
+                      variant={current ? 'default' : 'outline'}
                       onClick={() => goToPage(p)}
                       aria-current={current ? 'page' : undefined}
-                      className={`h-9 min-w-[36px] cursor-pointer rounded-lg border px-3 font-mono text-xs font-bold tabular-nums transition-colors ${
+                      className={`h-9 min-w-[36px] rounded-lg px-3 font-mono text-xs font-bold tabular-nums ${
                         current
-                          ? 'border-[#330066] bg-[#330066] text-white'
-                          : 'border-[#E2DAEE] bg-white text-[#1B112B] hover:border-[#330066]'
+                          ? 'border-[#330066]'
+                          : 'border-[#E2DAEE] bg-white text-[#1B112B] hover:border-[#330066] hover:bg-[#FAF9FC] hover:text-[#330066]'
                       }`}
                     >
                       {p}
-                    </button>
+                    </Button>
                   )
                 })}
 
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   disabled={listings.page >= listings.totalPages}
                   onClick={() => goToPage(listings.page + 1)}
-                  className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border border-[#E2DAEE] bg-white px-3 text-xs font-semibold text-[#330066] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-9 rounded-lg border-[#E2DAEE] bg-white px-3 text-xs font-semibold text-[#330066] hover:border-[#330066] hover:bg-[#FAF9FC] hover:text-[#330066]"
                 >
                   Next
                   <ChevronRight className="h-4 w-4" />
-                </button>
+                </Button>
               </nav>
             )}
           </>
