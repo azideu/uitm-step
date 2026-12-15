@@ -6,6 +6,13 @@ import { getCampusCode, getCampusMatchValues, shortCampusName } from '../lib/uit
 import { getCurrentUser } from './auth'
 import { requireVerifiedStudent } from './guard'
 
+export type GigSortOption =
+  | 'newest'
+  | 'best_selling'
+  | 'highest_rated'
+  | 'price_asc'
+  | 'price_desc'
+
 export interface GigListItem {
   gigId: number
   title: string
@@ -23,6 +30,7 @@ export interface GigListItem {
   sellerProfilePicture: string | null
   avgRating: number
   reviewCount: number
+  completedOrderCount: number
   tags: string[]
 }
 
@@ -48,6 +56,10 @@ const listGigsSchema = z.object({
   search: z.string().optional().default(''),
   campus: z.enum(['local', 'all']).optional(),
   tag: z.string().optional().default(''),
+  sort: z
+    .enum(['newest', 'best_selling', 'highest_rated', 'price_asc', 'price_desc'])
+    .optional()
+    .default('newest'),
   page: z.number().int().min(1).optional().default(1),
   limit: z.number().int().min(1).max(48).optional().default(12),
 })
@@ -57,6 +69,7 @@ async function queryGigs(opts: {
   campusFilter: 'local' | 'all'
   userCampus: string | null
   tag: string
+  sort?: GigSortOption
   page: number
   limit: number
 }): Promise<{ items: GigListItem[]; total: number }> {
@@ -108,6 +121,42 @@ async function queryGigs(opts: {
     .where(whereExpr)
 
   const offset = (opts.page - 1) * opts.limit
+  const avgRatingExpr = sql<string>`COALESCE(AVG(${schema.reviews.rating}), 0)`
+  const reviewCountExpr = sql<number>`COUNT(${schema.reviews.reviewId})::int`
+  const completedOrderCountExpr = sql<number>`(SELECT COUNT(*)::int FROM orders o WHERE o.gig_id = ${schema.gigs.gigId} AND o.status = 'complete')`
+
+  const orderByClauses = (() => {
+    switch (opts.sort) {
+      case 'best_selling':
+        return [
+          desc(completedOrderCountExpr),
+          desc(reviewCountExpr),
+          desc(schema.gigs.createdAt),
+          asc(schema.gigs.gigId),
+        ]
+      case 'highest_rated':
+        return [
+          desc(avgRatingExpr),
+          desc(reviewCountExpr),
+          desc(schema.gigs.createdAt),
+          asc(schema.gigs.gigId),
+        ]
+      case 'price_asc':
+        return [
+          asc(schema.gigs.price),
+          desc(schema.gigs.createdAt),
+          asc(schema.gigs.gigId),
+        ]
+      case 'price_desc':
+        return [
+          desc(schema.gigs.price),
+          desc(schema.gigs.createdAt),
+          asc(schema.gigs.gigId),
+        ]
+      default:
+        return [desc(schema.gigs.createdAt), asc(schema.gigs.gigId)]
+    }
+  })()
 
   const rows = await db
     .select({
@@ -123,8 +172,9 @@ async function queryGigs(opts: {
       sellerName: schema.users.name,
       sellerCampus: schema.users.campus,
       sellerProfilePicture: schema.users.profilePicture,
-      avgRating: sql<string>`COALESCE(AVG(${schema.reviews.rating}), 0)`,
-      reviewCount: sql<number>`COUNT(${schema.reviews.reviewId})::int`,
+      avgRating: avgRatingExpr,
+      reviewCount: reviewCountExpr,
+      completedOrderCount: completedOrderCountExpr,
     })
     .from(schema.gigs)
     .innerJoin(schema.users, eq(schema.gigs.sellerId, schema.users.userId))
@@ -137,7 +187,7 @@ async function queryGigs(opts: {
       schema.users.campus,
       schema.users.profilePicture,
     )
-    .orderBy(desc(schema.gigs.createdAt), asc(schema.gigs.gigId))
+    .orderBy(...orderByClauses)
     .limit(opts.limit)
     .offset(offset)
 
@@ -178,6 +228,7 @@ async function queryGigs(opts: {
     sellerProfilePicture: r.sellerProfilePicture,
     avgRating: Number.parseFloat(r.avgRating || '0'),
     reviewCount: Number(r.reviewCount || 0),
+    completedOrderCount: Number(r.completedOrderCount || 0),
     tags: tagMap.get(r.gigId) ?? [],
   }))
 
@@ -199,6 +250,7 @@ export const listGigs = createServerFn({ method: 'GET' })
       campusFilter: effectiveCampusScope,
       userCampus: user?.campus ?? null,
       tag: data.tag,
+      sort: data.sort,
       page: data.page,
       limit: data.limit,
     })
@@ -216,6 +268,7 @@ export const listGigs = createServerFn({ method: 'GET' })
         campusFilter: 'all',
         userCampus: user.campus,
         tag: data.tag,
+        sort: data.sort,
         page: data.page,
         limit: data.limit,
       })

@@ -717,47 +717,54 @@ function ChatPage() {
                       <ArrowLeft className="h-4 w-4" />
                     </Button>
 
-                    <Avatar className="h-10 w-10 shrink-0 after:border-[#E2DAEE]">
-                      {threadData.partner.profilePicture && (
-                        <AvatarImage
-                          src={threadData.partner.profilePicture}
-                          alt=""
-                        />
-                      )}
-                      <AvatarFallback
-                        className={`font-brand text-xs font-bold text-white ${
-                          AVATAR_TONES[
-                            Math.abs(threadData.partner.userId) %
-                              AVATAR_TONES.length
-                          ]
-                        }`}
-                      >
-                        {getInitials(threadData.partner.name)}
-                      </AvatarFallback>
-                    </Avatar>
-
-                    <div className="min-w-0">
-                      <h2 className="truncate text-sm font-bold text-[#14111D] sm:text-base">
-                        {threadData.partner.name}
-                      </h2>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B3D60]">
-                        <span className="inline-flex items-center gap-1 truncate">
-                          <MapPin
-                            aria-hidden="true"
-                            className="h-3 w-3 shrink-0 text-[#330066]"
+                    <Link
+                      to="/profile/$userId"
+                      params={{ userId: String(threadData.partner.userId) }}
+                      search={{ preview: undefined }}
+                      className="group flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-[#330066] sm:gap-3"
+                    >
+                      <Avatar className="h-10 w-10 shrink-0 after:border-[#E2DAEE]">
+                        {threadData.partner.profilePicture && (
+                          <AvatarImage
+                            src={threadData.partner.profilePicture}
+                            alt=""
                           />
-                          <span className="truncate">
-                            UiTM {threadData.partner.campusShort} (
-                            {threadData.partner.campusCode})
-                          </span>
-                        </span>
-                        {partnerSameCampus && (
-                          <span className="hidden rounded-full bg-[#F2EFF7] px-2 py-0.5 text-xs font-semibold text-[#330066] sm:inline-block">
-                            Same campus
-                          </span>
                         )}
+                        <AvatarFallback
+                          className={`font-brand text-xs font-bold text-white ${
+                            AVATAR_TONES[
+                              Math.abs(threadData.partner.userId) %
+                                AVATAR_TONES.length
+                            ]
+                          }`}
+                        >
+                          {getInitials(threadData.partner.name)}
+                        </AvatarFallback>
+                      </Avatar>
+
+                      <div className="min-w-0">
+                        <h2 className="truncate text-sm font-bold text-[#14111D] group-hover:text-[#330066] group-hover:underline sm:text-base">
+                          {threadData.partner.name}
+                        </h2>
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B3D60]">
+                          <span className="inline-flex items-center gap-1 truncate">
+                            <MapPin
+                              aria-hidden="true"
+                              className="h-3 w-3 shrink-0 text-[#330066]"
+                            />
+                            <span className="truncate">
+                              UiTM {threadData.partner.campusShort} (
+                              {threadData.partner.campusCode})
+                            </span>
+                          </span>
+                          {partnerSameCampus && (
+                            <span className="hidden rounded-full bg-[#F2EFF7] px-2 py-0.5 text-xs font-semibold text-[#330066] sm:inline-block">
+                              Same campus
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    </div>
+                    </Link>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">

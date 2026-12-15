@@ -256,7 +256,16 @@ function GigDetailsPage() {
               <dl className="mt-4 space-y-2.5 text-xs">
                 <div className="flex justify-between">
                   <dt className="text-[#4B3D60]">Student Seller</dt>
-                  <dd className="font-bold text-[#1B112B]">{gig.sellerName}</dd>
+                  <dd className="font-bold text-[#1B112B]">
+                    <Link
+                      to="/profile/$userId"
+                      params={{ userId: String(gig.sellerId) }}
+                      search={{ preview: undefined }}
+                      className="text-[#330066] hover:underline"
+                    >
+                      {gig.sellerName}
+                    </Link>
+                  </dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-[#4B3D60]">Campus Branch</dt>
@@ -370,9 +379,19 @@ function GigDetailsPage() {
 
             {gig.sellerBio && (
               <Card className="border border-[#DCD3EC] p-5 ring-0">
-                <h2 className="text-sm font-bold text-[#330066]">
-                  About {gig.sellerName}
-                </h2>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-bold text-[#330066]">
+                    About {gig.sellerName}
+                  </h2>
+                  <Link
+                    to="/profile/$userId"
+                    params={{ userId: String(gig.sellerId) }}
+                    search={{ preview: undefined }}
+                    className="text-xs font-semibold text-[#330066] hover:underline"
+                  >
+                    View Profile
+                  </Link>
+                </div>
                 <p className="text-xs leading-relaxed text-[#4B3D60]">
                   {gig.sellerBio}
                 </p>

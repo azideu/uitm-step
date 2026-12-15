@@ -146,8 +146,7 @@ export function Navbar({ currentUser }: NavbarProps) {
                 </Button>
               )}
               <Link
-                to="/dashboard"
-                search={{ mode: undefined, search: undefined, status: undefined }}
+                to="/profile"
                 className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1 pr-3 pl-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700]"
               >
                 <Avatar size="sm" className="after:border-transparent">
@@ -276,19 +275,28 @@ export function Navbar({ currentUser }: NavbarProps) {
                   </Link>
                 )}
                 {currentUser?.role === 'student' && (
-                  <Link
-                    to="/chat"
-                    search={{ user: undefined }}
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-between rounded-md px-3 py-2 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700]"
-                  >
-                    <span>Chat</span>
-                    {unreadCount > 0 && (
-                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FFD700] px-1.5 font-mono text-xs font-bold text-[#330066] tabular-nums">
-                        {unreadCount > 99 ? '99+' : unreadCount}
-                      </span>
-                    )}
-                  </Link>
+                  <>
+                    <Link
+                      to="/chat"
+                      search={{ user: undefined }}
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center justify-between rounded-md px-3 py-2 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700]"
+                    >
+                      <span>Chat</span>
+                      {unreadCount > 0 && (
+                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FFD700] px-1.5 font-mono text-xs font-bold text-[#330066] tabular-nums">
+                          {unreadCount > 99 ? '99+' : unreadCount}
+                        </span>
+                      )}
+                    </Link>
+                    <Link
+                      to="/profile"
+                      onClick={() => setMobileOpen(false)}
+                      className="rounded-md px-3 py-2 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700]"
+                    >
+                      Profile Settings
+                    </Link>
+                  </>
                 )}
               </div>
 

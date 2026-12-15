@@ -2,29 +2,48 @@ import { useForm } from '@tanstack/react-form'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import {
+  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
   Globe,
   Info,
+  LayoutGrid,
+  List,
   MapPin,
   RotateCcw,
   Search,
 } from 'lucide-react'
+import { useState } from 'react'
 import { z } from 'zod'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FlyerCard } from '../components/FlyerCard'
+import { FlyerCard, FlyerListRow } from '../components/FlyerCard'
 import { Footer } from '../components/Footer'
 import { Navbar } from '../components/Navbar'
 import { shortCampusName } from '../lib/uitm'
-import { listGigs, listTags } from '../server/marketplace'
+import {
+  type GigSortOption,
+  listGigs,
+  listTags,
+} from '../server/marketplace'
 
 const marketplaceSearchSchema = z.object({
   search: z.string().optional(),
   campus: z.enum(['local', 'all']).optional().catch(undefined),
   tag: z.string().optional(),
+  sort: z
+    .enum(['newest', 'best_selling', 'highest_rated', 'price_asc', 'price_desc'])
+    .optional()
+    .catch(undefined),
   page: z.coerce.number().int().min(1).optional(),
 })
 
@@ -34,6 +53,7 @@ export const Route = createFileRoute('/marketplace')({
     search: search.search ?? '',
     campus: search.campus,
     tag: search.tag ?? '',
+    sort: search.sort ?? ('newest' as GigSortOption),
     page: search.page ?? 1,
   }),
   loader: async ({ context, deps }) => {
@@ -78,10 +98,12 @@ function MarketplacePending() {
 
 function MarketplacePage() {
   const search = Route.useSearch()
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const normalizedSearch = {
     search: search.search ?? '',
     campus: search.campus,
     tag: search.tag ?? '',
+    sort: search.sort ?? ('newest' as GigSortOption),
     page: search.page ?? 1,
   }
   const navigate = useNavigate({ from: Route.fullPath })
@@ -143,6 +165,16 @@ function MarketplacePage() {
     })
   }
 
+  async function setSortOption(nextSort: GigSortOption) {
+    await navigate({
+      search: (prev) => ({
+        ...prev,
+        sort: nextSort,
+        page: 1,
+      }),
+    })
+  }
+
   async function resetAllFilters() {
     filterForm.reset()
     await navigate({
@@ -150,6 +182,7 @@ function MarketplacePage() {
         search: '',
         campus: 'all',
         tag: '',
+        sort: 'newest',
         page: 1,
       },
     })
@@ -374,16 +407,106 @@ function MarketplacePage() {
           </div>
         ) : (
           <>
-            <div className="pinboard-settle mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {listings.items.map((gig) => (
-                <FlyerCard
-                  key={gig.gigId}
-                  gig={gig}
-                  headingLevel="h2"
-                  userCampus={currentUser?.campus ?? null}
-                />
-              ))}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <p className="font-mono text-xs font-semibold text-[#4B3D60] tabular-nums">
+                Showing {listings.items.length} of {listings.total}{' '}
+                {listings.total === 1 ? 'listing' : 'listings'}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <ArrowUpDown
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 text-[#65577B]"
+                  />
+                  <Select
+                    value={normalizedSearch.sort}
+                    onValueChange={(val) =>
+                      void setSortOption(val as GigSortOption)
+                    }
+                  >
+                    <SelectTrigger
+                      aria-label="Sort listings"
+                      className="h-9 w-[185px] rounded-full border-[#DCD3EC] bg-white px-3.5 text-xs font-semibold text-[#1B112B]"
+                    >
+                      <SelectValue placeholder="Sort by" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="newest">Newest</SelectItem>
+                      <SelectItem value="best_selling">Best Selling</SelectItem>
+                      <SelectItem value="highest_rated">
+                        Highest Rated
+                      </SelectItem>
+                      <SelectItem value="price_asc">
+                        Price: Low to High
+                      </SelectItem>
+                      <SelectItem value="price_desc">
+                        Price: High to Low
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Listing view mode"
+                  className="inline-flex h-9 items-center rounded-full border border-[#DCD3EC] bg-white p-0.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('grid')}
+                    aria-pressed={viewMode === 'grid'}
+                    aria-label="Grid view"
+                    className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
+                      viewMode === 'grid'
+                        ? 'bg-[#330066] text-white'
+                        : 'text-[#4B3D60] hover:text-[#330066]'
+                    }`}
+                  >
+                    <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Grid</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('list')}
+                    aria-pressed={viewMode === 'list'}
+                    aria-label="List view"
+                    className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
+                      viewMode === 'list'
+                        ? 'bg-[#330066] text-white'
+                        : 'text-[#4B3D60] hover:text-[#330066]'
+                    }`}
+                  >
+                    <List aria-hidden="true" className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">List</span>
+                  </button>
+                </div>
+              </div>
             </div>
+
+            {viewMode === 'grid' ? (
+              <div className="pinboard-settle mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {listings.items.map((gig) => (
+                  <FlyerCard
+                    key={gig.gigId}
+                    gig={gig}
+                    headingLevel="h2"
+                    userCampus={currentUser?.campus ?? null}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-4 space-y-3">
+                {listings.items.map((gig) => (
+                  <FlyerListRow
+                    key={gig.gigId}
+                    gig={gig}
+                    headingLevel="h2"
+                    userCampus={currentUser?.campus ?? null}
+                  />
+                ))}
+              </div>
+            )}
 
             {listings.totalPages > 1 && (
               <nav

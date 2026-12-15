@@ -20,7 +20,10 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
 import { Route as GigsGigIdRouteImport } from './routes/gigs.$gigId'
 import { Route as GigsNewRouteImport } from './routes/gigs.new'
+import { Route as ProfileIndexRouteImport } from './routes/profile.index'
+import { Route as ProfileUserIdRouteImport } from './routes/profile.$userId'
 import { Route as GigsGigIdEditRouteImport } from './routes/gigs.$gigId_.edit'
+import { Route as UploadsAvatarsFilenameRouteImport } from './routes/uploads.avatars.$filename'
 import { Route as UploadsGigsFilenameRouteImport } from './routes/uploads.gigs.$filename'
 
 const IndexRoute = IndexRouteImport.update({
@@ -78,9 +81,24 @@ const GigsNewRoute = GigsNewRouteImport.update({
   path: '/gigs/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileIndexRoute = ProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileUserIdRoute = ProfileUserIdRouteImport.update({
+  id: '/profile/$userId',
+  path: '/profile/$userId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GigsGigIdEditRoute = GigsGigIdEditRouteImport.update({
   id: '/gigs/$gigId_/edit',
   path: '/gigs/$gigId/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UploadsAvatarsFilenameRoute = UploadsAvatarsFilenameRouteImport.update({
+  id: '/uploads/avatars/$filename',
+  path: '/uploads/avatars/$filename',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UploadsGigsFilenameRoute = UploadsGigsFilenameRouteImport.update({
@@ -101,7 +119,10 @@ export interface FileRoutesByFullPath {
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
+  '/profile/$userId': typeof ProfileUserIdRoute
+  '/profile/': typeof ProfileIndexRoute
   '/gigs/$gigId/edit': typeof GigsGigIdEditRoute
+  '/uploads/avatars/$filename': typeof UploadsAvatarsFilenameRoute
   '/uploads/gigs/$filename': typeof UploadsGigsFilenameRoute
 }
 export interface FileRoutesByTo {
@@ -116,7 +137,10 @@ export interface FileRoutesByTo {
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
+  '/profile/$userId': typeof ProfileUserIdRoute
+  '/profile': typeof ProfileIndexRoute
   '/gigs/$gigId/edit': typeof GigsGigIdEditRoute
+  '/uploads/avatars/$filename': typeof UploadsAvatarsFilenameRoute
   '/uploads/gigs/$filename': typeof UploadsGigsFilenameRoute
 }
 export interface FileRoutesById {
@@ -132,7 +156,10 @@ export interface FileRoutesById {
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
+  '/profile/$userId': typeof ProfileUserIdRoute
+  '/profile/': typeof ProfileIndexRoute
   '/gigs/$gigId_/edit': typeof GigsGigIdEditRoute
+  '/uploads/avatars/$filename': typeof UploadsAvatarsFilenameRoute
   '/uploads/gigs/$filename': typeof UploadsGigsFilenameRoute
 }
 export interface FileRouteTypes {
@@ -149,7 +176,10 @@ export interface FileRouteTypes {
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
+    | '/profile/$userId'
+    | '/profile/'
     | '/gigs/$gigId/edit'
+    | '/uploads/avatars/$filename'
     | '/uploads/gigs/$filename'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -164,7 +194,10 @@ export interface FileRouteTypes {
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
+    | '/profile/$userId'
+    | '/profile'
     | '/gigs/$gigId/edit'
+    | '/uploads/avatars/$filename'
     | '/uploads/gigs/$filename'
   id:
     | '__root__'
@@ -179,7 +212,10 @@ export interface FileRouteTypes {
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
+    | '/profile/$userId'
+    | '/profile/'
     | '/gigs/$gigId_/edit'
+    | '/uploads/avatars/$filename'
     | '/uploads/gigs/$filename'
   fileRoutesById: FileRoutesById
 }
@@ -195,7 +231,10 @@ export interface RootRouteChildren {
   CheckoutOrderIdRoute: typeof CheckoutOrderIdRoute
   GigsGigIdRoute: typeof GigsGigIdRoute
   GigsNewRoute: typeof GigsNewRoute
+  ProfileUserIdRoute: typeof ProfileUserIdRoute
+  ProfileIndexRoute: typeof ProfileIndexRoute
   GigsGigIdEditRoute: typeof GigsGigIdEditRoute
+  UploadsAvatarsFilenameRoute: typeof UploadsAvatarsFilenameRoute
   UploadsGigsFilenameRoute: typeof UploadsGigsFilenameRoute
 }
 
@@ -278,11 +317,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GigsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile/': {
+      id: '/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof ProfileIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/$userId': {
+      id: '/profile/$userId'
+      path: '/profile/$userId'
+      fullPath: '/profile/$userId'
+      preLoaderRoute: typeof ProfileUserIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gigs/$gigId_/edit': {
       id: '/gigs/$gigId_/edit'
       path: '/gigs/$gigId/edit'
       fullPath: '/gigs/$gigId/edit'
       preLoaderRoute: typeof GigsGigIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/uploads/avatars/$filename': {
+      id: '/uploads/avatars/$filename'
+      path: '/uploads/avatars/$filename'
+      fullPath: '/uploads/avatars/$filename'
+      preLoaderRoute: typeof UploadsAvatarsFilenameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/uploads/gigs/$filename': {
@@ -307,7 +367,10 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutOrderIdRoute: CheckoutOrderIdRoute,
   GigsGigIdRoute: GigsGigIdRoute,
   GigsNewRoute: GigsNewRoute,
+  ProfileUserIdRoute: ProfileUserIdRoute,
+  ProfileIndexRoute: ProfileIndexRoute,
   GigsGigIdEditRoute: GigsGigIdEditRoute,
+  UploadsAvatarsFilenameRoute: UploadsAvatarsFilenameRoute,
   UploadsGigsFilenameRoute: UploadsGigsFilenameRoute,
 }
 export const routeTree = rootRouteImport

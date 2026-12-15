@@ -223,4 +223,86 @@ describe('server/marketplace', () => {
     const duplicate = await createOrderForGig({ data: { gigId: activeGigId } })
     expect(duplicate.ok).toBe(false)
   })
+
+  it('sorts gigs by price_asc, price_desc, best_selling, and highest_rated', async () => {
+    const db = testDbHandle.db
+
+    const [budgetGig] = await db
+      .insert(schema.gigs)
+      .values({
+        sellerId,
+        title: 'Quick Proofreading Pass',
+        description: 'Fast grammar check for short assignments.',
+        price: '15.00',
+        category: 'Writing',
+        status: 'active',
+      })
+      .returning()
+
+    const [premiumGig] = await db
+      .insert(schema.gigs)
+      .values({
+        sellerId,
+        title: 'Full Web App Prototype',
+        description: 'End-to-end React + Postgres student prototype.',
+        price: '120.00',
+        category: 'Tech',
+        status: 'active',
+      })
+      .returning()
+
+    const [ord1, ord2] = await db
+      .insert(schema.orders)
+      .values([
+        { buyerId, gigId: budgetGig.gigId, status: 'complete' },
+        { buyerId, gigId: budgetGig.gigId, status: 'complete' },
+      ])
+      .returning()
+
+    const [ord3] = await db
+      .insert(schema.orders)
+      .values({ buyerId, gigId: premiumGig.gigId, status: 'complete' })
+      .returning()
+
+    await db.insert(schema.reviews).values([
+      {
+        orderId: ord1.orderId,
+        gigId: budgetGig.gigId,
+        buyerId,
+        sellerId,
+        rating: 4,
+        reviewText: 'Good and quick.',
+      },
+      {
+        orderId: ord2.orderId,
+        gigId: budgetGig.gigId,
+        buyerId,
+        sellerId,
+        rating: 4,
+        reviewText: 'Consistent quality.',
+      },
+      {
+        orderId: ord3.orderId,
+        gigId: premiumGig.gigId,
+        buyerId,
+        sellerId,
+        rating: 5,
+        reviewText: 'Outstanding work!',
+      },
+    ])
+
+    const lowToHigh = await listGigs({ data: { sort: 'price_asc' } })
+    expect(lowToHigh.items.map((g) => g.price)).toEqual([15, 45, 120])
+
+    const highToLow = await listGigs({ data: { sort: 'price_desc' } })
+    expect(highToLow.items.map((g) => g.price)).toEqual([120, 45, 15])
+
+    const bestSelling = await listGigs({ data: { sort: 'best_selling' } })
+    expect(bestSelling.items[0]?.gigId).toBe(budgetGig.gigId)
+    expect(bestSelling.items[0]?.completedOrderCount).toBe(2)
+
+    const highestRated = await listGigs({ data: { sort: 'highest_rated' } })
+    expect(highestRated.items[0]?.gigId).toBe(premiumGig.gigId)
+    expect(highestRated.items[0]?.avgRating).toBe(5)
+  })
 })

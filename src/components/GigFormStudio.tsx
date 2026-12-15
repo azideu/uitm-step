@@ -638,6 +638,7 @@ export function GigFormStudio({
                     sellerProfilePicture: currentUser.profilePicture,
                     avgRating: 0,
                     reviewCount: 0,
+                    completedOrderCount: 0,
                     tags: selectedTagNames,
                   }
 

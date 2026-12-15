@@ -24,7 +24,7 @@ vi.mock('./auth', () => ({
   getCurrentUser: async () => mockCurrentUser,
 }))
 
-import { uploadGigImage } from './storage'
+import { deleteLocalAvatar, uploadAvatar, uploadGigImage } from './storage'
 
 describe('server/storage', () => {
   const createdFiles: string[] = []
@@ -64,5 +64,32 @@ describe('server/storage', () => {
     const spoofedPng = `data:image/png;base64,${Buffer.from('not-a-real-png-file-at-all').toString('base64')}`
     const badSig = await uploadGigImage({ data: { dataUrl: spoofedPng } })
     expect(badSig.ok).toBe(false)
+  })
+
+  it('uploads a valid avatar PNG and cleans it up with deleteLocalAvatar', async () => {
+    const pngBytes = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+      0x49, 0x48, 0x44, 0x52,
+    ])
+    const dataUrl = `data:image/png;base64,${pngBytes.toString('base64')}`
+
+    const res = await uploadAvatar({ data: { dataUrl } })
+    expect(res.ok).toBe(true)
+    if (!res.ok) return
+
+    expect(res.avatarUrl).toMatch(/^\/uploads\/avatars\/avatar_.*\.png$/)
+    const filename = path.basename(res.avatarUrl)
+    const diskPath = path.resolve(
+      process.cwd(),
+      '.data/uploads/avatars',
+      filename,
+    )
+    createdFiles.push(diskPath)
+
+    const written = await fs.readFile(diskPath)
+    expect(written.equals(pngBytes)).toBe(true)
+
+    await deleteLocalAvatar(res.avatarUrl)
+    await expect(fs.access(diskPath)).rejects.toThrow()
   })
 })
