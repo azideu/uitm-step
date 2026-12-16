@@ -133,7 +133,7 @@ describe('server/auth', () => {
     )
   })
 
-  it('rejects duplicate email registration and banned user login', async () => {
+  it('rejects duplicate email registration and routes banned users into a suspended session', async () => {
     const dup = await registerStudent({
       data: {
         email: '2024999001@student.uitm.edu.my',
@@ -144,7 +144,7 @@ describe('server/auth', () => {
     })
     expect(dup.ok).toBe(false)
 
-    // Ban the user and verify login is blocked
+    // Ban the user and verify login still establishes a session marked 'banned' for /banned appeal access
     await testDbHandle.db
       .update(schema.users)
       .set({ role: 'banned' })
@@ -156,7 +156,11 @@ describe('server/auth', () => {
         password: 'secretpassword',
       },
     })
-    expect(bannedLogin.ok).toBe(false)
-    if (!bannedLogin.ok) expect(bannedLogin.error).toMatch(/suspended/i)
+    expect(bannedLogin.ok).toBe(true)
+    if (bannedLogin.ok) {
+      expect(bannedLogin.user.role).toBe('banned')
+    }
+    const me = await getCurrentUser()
+    expect(me?.role).toBe('banned')
   })
 })

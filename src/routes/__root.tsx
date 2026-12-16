@@ -4,6 +4,7 @@ import {
   HeadContent,
   Link,
   Outlet,
+  redirect,
   Scripts,
 } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
@@ -17,8 +18,15 @@ export interface RouterContext {
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const currentUser = await getCurrentUser()
+    if (
+      currentUser?.role === 'banned' &&
+      location.pathname !== '/banned' &&
+      !location.pathname.startsWith('/uploads/')
+    ) {
+      throw redirect({ to: '/banned' })
+    }
     return { currentUser }
   },
   head: () => ({

@@ -33,7 +33,16 @@ function LoginPage() {
         return
       }
       await router.invalidate()
-      await navigate({ to: '/marketplace', search: { search: '', campus: undefined, tag: '', page: 1 } })
+      if (res.user.role === 'banned') {
+        await navigate({ to: '/banned' })
+      } else if (res.user.role === 'admin') {
+        await navigate({ to: '/admin', search: { tab: undefined } })
+      } else {
+        await navigate({
+          to: '/marketplace',
+          search: { search: '', campus: undefined, tag: '', page: 1 },
+        })
+      }
     },
   })
 
@@ -130,15 +139,27 @@ function LoginPage() {
           </form>
 
           <Alert className="mt-5 border-[#DCD3EC] bg-[#F2EFF7]">
-            <AlertDescription className="text-xs text-[#4B3D60]">
-              Seed test student:{' '}
-              <span className="font-mono font-semibold text-[#330066]">
-                2024000005@student.uitm.edu.my
-              </span>{' '}
-              / password{' '}
-              <span className="font-mono font-semibold text-[#330066]">
-                password
-              </span>
+            <AlertDescription className="space-y-1 text-xs text-[#4B3D60]">
+              <div>
+                Seed student:{' '}
+                <span className="font-mono font-semibold text-[#330066]">
+                  2024000005@student.uitm.edu.my
+                </span>{' '}
+                / password{' '}
+                <span className="font-mono font-semibold text-[#330066]">
+                  password
+                </span>
+              </div>
+              <div>
+                Seed admin:{' '}
+                <span className="font-mono font-semibold text-[#330066]">
+                  2024000001@student.uitm.edu.my
+                </span>{' '}
+                / password{' '}
+                <span className="font-mono font-semibold text-[#330066]">
+                  password
+                </span>
+              </div>
             </AlertDescription>
           </Alert>
 

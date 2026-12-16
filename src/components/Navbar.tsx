@@ -100,7 +100,7 @@ export function Navbar({ currentUser }: NavbarProps) {
           >
             Guides
           </Link>
-          {currentUser && (
+          {currentUser?.role === 'student' && (
             <Link
               to="/dashboard"
               search={{ mode: undefined, search: undefined, status: undefined }}
@@ -109,6 +109,17 @@ export function Navbar({ currentUser }: NavbarProps) {
               activeProps={NAV_ACTIVE_PROPS}
             >
               Dashboard
+            </Link>
+          )}
+          {currentUser?.role === 'admin' && (
+            <Link
+              to="/admin"
+              search={{ tab: undefined }}
+              activeOptions={{ includeSearch: false }}
+              className={NAV_LINK_CLASS}
+              activeProps={NAV_ACTIVE_PROPS}
+            >
+              Admin
             </Link>
           )}
           {currentUser?.role === 'student' && (
@@ -145,23 +156,44 @@ export function Navbar({ currentUser }: NavbarProps) {
                   </Link>
                 </Button>
               )}
-              <Link
-                to="/profile"
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1 pr-3 pl-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700]"
-              >
-                <Avatar size="sm" className="after:border-transparent">
-                  {currentUser.profilePicture && (
-                    <AvatarImage src={currentUser.profilePicture} alt="" />
-                  )}
-                  <AvatarFallback className="bg-[#FFD700] text-[10px] font-extrabold text-[#330066]">
-                    {getInitials(currentUser.name)}
-                  </AvatarFallback>
-                </Avatar>
-                <span>{currentUser.name}</span>
-                <span className="border-l border-white/25 pl-2 font-mono text-xs text-[#FFE875]">
-                  {shortCampusName(currentUser.campus)}
-                </span>
-              </Link>
+              {currentUser.role === 'admin' ? (
+                <Link
+                  to="/admin"
+                  search={{ tab: undefined }}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1 pr-3 pl-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700]"
+                >
+                  <Avatar size="sm" className="after:border-transparent">
+                    {currentUser.profilePicture && (
+                      <AvatarImage src={currentUser.profilePicture} alt="" />
+                    )}
+                    <AvatarFallback className="bg-[#FFD700] text-[10px] font-extrabold text-[#330066]">
+                      {getInitials(currentUser.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span>{currentUser.name}</span>
+                  <span className="border-l border-white/25 pl-2 font-mono text-xs text-[#FFE875]">
+                    Admin
+                  </span>
+                </Link>
+              ) : (
+                <Link
+                  to="/profile"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1 pr-3 pl-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700]"
+                >
+                  <Avatar size="sm" className="after:border-transparent">
+                    {currentUser.profilePicture && (
+                      <AvatarImage src={currentUser.profilePicture} alt="" />
+                    )}
+                    <AvatarFallback className="bg-[#FFD700] text-[10px] font-extrabold text-[#330066]">
+                      {getInitials(currentUser.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span>{currentUser.name}</span>
+                  <span className="border-l border-white/25 pl-2 font-mono text-xs text-[#FFE875]">
+                    {shortCampusName(currentUser.campus)}
+                  </span>
+                </Link>
+              )}
               <Button
                 type="button"
                 variant="outline"
@@ -260,7 +292,7 @@ export function Navbar({ currentUser }: NavbarProps) {
                 >
                   Guides
                 </Link>
-                {currentUser && (
+                {currentUser?.role === 'student' && (
                   <Link
                     to="/dashboard"
                     search={{
@@ -272,6 +304,16 @@ export function Navbar({ currentUser }: NavbarProps) {
                     className="rounded-md px-3 py-2 text-[#FFD700] transition-colors hover:bg-white/10 focus-visible:outline-[#FFD700]"
                   >
                     Dashboard ({shortCampusName(currentUser.campus)})
+                  </Link>
+                )}
+                {currentUser?.role === 'admin' && (
+                  <Link
+                    to="/admin"
+                    search={{ tab: undefined }}
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-md px-3 py-2 text-[#FFD700] transition-colors hover:bg-white/10 focus-visible:outline-[#FFD700]"
+                  >
+                    Admin Console
                   </Link>
                 )}
                 {currentUser?.role === 'student' && (

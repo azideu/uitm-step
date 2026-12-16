@@ -119,18 +119,11 @@ export const loginStudent = createServerFn({ method: 'POST' })
       return { ok: false as const, error: 'Invalid UiTM email or password.' }
     }
 
-    if (!user.isVerified) {
+    if (user.role !== 'banned' && !user.isVerified) {
       return {
         ok: false as const,
         error: 'Account email is not verified yet. Complete OTP verification first.',
         needsVerification: true,
-      }
-    }
-
-    if (user.role === 'banned') {
-      return {
-        ok: false as const,
-        error: 'Your account has been suspended.',
       }
     }
 
