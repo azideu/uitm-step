@@ -3,12 +3,15 @@ import {
   CAMPUS_STATES,
   extractStudentId,
   extractYouTubeVideoId,
+  formatMalaysiaPhone,
   formatRm,
   getCampusCode,
   getCampusMatchValues,
   getTagFallbackImage,
   GIG_CATEGORIES,
   isUitmStudentEmail,
+  isValidMalaysiaPhone,
+  resolveCampusValue,
   shortCampusName,
   UITM_CAMPUSES,
 } from './uitm'
@@ -132,6 +135,40 @@ describe('uitm utilities', () => {
       )
       expect(getTagFallbackImage('Writing', 0)).toBe('/images/cat_writing.jpg')
       expect(getTagFallbackImage('Tutoring', 0)).toBe('/images/guide_time.jpg')
+    })
+  })
+
+  describe('Malaysian phone & campus resolution helpers', () => {
+    it('formats 011 (11-digit) and 01x (10-digit) Malaysian mobile numbers', () => {
+      expect(formatMalaysiaPhone('')).toBe('')
+      expect(formatMalaysiaPhone('012')).toBe('012')
+      expect(formatMalaysiaPhone('012345')).toBe('012-345')
+      expect(formatMalaysiaPhone('0123456789')).toBe('012-345 6789')
+      expect(formatMalaysiaPhone('01112345678')).toBe('011-1234 5678')
+      expect(formatMalaysiaPhone('01112345678999')).toBe('011-1234 5678')
+    })
+
+    it('validates formatted Malaysian mobile numbers', () => {
+      expect(isValidMalaysiaPhone('012-345 6789')).toBe(true)
+      expect(isValidMalaysiaPhone('011-1234 5678')).toBe(true)
+      expect(isValidMalaysiaPhone('011-123 4567')).toBe(false)
+      expect(isValidMalaysiaPhone('0123456789')).toBe(false)
+      expect(isValidMalaysiaPhone('020-123 4567')).toBe(false)
+    })
+
+    it('resolves canonical campus values from full, short, or legacy aliases', () => {
+      expect(resolveCampusValue('UiTM Kampus Puncak Alam')).toBe(
+        'UiTM Kampus Puncak Alam',
+      )
+      expect(resolveCampusValue('Shah Alam')).toBe('UiTM Shah Alam')
+      expect(resolveCampusValue('UiTM Kampus Shah Alam')).toBe(
+        'UiTM Shah Alam',
+      )
+      expect(resolveCampusValue('Kuala Terengganu')).toBe(
+        'UiTM Kampus Kuala Terengganu Cendering',
+      )
+      expect(resolveCampusValue('Unknown Campus')).toBe('')
+      expect(resolveCampusValue(null)).toBe('')
     })
   })
 })

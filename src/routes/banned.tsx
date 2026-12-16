@@ -60,8 +60,8 @@ function BannedShell({
 }) {
   return (
     <div className="pinboard-surface flex min-h-screen flex-col text-[#14111D]">
-      <header className="sticky top-0 z-40 border-b border-[#4F1A85]/60 bg-[#330066] text-white shadow-[0_6px_20px_-8px_rgba(20,17,29,0.35)]">
-        <div className="mx-auto flex h-16 max-w-[1344px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+      <header className="fixed inset-x-0 top-0 z-40 h-16 border-b border-[#4F1A85]/60 bg-[#330066] text-white shadow-[0_6px_20px_-8px_rgba(20,17,29,0.35)]">
+        <div className="mx-auto flex h-full max-w-[1344px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
           <div className="flex items-center gap-2.5">
             <img
               src="/images/STEP.svg"
@@ -101,6 +101,7 @@ function BannedShell({
           )}
         </div>
       </header>
+      <div aria-hidden="true" className="h-16 shrink-0" />
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 items-center px-4 py-10 sm:px-6 sm:py-14">
         {children}

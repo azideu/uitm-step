@@ -10,15 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BannedRouteImport } from './routes/banned'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as GuidesRouteImport } from './routes/guides'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
 import { Route as GigsGigIdRouteImport } from './routes/gigs.$gigId'
 import { Route as GigsNewRouteImport } from './routes/gigs.new'
@@ -31,6 +36,11 @@ import { Route as UploadsGigsFilenameRouteImport } from './routes/uploads.gigs.$
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -53,6 +63,16 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedbackRoute = FeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuidesRoute = GuidesRouteImport.update({
   id: '/guides',
   path: '/guides',
@@ -73,9 +93,19 @@ const MarketplaceRoute = MarketplaceRouteImport.update({
   path: '/marketplace',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutOrderIdRoute = CheckoutOrderIdRouteImport.update({
@@ -121,15 +151,20 @@ const UploadsGigsFilenameRoute = UploadsGigsFilenameRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/banned': typeof BannedRoute
   '/chat': typeof ChatRoute
   '/dashboard': typeof DashboardRoute
+  '/faq': typeof FaqRoute
+  '/feedback': typeof FeedbackRoute
   '/guides': typeof GuidesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
+  '/terms': typeof TermsRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
@@ -141,15 +176,20 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/banned': typeof BannedRoute
   '/chat': typeof ChatRoute
   '/dashboard': typeof DashboardRoute
+  '/faq': typeof FaqRoute
+  '/feedback': typeof FeedbackRoute
   '/guides': typeof GuidesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
+  '/terms': typeof TermsRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
@@ -162,15 +202,20 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/banned': typeof BannedRoute
   '/chat': typeof ChatRoute
   '/dashboard': typeof DashboardRoute
+  '/faq': typeof FaqRoute
+  '/feedback': typeof FeedbackRoute
   '/guides': typeof GuidesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
+  '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
+  '/terms': typeof TermsRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
@@ -184,15 +229,20 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/admin'
     | '/banned'
     | '/chat'
     | '/dashboard'
+    | '/faq'
+    | '/feedback'
     | '/guides'
     | '/how-it-works'
     | '/login'
     | '/marketplace'
+    | '/privacy'
     | '/register'
+    | '/terms'
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
@@ -204,15 +254,20 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/admin'
     | '/banned'
     | '/chat'
     | '/dashboard'
+    | '/faq'
+    | '/feedback'
     | '/guides'
     | '/how-it-works'
     | '/login'
     | '/marketplace'
+    | '/privacy'
     | '/register'
+    | '/terms'
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
@@ -224,15 +279,20 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/admin'
     | '/banned'
     | '/chat'
     | '/dashboard'
+    | '/faq'
+    | '/feedback'
     | '/guides'
     | '/how-it-works'
     | '/login'
     | '/marketplace'
+    | '/privacy'
     | '/register'
+    | '/terms'
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
@@ -245,15 +305,20 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   BannedRoute: typeof BannedRoute
   ChatRoute: typeof ChatRoute
   DashboardRoute: typeof DashboardRoute
+  FaqRoute: typeof FaqRoute
+  FeedbackRoute: typeof FeedbackRoute
   GuidesRoute: typeof GuidesRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
   MarketplaceRoute: typeof MarketplaceRoute
+  PrivacyRoute: typeof PrivacyRoute
   RegisterRoute: typeof RegisterRoute
+  TermsRoute: typeof TermsRoute
   CheckoutOrderIdRoute: typeof CheckoutOrderIdRoute
   GigsGigIdRoute: typeof GigsGigIdRoute
   GigsNewRoute: typeof GigsNewRoute
@@ -271,6 +336,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -301,6 +373,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feedback': {
+      id: '/feedback'
+      path: '/feedback'
+      fullPath: '/feedback'
+      preLoaderRoute: typeof FeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides': {
       id: '/guides'
       path: '/guides'
@@ -329,11 +415,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketplaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/register': {
       id: '/register'
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout/$orderId': {
@@ -397,15 +497,20 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   BannedRoute: BannedRoute,
   ChatRoute: ChatRoute,
   DashboardRoute: DashboardRoute,
+  FaqRoute: FaqRoute,
+  FeedbackRoute: FeedbackRoute,
   GuidesRoute: GuidesRoute,
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,
   MarketplaceRoute: MarketplaceRoute,
+  PrivacyRoute: PrivacyRoute,
   RegisterRoute: RegisterRoute,
+  TermsRoute: TermsRoute,
   CheckoutOrderIdRoute: CheckoutOrderIdRoute,
   GigsGigIdRoute: GigsGigIdRoute,
   GigsNewRoute: GigsNewRoute,

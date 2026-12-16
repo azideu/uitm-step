@@ -187,6 +187,41 @@ export function isUitmStudentEmail(email: string): boolean {
   )
 }
 
+export const MALAYSIA_MOBILE_RE =
+  /^011-\d{4}\s\d{4}$|^01[02-9]-\d{3}\s\d{4}$/
+
+export function isValidMalaysiaPhone(phone: string): boolean {
+  return MALAYSIA_MOBILE_RE.test(phone.trim())
+}
+
+export function formatMalaysiaPhone(input: string): string {
+  const rawDigits = input.replace(/\D/g, '')
+  if (!rawDigits) return ''
+  const is011 = rawDigits.startsWith('011')
+  const digits = rawDigits.slice(0, is011 ? 11 : 10)
+  if (digits.length <= 3) return digits
+  const midLen = is011 ? 7 : 6
+  if (digits.length <= midLen) {
+    return `${digits.slice(0, 3)}-${digits.slice(3)}`
+  }
+  return `${digits.slice(0, 3)}-${digits.slice(3, midLen)} ${digits.slice(midLen)}`
+}
+
+export function resolveCampusValue(campus: string | null | undefined): string {
+  if (!campus) return ''
+  const trimmed = campus.trim().toLowerCase()
+  if (!trimmed) return ''
+  const short = shortCampusName(campus).toLowerCase()
+  const found = UITM_CAMPUSES.find(
+    (c) =>
+      c.value.toLowerCase() === trimmed ||
+      c.label.toLowerCase() === trimmed ||
+      c.label.toLowerCase() === short ||
+      (c.code === 'KTC' && short === 'kuala terengganu'),
+  )
+  return found?.value ?? ''
+}
+
 export function formatRm(amount: number | string): string {
   const num = typeof amount === 'string' ? Number.parseFloat(amount) : amount
   if (!Number.isFinite(num)) return 'RM 0'

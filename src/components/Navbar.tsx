@@ -57,8 +57,9 @@ export function Navbar({ currentUser }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#4F1A85]/60 bg-[#330066] text-white shadow-[0_6px_20px_-8px_rgba(20,17,29,0.35)]">
-      <div className="mx-auto flex h-16 max-w-[1344px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+    <>
+      <header className="fixed inset-x-0 top-0 z-40 h-16 border-b border-[#4F1A85]/60 bg-[#330066] text-white shadow-[0_6px_20px_-8px_rgba(20,17,29,0.35)]">
+        <div className="mx-auto flex h-full max-w-[1344px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         <Link
           to="/"
           className="flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-[#FFD700]"
@@ -399,5 +400,7 @@ export function Navbar({ currentUser }: NavbarProps) {
         </div>
       </div>
     </header>
+    <div aria-hidden="true" className="h-16 shrink-0" />
+    </>
   )
 }
