@@ -1,0 +1,82 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { isEmailDeliveryConfigured, sendOtpEmail } from './mail'
+
+const MAIL_ENV_KEYS = [
+  'RESEND_API_KEY',
+  'MAIL_FROM',
+  'MAIL_WEBHOOK_URL',
+  'MAIL_WEBHOOK_TOKEN',
+] as const
+
+describe('server/mail', () => {
+  const savedEnv: Record<string, string | undefined> = {}
+  for (const key of MAIL_ENV_KEYS) {
+    savedEnv[key] = process.env[key]
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    for (const key of MAIL_ENV_KEYS) {
+      if (savedEnv[key] === undefined) {
+        delete process.env[key]
+      } else {
+        process.env[key] = savedEnv[key]
+      }
+    }
+  })
+
+  it('falls back to dev provider when no mail transport is configured', async () => {
+    delete process.env.RESEND_API_KEY
+    delete process.env.MAIL_WEBHOOK_URL
+    expect(isEmailDeliveryConfigured()).toBe(false)
+
+    const res = await sendOtpEmail({
+      to: '2024000005@student.uitm.edu.my',
+      name: 'Nadia',
+      otpCode: '123456',
+    })
+    expect(res).toEqual({ delivered: false, provider: 'dev' })
+  })
+
+  it('delivers OTP emails via Resend when RESEND_API_KEY is configured', async () => {
+    process.env.RESEND_API_KEY = 're_test_123'
+    process.env.MAIL_FROM = 'UiTM STEP <auth@uitmstep.app>'
+    expect(isEmailDeliveryConfigured()).toBe(true)
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'msg_1' }), { status: 200 }))
+
+    const res = await sendOtpEmail({
+      to: '2024000005@student.uitm.edu.my',
+      name: 'Nadia',
+      otpCode: '654321',
+    })
+    expect(res).toEqual({ delivered: true, provider: 'resend' })
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    expect(String(fetchSpy.mock.calls[0]?.[0])).toBe('https://api.resend.com/emails')
+  })
+
+  it('delivers OTP emails via webhook when MAIL_WEBHOOK_URL is configured', async () => {
+    delete process.env.RESEND_API_KEY
+    process.env.MAIL_WEBHOOK_URL = 'https://mailer.uitmstep.app/otp'
+    process.env.MAIL_WEBHOOK_TOKEN = 'hook-secret'
+    expect(isEmailDeliveryConfigured()).toBe(true)
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('ok', { status: 202 }))
+
+    const res = await sendOtpEmail({
+      to: '2024000005@student.uitm.edu.my',
+      name: 'Nadia',
+      otpCode: '777888',
+    })
+    expect(res).toEqual({ delivered: true, provider: 'webhook' })
+    const [url, init] = fetchSpy.mock.calls[0]
+    expect(String(url)).toBe('https://mailer.uitmstep.app/otp')
+    expect((init?.headers as Record<string, string>).Authorization).toBe(
+      'Bearer hook-secret',
+    )
+  })
+})

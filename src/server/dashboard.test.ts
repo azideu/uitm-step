@@ -136,8 +136,23 @@ describe('server/dashboard', () => {
 
     expect(res.sellingOrders).toHaveLength(2)
     expect(res.sellingStats.totalEarned).toBe(40)
+    expect(res.sellingStats.pendingClearance).toBe(40)
     expect(res.sellingStats.ordersToFulfill).toBe(1)
     expect(res.sellingStats.activeListings).toBe(1)
+
+    expect(res.sellerAnalytics.clearedEarnings).toBe(40)
+    expect(res.sellerAnalytics.pendingClearance).toBe(40)
+    expect(res.sellerAnalytics.monthlyEarnings).toHaveLength(6)
+    const currentMonthBucket = res.sellerAnalytics.monthlyEarnings[5]
+    expect(currentMonthBucket?.amount).toBe(80)
+    expect(currentMonthBucket?.orderCount).toBe(2)
+
+    expect(res.sellerAnalytics.gigPerformance).toHaveLength(1)
+    expect(res.sellerAnalytics.gigPerformance[0]?.title).toBe(
+      'Python Data Cleaning Script',
+    )
+    expect(res.sellerAnalytics.gigPerformance[0]?.revenue).toBe(80)
+    expect(res.sellerAnalytics.gigPerformance[0]?.orderCount).toBe(2)
 
     expect(res.myGigs).toHaveLength(1)
     expect(res.myGigs[0]?.activeOrderCount).toBe(1)

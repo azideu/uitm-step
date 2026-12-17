@@ -32,10 +32,10 @@ UiTM STEP is a centralized marketplace exclusively for the **34 campuses** of Un
 ### Gig Studio, STEP-Pay Checkout & Dashboard (`/gigs/*`, `/checkout/$orderId`, `/dashboard`)
 - **Gig CRUD:** Verified students can create, live-preview, edit, pause, or resume service flyers.
 - **Order Lifecycle:** Buyers place orders and settle via STEP-Pay (FPX bank transfer / eWallet reference recording), sellers mark work delivered, and buyers confirm completion and leave 1–5 star reviews.
-- **Buyer & Seller Dashboard:** Unified workspace with role switcher, search, status filters, and quick actions.
+- **Buyer & Seller Dashboard:** Unified workspace with role switcher, search, status filters, quick actions, and seller analytics charts (6-month earnings trend and top active listing revenue).
 
 ### On-Platform Student Chat (`/chat`)
-- **Two-Pane Messaging Workspace:** Real-time polling, optimistic sends, unread message badges in the navbar, and a compact active-order context bar.
+- **Two-Pane Messaging Workspace:** Real-time polling, optimistic sends, live typing indicators, unread message badges in the navbar, and a compact active-order context bar.
 - **Safety Guardrails:** Detects off-platform links, phone numbers, and external chat handles with a confirmation prompt before sending.
 
 ### Student Profiles & Infraction Reporting (`/profile`, `/profile/$userId`)
@@ -123,21 +123,23 @@ pnpm db:seed
 
 ---
 
-## Security Protocol
+## Security & Production Protocol
 
 - **Parameterized Queries:** All database operations use Drizzle ORM query builders with bound parameters.
 - **Strict Input Validation:** Every server function validates payloads with Zod schemas before touching the database.
-- **Verified-Student Guards:** Write endpoints enforce verified `@student.uitm.edu.my` student sessions and prevent banned users or self-targeting actions (self-orders, self-chat, self-reports).
-- **Secure Sessions & Passwords:** Passwords are hashed with `bcryptjs`; sessions are stored in PostgreSQL with `HttpOnly`, `SameSite=Lax` cookies (`Secure` in production).
-- **File Upload Integrity:** Cover images and avatars undergo client-side canvas resizing plus server-side MIME, 5 MB size, and binary magic-byte signature validation (JPG, PNG, WEBP).
+- **Verified-Student Guards:** Write endpoints enforce verified `@student.uitm.edu.my` student sessions with a selected home campus and prevent banned users or self-targeting actions (self-orders, self-chat, self-reports).
+- **Signed Sessions & Rate Limiting:** Passwords are hashed with `bcryptjs`; DB sessions are stored in PostgreSQL with `HttpOnly`, `SameSite=Lax` cookies (`Secure` in production, optional HMAC-SHA256 signing via `SESSION_SECRET`); auth, OTP resend, feedback, and chat endpoints enforce sliding-window throttling.
+- **Transactional OTP & Production Gate:** `RESEND_API_KEY` or `MAIL_WEBHOOK_URL` sends 6-digit OTP emails; dev OTP hints are automatically suppressed when `NODE_ENV=production` unless `ALLOW_DEV_OTP=true`.
+- **Media Storage & Integrity:** Cover images and avatars undergo client-side canvas resizing plus server-side MIME, 5 MB size, and binary magic-byte signature validation (JPG, PNG, WEBP), uploading to DigitalOcean Spaces (AWS SigV4) when `DO_SPACES_*` is configured or `.data/uploads/` locally.
 
 ---
 
-## Legacy Parity & Roadmap
+## Legacy Parity Status
 - [x] Admin Moderation Dashboard (`/admin`) for reviewing user reports, bans, appeals, orders, and feedback
 - [x] Google OAuth 2.0 Sign-In (`@student.uitm.edu.my` domain-restricted), `/complete-registration`, and `/verify-email` OTP resume
 - [x] Legal & Support pages (`/about`, `/faq`, `/feedback`, `/privacy`, `/terms`, `/how-it-works`, `/guides`, `/guides/$slug`)
-- [ ] Seller earnings analytics charts, chat typing indicator, and production SMTP / DigitalOcean Spaces wiring
+- [x] Seller earnings & listing revenue analytics charts (`/dashboard`) and live chat typing indicator (`/chat`)
+- [x] Production hardening (DigitalOcean Spaces uploads, OTP email delivery & production gate, rate limiting, `SESSION_SECRET` cookie signing)
 
 ---
 

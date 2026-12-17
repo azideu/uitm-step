@@ -6,6 +6,7 @@ import {
   isValidMalaysiaPhone,
   resolveCampusValue,
 } from '../lib/uitm'
+import { checkRateLimit } from './rateLimit'
 
 export const FEEDBACK_NATURES = [
   'Complaint',
@@ -61,6 +62,16 @@ export const submitFeedbackSchema = z.object({
 export const submitFeedback = createServerFn({ method: 'POST' })
   .validator(submitFeedbackSchema)
   .handler(async ({ data }) => {
+    const rate = checkRateLimit(`feedback:${data.email}`, {
+      limit: 5,
+      windowMs: 600_000,
+    })
+    if (!rate.allowed) {
+      throw new Error(
+        `Too many feedback submissions. Try again in ${rate.retryAfterSec}s.`,
+      )
+    }
+
     const canonicalCampus = resolveCampusValue(data.campus)
     const db = await getDb()
 

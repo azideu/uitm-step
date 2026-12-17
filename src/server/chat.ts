@@ -5,6 +5,9 @@ import { getDb, schema } from '../db'
 import { getCampusCode, shortCampusName } from '../lib/uitm'
 import { getCurrentUser } from './auth'
 import { requireVerifiedStudent } from './guard'
+import { checkRateLimit } from './rateLimit'
+
+export const TYPING_WINDOW_MS = 6_000
 
 export const REPORT_REASON_VALUES = [
   'scam',
@@ -320,6 +323,23 @@ export const getChatThread = createServerFn({ method: 'GET' })
       profilePicture: partnerRow.profilePicture,
     }
 
+    const typingRows = await db
+      .select({ updatedAt: schema.typingStatus.updatedAt })
+      .from(schema.typingStatus)
+      .where(
+        and(
+          eq(schema.typingStatus.userId, data.partnerId),
+          eq(schema.typingStatus.partnerId, me.userId),
+        ),
+      )
+      .limit(1)
+
+    const typingRow = typingRows[0]
+    const partnerIsTyping = Boolean(
+      typingRow &&
+        Date.now() - typingRow.updatedAt.getTime() <= TYPING_WINDOW_MS,
+    )
+
     const messages: ChatMessage[] = msgRows.map((m) => ({
       messageId: m.messageId,
       senderId: m.senderId,
@@ -336,6 +356,7 @@ export const getChatThread = createServerFn({ method: 'GET' })
       partner,
       messages,
       activeOrder,
+      partnerIsTyping,
     }
   })
 
@@ -353,6 +374,17 @@ export const sendChatMessage = createServerFn({ method: 'POST' })
     }
 
     const me = guard.user
+    const rate = checkRateLimit(`chat:${me.userId}`, {
+      limit: 30,
+      windowMs: 60_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Slow down — too many messages sent. Try again in ${rate.retryAfterSec}s.`,
+      }
+    }
+
     if (data.receiverId === me.userId) {
       return { ok: false as const, error: 'You cannot message yourself.' }
     }
@@ -384,6 +416,15 @@ export const sendChatMessage = createServerFn({ method: 'POST' })
         isRead: false,
       })
       .returning()
+
+    await db
+      .delete(schema.typingStatus)
+      .where(
+        and(
+          eq(schema.typingStatus.userId, me.userId),
+          eq(schema.typingStatus.partnerId, data.receiverId),
+        ),
+      )
 
     const row = inserted[0]
     const message: ChatMessage = {
@@ -419,6 +460,52 @@ export const markThreadRead = createServerFn({ method: 'POST' })
           eq(schema.messages.isRead, false),
         ),
       )
+
+    return { ok: true as const }
+  })
+
+const typingInput = z.object({
+  partnerId: z.number().int().positive(),
+  isTyping: z.boolean(),
+})
+
+export const setTypingStatus = createServerFn({ method: 'POST' })
+  .validator(typingInput)
+  .handler(async ({ data }) => {
+    const guard = await requireVerifiedStudent()
+    if (!guard.ok) {
+      return { ok: false as const }
+    }
+
+    const me = guard.user
+    if (data.partnerId === me.userId) {
+      return { ok: false as const }
+    }
+
+    const db = await getDb()
+    if (data.isTyping) {
+      const now = new Date()
+      await db
+        .insert(schema.typingStatus)
+        .values({
+          userId: me.userId,
+          partnerId: data.partnerId,
+          updatedAt: now,
+        })
+        .onConflictDoUpdate({
+          target: [schema.typingStatus.userId, schema.typingStatus.partnerId],
+          set: { updatedAt: now },
+        })
+    } else {
+      await db
+        .delete(schema.typingStatus)
+        .where(
+          and(
+            eq(schema.typingStatus.userId, me.userId),
+            eq(schema.typingStatus.partnerId, data.partnerId),
+          ),
+        )
+    }
 
     return { ok: true as const }
   })

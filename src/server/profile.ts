@@ -7,10 +7,9 @@ import { getCampusCode, shortCampusName, UITM_CAMPUSES } from '../lib/uitm'
 import type { AuthUser } from './auth'
 import { requireVerifiedStudent } from './guard'
 import type { GigListItem } from './marketplace'
-import { deleteLocalAvatar } from './storage'
+import { deleteLocalAvatar, isAllowedAvatarUrl } from './storage'
 
 const VALID_CAMPUS_VALUES = new Set(UITM_CAMPUSES.map((c) => c.value))
-const SAFE_AVATAR_URL_RE = /^\/uploads\/avatars\/avatar_[a-zA-Z0-9_-]+\.(?:jpg|png|webp)$/
 
 export interface PublicProfileUser {
   userId: number
@@ -328,7 +327,7 @@ export const updateMyProfile = createServerFn({ method: 'POST' })
     if (data.profilePicture !== undefined) {
       if (data.profilePicture === null || data.profilePicture === '') {
         nextPicture = null
-      } else if (SAFE_AVATAR_URL_RE.test(data.profilePicture)) {
+      } else if (isAllowedAvatarUrl(data.profilePicture)) {
         nextPicture = data.profilePicture
       } else {
         return {

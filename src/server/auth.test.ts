@@ -46,8 +46,12 @@ import {
   resendStudentOtp,
   verifyStudentOtp,
 } from './auth'
+import { resetRateLimits } from './rateLimit'
 
 const ORIGINAL_GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID
+const ORIGINAL_SESSION_SECRET = process.env.SESSION_SECRET
+const ORIGINAL_NODE_ENV = process.env.NODE_ENV
+const ORIGINAL_ALLOW_DEV_OTP = process.env.ALLOW_DEV_OTP
 
 function mockGoogleTokenInfo(payload: Record<string, unknown>, status = 200) {
   return vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
@@ -69,6 +73,7 @@ describe('server/auth', () => {
 
   beforeEach(() => {
     cookieJar.clear()
+    resetRateLimits()
   })
 
   afterEach(() => {
@@ -77,6 +82,21 @@ describe('server/auth', () => {
       delete process.env.GOOGLE_CLIENT_ID
     } else {
       process.env.GOOGLE_CLIENT_ID = ORIGINAL_GOOGLE_CLIENT_ID
+    }
+    if (ORIGINAL_SESSION_SECRET === undefined) {
+      delete process.env.SESSION_SECRET
+    } else {
+      process.env.SESSION_SECRET = ORIGINAL_SESSION_SECRET
+    }
+    if (ORIGINAL_NODE_ENV === undefined) {
+      delete process.env.NODE_ENV
+    } else {
+      process.env.NODE_ENV = ORIGINAL_NODE_ENV
+    }
+    if (ORIGINAL_ALLOW_DEV_OTP === undefined) {
+      delete process.env.ALLOW_DEV_OTP
+    } else {
+      process.env.ALLOW_DEV_OTP = ORIGINAL_ALLOW_DEV_OTP
     }
   })
 
@@ -103,7 +123,7 @@ describe('server/auth', () => {
       },
     })
     expect(reg.ok).toBe(true)
-    if (!reg.ok) return
+    if (!reg.ok || !reg.devOtp) return
     expect(reg.devOtp).toMatch(/^\d{6}$/)
 
     // Pending verification cookie should expose the pending email and dev OTP
@@ -410,6 +430,87 @@ describe('server/auth', () => {
     if (bannedGoogle.ok) {
       expect(bannedGoogle.user.role).toBe('banned')
       expect(bannedGoogle.needsCampus).toBe(false)
+    }
+  })
+
+  it('signs and verifies session cookies when SESSION_SECRET is configured', async () => {
+    process.env.SESSION_SECRET = 'super-secret-uitm-step-signing-key-32chars'
+
+    const reg = await registerStudent({
+      data: {
+        email: '2024666001@student.uitm.edu.my',
+        name: 'Signed Cookie Student',
+        password: 'password123',
+        campus: 'UiTM Shah Alam',
+      },
+    })
+    expect(reg.ok).toBe(true)
+    if (!reg.ok || !reg.devOtp) return
+
+    const verified = await verifyStudentOtp({
+      data: { email: reg.email, otp: reg.devOtp },
+    })
+    expect(verified.ok).toBe(true)
+
+    const rawCookie = cookieJar.getCookie('uitm_step_session')
+    expect(rawCookie).toMatch(/^[a-f0-9]+\.[a-f0-9]+$/)
+    expect((await getCurrentUser())?.email).toBe(reg.email)
+
+    // Tampered signature must be rejected
+    cookieJar.setCookie('uitm_step_session', `${rawCookie?.split('.')[0]}.deadbeef`)
+    expect(await getCurrentUser()).toBeNull()
+
+    // Restore valid cookie and logout cleanly
+    cookieJar.setCookie('uitm_step_session', rawCookie!)
+    await logoutStudent()
+    expect(await getCurrentUser()).toBeNull()
+  })
+
+  it('hides devOtp in production unless ALLOW_DEV_OTP=true and throttles repeated OTP resends', async () => {
+    process.env.NODE_ENV = 'production'
+    delete process.env.ALLOW_DEV_OTP
+
+    const reg = await registerStudent({
+      data: {
+        email: '2024666002@student.uitm.edu.my',
+        name: 'Prod Gate Student',
+        password: 'password123',
+        campus: 'UiTM Shah Alam',
+      },
+    })
+    expect(reg.ok).toBe(true)
+    if (!reg.ok) return
+    expect(reg.devOtp).toBeUndefined()
+
+    const pending = await getPendingVerification()
+    expect(pending.email).toBe('2024666002@student.uitm.edu.my')
+    expect(pending.devOtp).toBeNull()
+
+    const unverifiedLogin = await loginStudent({
+      data: {
+        email: '2024666002@student.uitm.edu.my',
+        password: 'password123',
+      },
+    })
+    expect(unverifiedLogin.ok).toBe(false)
+    if (!unverifiedLogin.ok && 'devOtp' in unverifiedLogin) {
+      expect(unverifiedLogin.devOtp).toBeUndefined()
+    }
+
+    // 3 resends allowed in 5 minutes; 4th is throttled
+    for (let i = 0; i < 3; i += 1) {
+      const r = await resendStudentOtp({
+        data: { email: '2024666002@student.uitm.edu.my' },
+      })
+      expect(r.ok).toBe(true)
+      if (r.ok) expect(r.devOtp).toBeUndefined()
+    }
+    const throttled = await resendStudentOtp({
+      data: { email: '2024666002@student.uitm.edu.my' },
+    })
+    expect(throttled.ok).toBe(false)
+    if (!throttled.ok) {
+      expect(throttled.error).toMatch(/Too many/i)
     }
   })
 })

@@ -6,11 +6,59 @@ import { eq, or } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb, schema } from '../db'
 import { extractStudentId, isUitmStudentEmail, resolveCampusValue } from '../lib/uitm'
+import { sendOtpEmail } from './mail'
+import { checkRateLimit } from './rateLimit'
 
 const SESSION_COOKIE_NAME = 'uitm_step_session'
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 // 24 hours
 const VERIFY_EMAIL_COOKIE_NAME = 'uitm_step_verify_email'
 const VERIFY_EMAIL_COOKIE_TTL_SEC = 60 * 15 // 15 minutes
+
+function getSessionSecret(): string {
+  return process.env.SESSION_SECRET?.trim() || ''
+}
+
+function signSessionToken(sessionId: string): string {
+  const secret = getSessionSecret()
+  if (!secret) return sessionId
+  const sig = crypto
+    .createHmac('sha256', secret)
+    .update(sessionId)
+    .digest('hex')
+  return `${sessionId}.${sig}`
+}
+
+function verifySessionToken(rawCookie: string): string | null {
+  const secret = getSessionSecret()
+  if (!secret) {
+    return rawCookie.includes('.') ? rawCookie.split('.')[0] : rawCookie
+  }
+
+  const dotIdx = rawCookie.indexOf('.')
+  if (dotIdx <= 0) return null
+
+  const sessionId = rawCookie.slice(0, dotIdx)
+  const providedHex = rawCookie.slice(dotIdx + 1)
+  if (!/^[a-f0-9]+$/i.test(providedHex)) return null
+
+  const expectedHex = crypto
+    .createHmac('sha256', secret)
+    .update(sessionId)
+    .digest('hex')
+
+  const providedBuf = Buffer.from(providedHex, 'hex')
+  const expectedBuf = Buffer.from(expectedHex, 'hex')
+  if (providedBuf.length !== expectedBuf.length) return null
+
+  return crypto.timingSafeEqual(providedBuf, expectedBuf) ? sessionId : null
+}
+
+export function shouldExposeDevOtp(): boolean {
+  return (
+    process.env.NODE_ENV !== 'production' ||
+    process.env.ALLOW_DEV_OTP === 'true'
+  )
+}
 
 export interface AuthUser {
   userId: number
@@ -25,8 +73,11 @@ export interface AuthUser {
 }
 
 async function resolveSessionUser(): Promise<AuthUser | null> {
-  const token = getCookie(SESSION_COOKIE_NAME)
-  if (!token) return null
+  const rawToken = getCookie(SESSION_COOKIE_NAME)
+  if (!rawToken) return null
+
+  const sessionId = verifySessionToken(rawToken)
+  if (!sessionId) return null
 
   const db = await getDb()
   const rows = await db
@@ -45,14 +96,14 @@ async function resolveSessionUser(): Promise<AuthUser | null> {
     })
     .from(schema.sessions)
     .innerJoin(schema.users, eq(schema.sessions.userId, schema.users.userId))
-    .where(eq(schema.sessions.id, token))
+    .where(eq(schema.sessions.id, sessionId))
     .limit(1)
 
   const row = rows[0]
   if (!row) return null
 
   if (row.expiresAt.getTime() < Date.now()) {
-    await db.delete(schema.sessions).where(eq(schema.sessions.id, token))
+    await db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId))
     return null
   }
 
@@ -81,7 +132,7 @@ async function createUserSession(userId: number): Promise<void> {
     expiresAt,
   })
 
-  setCookie(SESSION_COOKIE_NAME, sessionId, {
+  setCookie(SESSION_COOKIE_NAME, signSessionToken(sessionId), {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
@@ -214,6 +265,17 @@ export const loginStudent = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data }) => {
     const email = data.email.toLowerCase()
+    const rate = checkRateLimit(`login:${email}`, {
+      limit: 10,
+      windowMs: 60_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many sign-in attempts. Try again in ${rate.retryAfterSec}s.`,
+      }
+    }
+
     const db = await getDb()
     const [user] = await db
       .select()
@@ -240,13 +302,14 @@ export const loginStudent = createServerFn({ method: 'POST' })
           .where(eq(schema.users.userId, user.userId))
       }
       setVerifyEmailCookie(user.email)
+      await sendOtpEmail({ to: user.email, name: user.name, otpCode })
       return {
         ok: false as const,
         error:
           'Account email is not verified yet. Enter your 6-digit verification code to continue.',
         needsVerification: true as const,
         email: user.email,
-        devOtp: otpCode,
+        devOtp: shouldExposeDevOtp() ? otpCode : undefined,
       }
     }
 
@@ -268,6 +331,17 @@ export const registerStudent = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data }) => {
     const email = data.email.toLowerCase()
+    const rate = checkRateLimit(`register:${email}`, {
+      limit: 5,
+      windowMs: 600_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many registration attempts. Try again in ${rate.retryAfterSec}s.`,
+      }
+    }
+
     if (!isUitmStudentEmail(email)) {
       return {
         ok: false as const,
@@ -316,12 +390,13 @@ export const registerStudent = createServerFn({ method: 'POST' })
     })
 
     setVerifyEmailCookie(email)
+    await sendOtpEmail({ to: email, name: data.name, otpCode })
 
     return {
       ok: true as const,
       email,
       studentId,
-      devOtp: otpCode,
+      devOtp: shouldExposeDevOtp() ? otpCode : undefined,
     }
   })
 
@@ -351,7 +426,7 @@ export const getPendingVerification = createServerFn({ method: 'GET' }).handler(
 
     return {
       email: user.email,
-      devOtp: user.otpCode ?? null,
+      devOtp: shouldExposeDevOtp() ? (user.otpCode ?? null) : null,
     }
   },
 )
@@ -364,9 +439,16 @@ export const resendStudentOtp = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data }) => {
     const email = data.email.toLowerCase()
-    const existingCookieEmail = getCookie(VERIFY_EMAIL_COOKIE_NAME)
-      ?.trim()
-      .toLowerCase()
+    const rate = checkRateLimit(`resend-otp:${email}`, {
+      limit: 3,
+      windowMs: 300_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many code requests. Try again in ${rate.retryAfterSec}s.`,
+      }
+    }
 
     const db = await getDb()
     const [user] = await db
@@ -405,14 +487,12 @@ export const resendStudentOtp = createServerFn({ method: 'POST' })
       .where(eq(schema.users.userId, user.userId))
 
     setVerifyEmailCookie(user.email)
-
-    const canRevealDevOtp =
-      process.env.NODE_ENV !== 'production' || existingCookieEmail === user.email
+    await sendOtpEmail({ to: user.email, name: user.name, otpCode })
 
     return {
       ok: true as const,
       email: user.email,
-      devOtp: canRevealDevOtp ? otpCode : undefined,
+      devOtp: shouldExposeDevOtp() ? otpCode : undefined,
     }
   })
 
@@ -425,6 +505,17 @@ export const verifyStudentOtp = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data }) => {
     const email = data.email.toLowerCase()
+    const rate = checkRateLimit(`verify-otp:${email}`, {
+      limit: 10,
+      windowMs: 600_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many verification attempts. Try again in ${rate.retryAfterSec}s.`,
+      }
+    }
+
     const db = await getDb()
     const [user] = await db
       .select()
@@ -587,10 +678,11 @@ export const completeCampusSelection = createServerFn({ method: 'POST' })
 
 export const logoutStudent = createServerFn({ method: 'POST' }).handler(
   async () => {
-    const token = getCookie(SESSION_COOKIE_NAME)
-    if (token) {
+    const rawToken = getCookie(SESSION_COOKIE_NAME)
+    const sessionId = rawToken ? verifySessionToken(rawToken) : null
+    if (sessionId) {
       const db = await getDb()
-      await db.delete(schema.sessions).where(eq(schema.sessions.id, token))
+      await db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId))
     }
     deleteCookie(SESSION_COOKIE_NAME, { path: '/' })
     clearVerifyEmailCookie()

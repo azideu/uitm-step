@@ -28,6 +28,7 @@ import {
   listConversations,
   markThreadRead,
   sendChatMessage,
+  setTypingStatus,
   submitUserReport,
 } from './chat'
 
@@ -207,5 +208,43 @@ describe('server/chat', () => {
       },
     })
     expect(duplicate.ok).toBe(false)
+  })
+
+  it('tracks typing status per conversation and clears it on send or stop', async () => {
+    mockCurrentUser = alice
+    const startTyping = await setTypingStatus({
+      data: { partnerId: bob.userId, isTyping: true },
+    })
+    expect(startTyping.ok).toBe(true)
+
+    mockCurrentUser = bob
+    const whileTyping = await getChatThread({ data: { partnerId: alice.userId } })
+    expect(whileTyping.status).toBe('ok')
+    if (whileTyping.status === 'ok') {
+      expect(whileTyping.partnerIsTyping).toBe(true)
+    }
+
+    // Sending a message clears sender typing indicator automatically
+    mockCurrentUser = alice
+    await sendChatMessage({
+      data: { receiverId: bob.userId, content: 'Sent while typing!' },
+    })
+
+    mockCurrentUser = bob
+    const afterSend = await getChatThread({ data: { partnerId: alice.userId } })
+    expect(afterSend.status).toBe('ok')
+    if (afterSend.status === 'ok') {
+      expect(afterSend.partnerIsTyping).toBe(false)
+    }
+
+    // Explicit stop clears typing indicator
+    await setTypingStatus({ data: { partnerId: alice.userId, isTyping: true } })
+    await setTypingStatus({ data: { partnerId: alice.userId, isTyping: false } })
+    mockCurrentUser = alice
+    const afterStop = await getChatThread({ data: { partnerId: bob.userId } })
+    expect(afterStop.status).toBe('ok')
+    if (afterStop.status === 'ok') {
+      expect(afterStop.partnerIsTyping).toBe(false)
+    }
   })
 })

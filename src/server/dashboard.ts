@@ -42,8 +42,138 @@ export interface BuyingStats {
 
 export interface SellingStats {
   totalEarned: number
+  pendingClearance: number
   ordersToFulfill: number
   activeListings: number
+}
+
+export interface MonthlyEarningPoint {
+  monthKey: string
+  label: string
+  shortLabel: string
+  amount: number
+  orderCount: number
+}
+
+export interface GigPerformancePoint {
+  gigId: number
+  title: string
+  revenue: number
+  orderCount: number
+}
+
+export interface SellerAnalytics {
+  clearedEarnings: number
+  pendingClearance: number
+  monthlyEarnings: MonthlyEarningPoint[]
+  gigPerformance: GigPerformancePoint[]
+}
+
+const SHORT_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const
+
+export function buildSellerAnalytics(
+  sellingOrders: DashboardOrderRow[],
+  myGigs: DashboardGigRow[],
+  now: Date = new Date(),
+): SellerAnalytics {
+  const clearedEarnings = sellingOrders
+    .filter((o) => o.status === 'complete')
+    .reduce((sum, o) => sum + o.price, 0)
+
+  const pendingClearance = sellingOrders
+    .filter((o) => o.status === 'paid' || o.status === 'delivered')
+    .reduce((sum, o) => sum + o.price, 0)
+
+  const monthlyEarnings: MonthlyEarningPoint[] = []
+  const monthBucketMap = new Map<string, MonthlyEarningPoint>()
+
+  for (let offset = 5; offset >= 0; offset -= 1) {
+    const d = new Date(now.getFullYear(), now.getMonth() - offset, 1)
+    const year = d.getFullYear()
+    const monthIdx = d.getMonth()
+    const monthKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}`
+    const shortLabel = SHORT_MONTHS[monthIdx]
+    const point: MonthlyEarningPoint = {
+      monthKey,
+      label: `${shortLabel} ${year}`,
+      shortLabel,
+      amount: 0,
+      orderCount: 0,
+    }
+    monthlyEarnings.push(point)
+    monthBucketMap.set(monthKey, point)
+  }
+
+  const revenueOrders = sellingOrders.filter(
+    (o) =>
+      o.status === 'paid' || o.status === 'delivered' || o.status === 'complete',
+  )
+
+  const gigRevenueMap = new Map<
+    number,
+    { revenue: number; orderCount: number }
+  >()
+
+  for (const order of revenueOrders) {
+    const created = new Date(order.createdAt)
+    if (!Number.isNaN(created.getTime())) {
+      const key = `${created.getFullYear()}-${String(created.getMonth() + 1).padStart(2, '0')}`
+      const bucket = monthBucketMap.get(key)
+      if (bucket) {
+        bucket.amount += order.price
+        bucket.orderCount += 1
+      }
+    }
+
+    const existing = gigRevenueMap.get(order.gigId)
+    if (existing) {
+      existing.revenue += order.price
+      existing.orderCount += 1
+    } else {
+      gigRevenueMap.set(order.gigId, {
+        revenue: order.price,
+        orderCount: 1,
+      })
+    }
+  }
+
+  const gigPerformance: GigPerformancePoint[] = myGigs
+    .filter((g) => g.status === 'active')
+    .map((g) => {
+      const perf = gigRevenueMap.get(g.gigId)
+      return {
+        gigId: g.gigId,
+        title: g.title,
+        revenue: perf?.revenue ?? 0,
+        orderCount: perf?.orderCount ?? 0,
+      }
+    })
+    .sort((a, b) => {
+      if (b.revenue !== a.revenue) return b.revenue - a.revenue
+      if (b.orderCount !== a.orderCount) return b.orderCount - a.orderCount
+      return b.gigId - a.gigId
+    })
+    .slice(0, 5)
+
+  return {
+    clearedEarnings,
+    pendingClearance,
+    monthlyEarnings,
+    gigPerformance,
+  }
 }
 
 export const getDashboardData = createServerFn({ method: 'GET' }).handler(
@@ -269,10 +399,11 @@ export const getDashboardData = createServerFn({ method: 'GET' }).handler(
         .length,
     }
 
+    const sellerAnalytics = buildSellerAnalytics(sellingOrders, myGigs)
+
     const sellingStats: SellingStats = {
-      totalEarned: sellingOrders
-        .filter((o) => o.status === 'complete')
-        .reduce((sum, o) => sum + o.price, 0),
+      totalEarned: sellerAnalytics.clearedEarnings,
+      pendingClearance: sellerAnalytics.pendingClearance,
       ordersToFulfill: sellingOrders.filter(
         (o) => o.status === 'paid' || o.status === 'delivered',
       ).length,
@@ -287,6 +418,7 @@ export const getDashboardData = createServerFn({ method: 'GET' }).handler(
       myGigs,
       buyingStats,
       sellingStats,
+      sellerAnalytics,
     }
   },
 )

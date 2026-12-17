@@ -4,9 +4,29 @@ import path from 'node:path'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireVerifiedStudent } from './guard'
+import {
+  deleteObjectFromSpaces,
+  getSpacesConfig,
+  isConfiguredSpacesAvatarUrl,
+  uploadObjectToSpaces,
+} from './spaces'
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
-const SAFE_AVATAR_URL_RE = /^\/uploads\/avatars\/(avatar_[a-zA-Z0-9_-]+\.(?:jpg|png|webp))$/
+const SAFE_AVATAR_URL_RE =
+  /^\/uploads\/avatars\/(avatar_[a-zA-Z0-9_-]+\.(?:jpg|png|webp))$/
+
+const MIME_BY_EXT: Record<'jpg' | 'png' | 'webp', string> = {
+  jpg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+}
+
+export function isAllowedAvatarUrl(url: string): boolean {
+  const trimmed = url.trim()
+  return (
+    SAFE_AVATAR_URL_RE.test(trimmed) || isConfiguredSpacesAvatarUrl(trimmed)
+  )
+}
 
 function detectImageExtension(buffer: Buffer): 'jpg' | 'png' | 'webp' | null {
   if (buffer.byteLength < 12) return null
@@ -71,14 +91,30 @@ export const uploadGigImage = createServerFn({ method: 'POST' })
     if (!ext) {
       return {
         ok: false as const,
-        error: 'Image signature check failed. Upload a valid JPG, PNG, or WEBP image.',
+        error:
+          'Image signature check failed. Upload a valid JPG, PNG, or WEBP image.',
+      }
+    }
+
+    const filename = `gig_${crypto.randomUUID()}.${ext}`
+
+    if (getSpacesConfig()) {
+      const spacesUrl = await uploadObjectToSpaces({
+        key: `gigs/${filename}`,
+        body: buffer,
+        contentType: MIME_BY_EXT[ext],
+      })
+      if (spacesUrl) {
+        return {
+          ok: true as const,
+          imageUrl: spacesUrl,
+        }
       }
     }
 
     const uploadDir = path.resolve(process.cwd(), '.data/uploads/gigs')
     await fs.mkdir(uploadDir, { recursive: true })
 
-    const filename = `gig_${crypto.randomUUID()}.${ext}`
     const targetPath = path.join(uploadDir, filename)
     await fs.writeFile(targetPath, buffer)
 
@@ -89,7 +125,13 @@ export const uploadGigImage = createServerFn({ method: 'POST' })
   })
 
 export async function deleteLocalAvatar(avatarUrl: string): Promise<void> {
-  const match = SAFE_AVATAR_URL_RE.exec(avatarUrl.trim())
+  const trimmed = avatarUrl.trim()
+  if (isConfiguredSpacesAvatarUrl(trimmed)) {
+    await deleteObjectFromSpaces(trimmed)
+    return
+  }
+
+  const match = SAFE_AVATAR_URL_RE.exec(trimmed)
   if (!match) return
   const uploadDir = path.resolve(process.cwd(), '.data/uploads/avatars')
   const targetPath = path.resolve(uploadDir, match[1])
@@ -140,10 +182,25 @@ export const uploadAvatar = createServerFn({ method: 'POST' })
       }
     }
 
+    const filename = `avatar_${crypto.randomUUID()}.${ext}`
+
+    if (getSpacesConfig()) {
+      const spacesUrl = await uploadObjectToSpaces({
+        key: `avatars/${filename}`,
+        body: buffer,
+        contentType: MIME_BY_EXT[ext],
+      })
+      if (spacesUrl) {
+        return {
+          ok: true as const,
+          avatarUrl: spacesUrl,
+        }
+      }
+    }
+
     const uploadDir = path.resolve(process.cwd(), '.data/uploads/avatars')
     await fs.mkdir(uploadDir, { recursive: true })
 
-    const filename = `avatar_${crypto.randomUUID()}.${ext}`
     const targetPath = path.join(uploadDir, filename)
     await fs.writeFile(targetPath, buffer)
 

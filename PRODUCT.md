@@ -24,28 +24,28 @@ Built exclusively for verified UiTM students—every account is anchored to an o
 
 ## Operating Context
 
-- **Setting & localization:** Malaysian university campus ecosystem across 34 UiTM branches, MYR (`RM`) pricing, `Asia/Kuala_Lumpur` timezone.
-- **Onboarding & access:** Registration via 10-digit `@student.uitm.edu.my` email and 6-digit OTP verification (`register.php`, `verify-email.php`) or Google OAuth with mandatory post-login campus selection (`complete-registration.php`). Suspended accounts are routed to `banned.php` with a one-time appeal flow.
+- **Setting & localization:** Malaysian university campus ecosystem across 34 UiTM branches, RM pricing, `Asia/Kuala_Lumpur` timezone.
+- **Onboarding & access:** Registration via 10-digit `@student.uitm.edu.my` email and 6-digit OTP verification (`/register`, `/verify-email`) or Google OAuth with mandatory post-login campus selection (`/complete-registration`). Suspended accounts are routed to `/banned` with a one-time appeal flow.
 - **Core workflows:**
-  - Dual Buying / Selling command hub (`dashboard.php`) tracking spending, hires, earnings charts, listings, and order statuses.
-  - Marketplace discovery (`marketplace.php`): 12 gigs per page, keyword and category-tag search, and "My Campus" vs. "All Campuses" filtering (automatically falling back to all campuses when a local campus has no listings).
-  - Gig authoring and booking (`gigs/create.php`, `gigs/edit.php`, `gigs/details.php`): title, category, description, RM price, tags, ≤5MB cover image, optional YouTube trailer, reviews, and self-order / duplicate-active-order guards.
-  - Real-time SSE workspace chat (`chat.php`): contacts sidebar, online/typing indicators, and an off-platform safety banner warning against external contact links or phone numbers (e.g., WhatsApp, Telegram, Discord).
-  - Order lifecycle and checkout (`payment-gateway.php`): `pending` → `paid` → `delivered` → `complete` (plus `cancelled`), issuing `STEP-TXN-*` references and unlocking post-completion star ratings and reviews.
-  - Moderation & support (`admin/index.php`): order/receipt inspection, role management, infraction resolution, and appeal review.
-- **Supporting surfaces:** Student guides (`guides/portfolio.php`, `guides/pricing.php`, `guides/time.php`), `how-it-works.php`, `faq.php`, `feedback.php`, `about.php`, `terms.php`, and `privacy.php`.
+  - Dual Buying / Selling command hub (`/dashboard`) tracking spending, hires, seller analytics charts (6-month earnings trend and top listing revenue), listings, and order statuses.
+  - Marketplace discovery (`/marketplace`): 12 gigs per page, keyword and category-tag search, SQL-backed sorting, and "My Campus" vs. "All Campuses" filtering (automatically falling back to all campuses when a local campus has no listings).
+  - Gig authoring and booking (`/gigs/new`, `/gigs/$gigId/edit`, `/gigs/$gigId`): title, category, description, RM price, tags, ≤5MB cover image, optional YouTube trailer, reviews, and self-order / duplicate-active-order guards.
+  - Real-time polling workspace chat (`/chat`): contacts sidebar, read receipts, live typing indicators, active-order context bar, and an off-platform safety warning against external contact links or phone numbers (e.g., WhatsApp, Telegram, Discord).
+  - Order lifecycle and checkout (`/checkout/$orderId`): `pending` → `paid` → `delivered` → `complete` (plus `cancelled`), issuing `STEP-TXN-*` references and unlocking post-completion star ratings and reviews.
+  - Moderation & support (`/admin`): order/receipt inspection, role management, infraction resolution, appeal review, and feedback triage.
+- **Supporting surfaces:** Student guides (`/guides`, `/guides/$slug`), `/how-it-works`, `/faq`, `/feedback`, `/about`, `/terms`, and `/privacy`.
 
 ## Capabilities and Constraints
 
-- **Technical environment:** PHP 8.x (PDO) + MySQL 8.0, HTML5/CSS3/Vanilla JS, Tailwind CSS (CDN), DigitalOcean Spaces (S3 via `aws/aws-sdk-php`), DigitalOcean Droplet (Apache `.htaccess` clean URLs; `router.php` for local PHP built-in server), DB-backed sessions, CSRF tokens, global POST rate limiting (10 requests / 10 seconds), and client-side canvas image compression.
+- **Technical environment:** TanStack Start + React 19 + TypeScript + Drizzle ORM + PostgreSQL (or zero-config embedded PGlite), Tailwind CSS v4 + shadcn/ui, DigitalOcean Spaces (AWS SigV4) with local fallback, transactional OTP mail (Resend / webhook), DB-backed sessions (optional `SESSION_SECRET` HMAC signing), sliding-window rate limiting, and client-side canvas image compression.
 - **Binding constraints:**
   - Preserve the mandatory 10-digit `@student.uitm.edu.my` student verification gate.
   - Preserve local-campus vs. all-34-campuses marketplace filtering.
   - English-only UI for now (no Bahasa Melayu / bilingual requirement yet).
-- **Canonical terminology:** The canonical full name is **UiTM STEP (Student Talent Exchange Platform)** (matching `README.md` and `index.php`; legacy `USER_MANUAL.md`, `terms.php`, and `about.php` previously drifted between "Empowerment" and "Engagement").
+- **Canonical terminology:** The canonical full name is **UiTM STEP (Student Talent Exchange Platform)** (matching `README.md` and `src/lib/uitm.ts`; legacy `USER_MANUAL.md`, `terms.php`, and `about.php` previously drifted between "Empowerment" and "Engagement").
 - **Explicitly undecided product decisions:**
-  - **Payment settlement roadmap:** `payment-gateway.php` currently runs simulated checkout (issuing `STEP-TXN-*` receipts and marking orders `paid` immediately), whereas `README.md` describes manual bank transfer / DuitNow proof verification; live payment gateway or real escrow integration is not yet decided.
-  - **Institutional endorsement & credits:** Official UiTM affiliation/endorsement status and whether `about.php` preserves founding CSC264/ISP250 Group 6 credits or transitions to an active operations/team page remain open.
+  - **Payment settlement roadmap:** `/checkout/$orderId` currently runs simulated STEP-Pay checkout (issuing `STEP-TXN-*` receipts and marking orders `paid` immediately), whereas live payment gateway or real escrow integration is not yet decided.
+  - **Institutional endorsement & credits:** Official UiTM affiliation/endorsement status and whether `/about` preserves founding CSC264/ISP250 Group 6 credits or transitions to an active operations/team page remain open.
   - **Monetization & academic-integrity policy:** Platform fee model and explicit academic-integrity policy boundaries for academic-adjacent services are not yet defined.
 
 ## Brand Commitments

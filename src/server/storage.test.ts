@@ -24,12 +24,38 @@ vi.mock('./auth', () => ({
   getCurrentUser: async () => mockCurrentUser,
 }))
 
-import { deleteLocalAvatar, uploadAvatar, uploadGigImage } from './storage'
+import {
+  deleteLocalAvatar,
+  isAllowedAvatarUrl,
+  uploadAvatar,
+  uploadGigImage,
+} from './storage'
+
+const SPACES_ENV_KEYS = [
+  'DO_SPACES_KEY',
+  'DO_SPACES_SECRET',
+  'DO_SPACES_ENDPOINT',
+  'DO_SPACES_BUCKET',
+  'DO_SPACES_CDN_URL',
+] as const
 
 describe('server/storage', () => {
   const createdFiles: string[] = []
+  const savedEnv: Record<string, string | undefined> = {}
+
+  for (const key of SPACES_ENV_KEYS) {
+    savedEnv[key] = process.env[key]
+  }
 
   afterEach(async () => {
+    vi.restoreAllMocks()
+    for (const key of SPACES_ENV_KEYS) {
+      if (savedEnv[key] === undefined) {
+        delete process.env[key]
+      } else {
+        process.env[key] = savedEnv[key]
+      }
+    }
     for (const file of createdFiles.splice(0)) {
       await fs.rm(file, { force: true })
     }
@@ -91,5 +117,61 @@ describe('server/storage', () => {
 
     await deleteLocalAvatar(res.avatarUrl)
     await expect(fs.access(diskPath)).rejects.toThrow()
+  })
+
+  it('uploads and deletes via DigitalOcean Spaces with AWS SigV4 when configured, and falls back locally on error', async () => {
+    process.env.DO_SPACES_KEY = 'test-access-key'
+    process.env.DO_SPACES_SECRET = 'test-secret-key'
+    process.env.DO_SPACES_ENDPOINT = 'sgp1.digitaloceanspaces.com'
+    process.env.DO_SPACES_BUCKET = 'uitm-step-media'
+
+    const pngBytes = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+      0x49, 0x48, 0x44, 0x52,
+    ])
+    const dataUrl = `data:image/png;base64,${pngBytes.toString('base64')}`
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 200 }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+    const uploaded = await uploadAvatar({ data: { dataUrl } })
+    expect(uploaded.ok).toBe(true)
+    if (!uploaded.ok) return
+
+    expect(uploaded.avatarUrl).toMatch(
+      /^https:\/\/uitm-step-media\.sgp1\.digitaloceanspaces\.com\/avatars\/avatar_.*\.png$/,
+    )
+    expect(isAllowedAvatarUrl(uploaded.avatarUrl)).toBe(true)
+    expect(isAllowedAvatarUrl('https://evil.example.com/avatars/avatar_1.png')).toBe(
+      false,
+    )
+
+    const [putUrl, putInit] = fetchSpy.mock.calls[0]
+    expect(String(putUrl)).toBe(uploaded.avatarUrl)
+    expect((putInit?.method ?? '').toUpperCase()).toBe('PUT')
+    const headers = putInit?.headers as Record<string, string>
+    expect(headers.Authorization).toMatch(/^AWS4-HMAC-SHA256 Credential=test-access-key\//)
+    expect(headers['x-amz-acl']).toBe('public-read')
+
+    await deleteLocalAvatar(uploaded.avatarUrl)
+    const [delUrl, delInit] = fetchSpy.mock.calls[1]
+    expect(String(delUrl)).toBe(uploaded.avatarUrl)
+    expect((delInit?.method ?? '').toUpperCase()).toBe('DELETE')
+
+    // Fallback to local disk if Spaces PUT fails
+    fetchSpy.mockResolvedValueOnce(new Response('error', { status: 500 }))
+    const fallbackRes = await uploadGigImage({ data: { dataUrl } })
+    expect(fallbackRes.ok).toBe(true)
+    if (!fallbackRes.ok) return
+    expect(fallbackRes.imageUrl).toMatch(/^\/uploads\/gigs\/gig_.*\.png$/)
+    createdFiles.push(
+      path.resolve(
+        process.cwd(),
+        '.data/uploads/gigs',
+        path.basename(fallbackRes.imageUrl),
+      ),
+    )
   })
 })

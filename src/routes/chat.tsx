@@ -39,6 +39,7 @@ import {
   listConversations,
   markThreadRead,
   sendChatMessage,
+  setTypingStatus,
 } from '../server/chat'
 import { transitionOrderStatus } from '../server/orders'
 
@@ -149,6 +150,10 @@ function ChatPage() {
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const prevMessageCountRef = useRef(0)
+  const lastTypingSentAtRef = useRef(0)
+  const isTypingSentRef = useRef(false)
+  const typingStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const prevPartnerIdRef = useRef<number | undefined>(undefined)
 
   const isStudent = Boolean(
     currentUser && currentUser.role === 'student' && currentUser.isVerified,
@@ -232,14 +237,64 @@ function ChatPage() {
     },
   })
 
+  function stopTypingIndicator(partnerId?: number) {
+    if (typingStopTimerRef.current) {
+      clearTimeout(typingStopTimerRef.current)
+      typingStopTimerRef.current = null
+    }
+    if (isTypingSentRef.current && partnerId) {
+      isTypingSentRef.current = false
+      lastTypingSentAtRef.current = 0
+      void setTypingStatus({ data: { partnerId, isTyping: false } })
+    }
+  }
+
+  function handleDraftChange(nextValue: string) {
+    setDraft(nextValue)
+    if (!activePartnerId || !isStudent) return
+
+    if (!nextValue.trim()) {
+      stopTypingIndicator(activePartnerId)
+      return
+    }
+
+    const now = Date.now()
+    if (!isTypingSentRef.current || now - lastTypingSentAtRef.current >= 3000) {
+      isTypingSentRef.current = true
+      lastTypingSentAtRef.current = now
+      void setTypingStatus({
+        data: { partnerId: activePartnerId, isTyping: true },
+      })
+    }
+
+    if (typingStopTimerRef.current) {
+      clearTimeout(typingStopTimerRef.current)
+    }
+    const targetPartnerId = activePartnerId
+    typingStopTimerRef.current = setTimeout(() => {
+      stopTypingIndicator(targetPartnerId)
+    }, 3500)
+  }
+
   // Reset per-thread transient UI state when switching conversations
   useEffect(() => {
+    const previousPartner = prevPartnerIdRef.current
+    if (previousPartner && previousPartner !== activePartnerId) {
+      stopTypingIndicator(previousPartner)
+    }
+    prevPartnerIdRef.current = activePartnerId
     setOptimisticMessages([])
     setSendError(null)
     setOrderNotice(null)
     setShowScrollJump(false)
     prevMessageCountRef.current = 0
   }, [activePartnerId])
+
+  useEffect(() => {
+    return () => {
+      stopTypingIndicator(prevPartnerIdRef.current)
+    }
+  }, [])
 
   const threadData =
     threadQuery.data?.status === 'ok' ? threadQuery.data : null
@@ -311,6 +366,12 @@ function ChatPage() {
 
   function dispatchMessage(content: string) {
     if (!activePartnerId || !currentUser) return
+    if (typingStopTimerRef.current) {
+      clearTimeout(typingStopTimerRef.current)
+      typingStopTimerRef.current = null
+    }
+    isTypingSentRef.current = false
+    lastTypingSentAtRef.current = 0
     const tempId = -Date.now()
     const optimistic: ChatMessage = {
       messageId: tempId,
@@ -772,18 +833,26 @@ function ChatPage() {
                       <span
                         aria-hidden="true"
                         className={`h-2 w-2 rounded-full ${
-                          threadQuery.isError
-                            ? 'bg-[#BE123C]'
-                            : threadQuery.isFetching
-                              ? 'bg-[#B89200]'
-                              : 'bg-[#0B5E48]'
+                          threadData.partnerIsTyping
+                            ? 'bg-[#330066] animate-pulse motion-reduce:animate-none'
+                            : threadQuery.isError
+                              ? 'bg-[#BE123C]'
+                              : threadQuery.isFetching
+                                ? 'bg-[#B89200]'
+                                : 'bg-[#0B5E48]'
                         }`}
                       />
-                      {threadQuery.isError
-                        ? 'Reconnecting'
-                        : threadQuery.isFetching
-                          ? 'Syncing'
-                          : 'Synced'}
+                      {threadData.partnerIsTyping ? (
+                        <span className="font-semibold text-[#330066]">
+                          Typing...
+                        </span>
+                      ) : threadQuery.isError ? (
+                        'Reconnecting'
+                      ) : threadQuery.isFetching ? (
+                        'Syncing'
+                      ) : (
+                        'Synced'
+                      )}
                     </span>
 
                     <Button
@@ -1097,6 +1166,28 @@ function ChatPage() {
                           })}
                         </div>
                       ))}
+
+                      {threadData.partnerIsTyping && (
+                        <div className="flex justify-start">
+                          <div className="inline-flex items-center gap-1 rounded-2xl rounded-bl-sm border border-[#E2DAEE] bg-white px-3.5 py-2.5">
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 w-1.5 rounded-full bg-[#330066] opacity-40 animate-pulse motion-reduce:animate-none"
+                            />
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 w-1.5 rounded-full bg-[#330066] opacity-70 animate-pulse motion-reduce:animate-none [animation-delay:150ms]"
+                            />
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 w-1.5 rounded-full bg-[#330066] animate-pulse motion-reduce:animate-none [animation-delay:300ms]"
+                            />
+                            <span className="sr-only">
+                              {threadData.partner.name} is typing
+                            </span>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1137,7 +1228,7 @@ function ChatPage() {
                       type="text"
                       aria-label={`Message ${threadData.partner.name}`}
                       value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
+                      onChange={(e) => handleDraftChange(e.target.value)}
                       maxLength={2000}
                       placeholder={`Message ${threadData.partner.name}...`}
                       autoComplete="off"

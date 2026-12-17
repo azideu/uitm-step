@@ -40,6 +40,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { Footer } from '../components/Footer'
 import { Navbar } from '../components/Navbar'
+import { SellerAnalyticsCharts } from '../components/SellerAnalyticsCharts'
 import { formatRm, shortCampusName } from '../lib/uitm'
 import {
   type DashboardGigRow,
@@ -993,6 +994,11 @@ function DashboardPage() {
                 <div className="mt-1.5 font-mono text-2xl font-bold text-[#0B5E48] tabular-nums">
                   {formatRm(data.sellingStats.totalEarned)}
                 </div>
+                {data.sellingStats.pendingClearance > 0 && (
+                  <p className="mt-1 font-mono text-xs text-[#4B3D60] tabular-nums">
+                    + {formatRm(data.sellingStats.pendingClearance)} pending clearance
+                  </p>
+                )}
               </Card>
               <Card className="gap-0 border border-[#DCD3EC] p-5 ring-0">
                 <span className="text-xs font-semibold text-[#4B3D60]">
@@ -1013,6 +1019,10 @@ function DashboardPage() {
             </>
           )}
         </section>
+
+        {mode === 'selling' && (
+          <SellerAnalyticsCharts analytics={data.sellerAnalytics} />
+        )}
 
         {statusFeedback && (
           <Alert
