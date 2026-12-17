@@ -58,6 +58,13 @@ describe('requireVerifiedStudent', () => {
     if (!res.ok) expect(res.error).toMatch(/verified student/i)
   })
 
+  it('rejects verified student accounts without a selected campus', async () => {
+    getCurrentUserMock.mockResolvedValue({ ...BASE_USER, campus: '' })
+    const res = await requireVerifiedStudent()
+    expect(res.ok).toBe(false)
+    if (!res.ok) expect(res.error).toMatch(/campus/i)
+  })
+
   it('allows verified student users', async () => {
     getCurrentUserMock.mockResolvedValue(BASE_USER)
     const res = await requireVerifiedStudent()

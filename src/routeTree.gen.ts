@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BannedRouteImport } from './routes/banned'
 import { Route as ChatRouteImport } from './routes/chat'
+import { Route as CompleteRegistrationRouteImport } from './routes/complete-registration'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FeedbackRouteImport } from './routes/feedback'
@@ -24,6 +25,7 @@ import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
 import { Route as GigsGigIdRouteImport } from './routes/gigs.$gigId'
 import { Route as GigsNewRouteImport } from './routes/gigs.new'
@@ -56,6 +58,11 @@ const BannedRoute = BannedRouteImport.update({
 const ChatRoute = ChatRouteImport.update({
   id: '/chat',
   path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompleteRegistrationRoute = CompleteRegistrationRouteImport.update({
+  id: '/complete-registration',
+  path: '/complete-registration',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -108,6 +115,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutOrderIdRoute = CheckoutOrderIdRouteImport.update({
   id: '/checkout/$orderId',
   path: '/checkout/$orderId',
@@ -155,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/banned': typeof BannedRoute
   '/chat': typeof ChatRoute
+  '/complete-registration': typeof CompleteRegistrationRoute
   '/dashboard': typeof DashboardRoute
   '/faq': typeof FaqRoute
   '/feedback': typeof FeedbackRoute
@@ -165,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/terms': typeof TermsRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
@@ -180,6 +194,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/banned': typeof BannedRoute
   '/chat': typeof ChatRoute
+  '/complete-registration': typeof CompleteRegistrationRoute
   '/dashboard': typeof DashboardRoute
   '/faq': typeof FaqRoute
   '/feedback': typeof FeedbackRoute
@@ -190,6 +205,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/terms': typeof TermsRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
@@ -206,6 +222,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/banned': typeof BannedRoute
   '/chat': typeof ChatRoute
+  '/complete-registration': typeof CompleteRegistrationRoute
   '/dashboard': typeof DashboardRoute
   '/faq': typeof FaqRoute
   '/feedback': typeof FeedbackRoute
@@ -216,6 +233,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/terms': typeof TermsRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
@@ -233,6 +251,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/banned'
     | '/chat'
+    | '/complete-registration'
     | '/dashboard'
     | '/faq'
     | '/feedback'
@@ -243,6 +262,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/register'
     | '/terms'
+    | '/verify-email'
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
@@ -258,6 +278,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/banned'
     | '/chat'
+    | '/complete-registration'
     | '/dashboard'
     | '/faq'
     | '/feedback'
@@ -268,6 +289,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/register'
     | '/terms'
+    | '/verify-email'
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
@@ -283,6 +305,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/banned'
     | '/chat'
+    | '/complete-registration'
     | '/dashboard'
     | '/faq'
     | '/feedback'
@@ -293,6 +316,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/register'
     | '/terms'
+    | '/verify-email'
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
@@ -309,6 +333,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   BannedRoute: typeof BannedRoute
   ChatRoute: typeof ChatRoute
+  CompleteRegistrationRoute: typeof CompleteRegistrationRoute
   DashboardRoute: typeof DashboardRoute
   FaqRoute: typeof FaqRoute
   FeedbackRoute: typeof FeedbackRoute
@@ -319,6 +344,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   RegisterRoute: typeof RegisterRoute
   TermsRoute: typeof TermsRoute
+  VerifyEmailRoute: typeof VerifyEmailRoute
   CheckoutOrderIdRoute: typeof CheckoutOrderIdRoute
   GigsGigIdRoute: typeof GigsGigIdRoute
   GigsNewRoute: typeof GigsNewRoute
@@ -364,6 +390,13 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/chat'
       preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/complete-registration': {
+      id: '/complete-registration'
+      path: '/complete-registration'
+      fullPath: '/complete-registration'
+      preLoaderRoute: typeof CompleteRegistrationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -436,6 +469,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout/$orderId': {
       id: '/checkout/$orderId'
       path: '/checkout/$orderId'
@@ -501,6 +541,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   BannedRoute: BannedRoute,
   ChatRoute: ChatRoute,
+  CompleteRegistrationRoute: CompleteRegistrationRoute,
   DashboardRoute: DashboardRoute,
   FaqRoute: FaqRoute,
   FeedbackRoute: FeedbackRoute,
@@ -511,6 +552,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   RegisterRoute: RegisterRoute,
   TermsRoute: TermsRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
   CheckoutOrderIdRoute: CheckoutOrderIdRoute,
   GigsGigIdRoute: GigsGigIdRoute,
   GigsNewRoute: GigsNewRoute,

@@ -1,24 +1,67 @@
 import { useForm } from '@tanstack/react-form'
-import { createFileRoute, Link, useNavigate, useRouter } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  Link,
+  redirect,
+  useNavigate,
+  useRouter,
+} from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Separator } from '@/components/ui/separator'
 import { Footer } from '../components/Footer'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { Navbar } from '../components/Navbar'
-import { loginStudent } from '../server/auth'
+import { type AuthUser, getAuthConfig, loginStudent } from '../server/auth'
 
 export const Route = createFileRoute('/login')({
+  beforeLoad: ({ context }) => {
+    const user = context.currentUser
+    if (!user) return
+    if (user.role === 'banned') {
+      throw redirect({ to: '/banned' })
+    }
+    if (user.campus.trim() === '') {
+      throw redirect({ to: '/complete-registration' })
+    }
+    if (user.role === 'admin') {
+      throw redirect({ to: '/admin', search: { tab: undefined } })
+    }
+    throw redirect({
+      to: '/marketplace',
+      search: { search: '', campus: undefined, tag: '', page: 1 },
+    })
+  },
+  loader: () => getAuthConfig(),
   component: LoginPage,
 })
 
 function LoginPage() {
   const { currentUser } = Route.useRouteContext()
+  const { googleClientId } = Route.useLoaderData()
   const router = useRouter()
   const navigate = useNavigate()
   const [serverError, setServerError] = useState<string | null>(null)
+
+  async function routeAuthenticatedUser(user: AuthUser, needsCampus: boolean) {
+    await router.invalidate()
+    if (user.role === 'banned') {
+      await navigate({ to: '/banned' })
+    } else if (needsCampus || user.campus.trim() === '') {
+      await navigate({ to: '/complete-registration' })
+    } else if (user.role === 'admin') {
+      await navigate({ to: '/admin', search: { tab: undefined } })
+    } else {
+      await navigate({
+        to: '/marketplace',
+        search: { search: '', campus: undefined, tag: '', page: 1 },
+      })
+    }
+  }
 
   const form = useForm({
     defaultValues: {
@@ -29,20 +72,17 @@ function LoginPage() {
       setServerError(null)
       const res = await loginStudent({ data: value })
       if (!res.ok) {
+        if ('needsVerification' in res && res.needsVerification) {
+          await navigate({
+            to: '/verify-email',
+            search: { email: res.email },
+          })
+          return
+        }
         setServerError(res.error)
         return
       }
-      await router.invalidate()
-      if (res.user.role === 'banned') {
-        await navigate({ to: '/banned' })
-      } else if (res.user.role === 'admin') {
-        await navigate({ to: '/admin', search: { tab: undefined } })
-      } else {
-        await navigate({
-          to: '/marketplace',
-          search: { search: '', campus: undefined, tag: '', page: 1 },
-        })
-      }
+      await routeAuthenticatedUser(res.user, res.user.campus.trim() === '')
     },
   })
 
@@ -63,6 +103,7 @@ function LoginPage() {
           {serverError && (
             <Alert
               variant="destructive"
+              aria-live="polite"
               className="mt-4 border-rose-300 bg-rose-50 text-rose-800"
             >
               <AlertDescription className="text-xs font-medium text-rose-800">
@@ -137,6 +178,25 @@ function LoginPage() {
               )}
             </form.Subscribe>
           </form>
+
+          {googleClientId && (
+            <div className="mt-5 space-y-4">
+              <div className="flex items-center gap-3">
+                <Separator className="flex-1 bg-[#E2DAEE]" />
+                <span className="text-xs font-medium text-[#65577B]">or</span>
+                <Separator className="flex-1 bg-[#E2DAEE]" />
+              </div>
+              <GoogleSignInButton
+                clientId={googleClientId}
+                text="continue_with"
+                onSuccess={async ({ user, needsCampus }) => {
+                  setServerError(null)
+                  await routeAuthenticatedUser(user, needsCampus)
+                }}
+                onError={(message) => setServerError(message)}
+              />
+            </div>
+          )}
 
           <Alert className="mt-5 border-[#DCD3EC] bg-[#F2EFF7]">
             <AlertDescription className="space-y-1 text-xs text-[#4B3D60]">

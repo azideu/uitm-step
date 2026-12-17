@@ -27,6 +27,15 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     ) {
       throw redirect({ to: '/banned' })
     }
+    if (
+      currentUser &&
+      currentUser.role !== 'banned' &&
+      currentUser.campus.trim() === '' &&
+      location.pathname !== '/complete-registration' &&
+      !location.pathname.startsWith('/uploads/')
+    ) {
+      throw redirect({ to: '/complete-registration' })
+    }
     return { currentUser }
   },
   head: () => ({

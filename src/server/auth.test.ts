@@ -1,5 +1,14 @@
 import { eq } from 'drizzle-orm'
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import * as schema from '../db/schema'
 import {
   createCookieJar,
@@ -27,12 +36,27 @@ vi.mock('../db', () => ({
 
 import {
   completeCampusSelection,
+  getAuthConfig,
   getCurrentUser,
+  getPendingVerification,
+  googleAuthStudent,
   loginStudent,
   logoutStudent,
   registerStudent,
+  resendStudentOtp,
   verifyStudentOtp,
 } from './auth'
+
+const ORIGINAL_GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID
+
+function mockGoogleTokenInfo(payload: Record<string, unknown>, status = 200) {
+  return vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+    new Response(JSON.stringify(payload), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    }),
+  )
+}
 
 describe('server/auth', () => {
   beforeAll(async () => {
@@ -45,6 +69,15 @@ describe('server/auth', () => {
 
   beforeEach(() => {
     cookieJar.clear()
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    if (ORIGINAL_GOOGLE_CLIENT_ID === undefined) {
+      delete process.env.GOOGLE_CLIENT_ID
+    } else {
+      process.env.GOOGLE_CLIENT_ID = ORIGINAL_GOOGLE_CLIENT_ID
+    }
   })
 
   it('rejects non-UiTM student emails during registration', async () => {
@@ -60,7 +93,7 @@ describe('server/auth', () => {
     if (!res.ok) expect(res.error).toMatch(/@student\.uitm\.edu\.my/i)
   })
 
-  it('registers a student, verifies OTP, creates a session, and supports logout/login', async () => {
+  it('registers a student, supports OTP resume/resend, verifies OTP, and supports logout/login', async () => {
     const reg = await registerStudent({
       data: {
         email: '2024999001@student.uitm.edu.my',
@@ -73,7 +106,15 @@ describe('server/auth', () => {
     if (!reg.ok) return
     expect(reg.devOtp).toMatch(/^\d{6}$/)
 
-    // Unverified login should fail before OTP verification
+    // Pending verification cookie should expose the pending email and dev OTP
+    const pendingAfterReg = await getPendingVerification()
+    expect(pendingAfterReg).toEqual({
+      email: '2024999001@student.uitm.edu.my',
+      devOtp: reg.devOtp,
+    })
+
+    // Unverified login should fail before OTP verification and preserve OTP resume state
+    cookieJar.clear()
     const unverifiedLogin = await loginStudent({
       data: {
         email: '2024999001@student.uitm.edu.my',
@@ -81,6 +122,21 @@ describe('server/auth', () => {
       },
     })
     expect(unverifiedLogin.ok).toBe(false)
+    if (!unverifiedLogin.ok) {
+      expect('needsVerification' in unverifiedLogin && unverifiedLogin.needsVerification).toBe(true)
+    }
+
+    const pendingAfterLogin = await getPendingVerification()
+    expect(pendingAfterLogin.email).toBe('2024999001@student.uitm.edu.my')
+    expect(pendingAfterLogin.devOtp).toBe(reg.devOtp)
+
+    // Resend rotates OTP code and works for verification
+    const resent = await resendStudentOtp({
+      data: { email: reg.email },
+    })
+    expect(resent.ok).toBe(true)
+    if (!resent.ok || !resent.devOtp) return
+    expect(resent.devOtp).toMatch(/^\d{6}$/)
 
     // Wrong OTP should fail
     const badOtp = await verifyStudentOtp({
@@ -88,18 +144,32 @@ describe('server/auth', () => {
     })
     expect(badOtp.ok).toBe(false)
 
-    // Correct OTP verifies user and sets session cookie
+    // Correct OTP verifies user, clears pending cookie, and sets session cookie
     const verified = await verifyStudentOtp({
-      data: { email: reg.email, otp: reg.devOtp },
+      data: { email: reg.email, otp: resent.devOtp },
     })
     expect(verified.ok).toBe(true)
+    expect(await getPendingVerification()).toEqual({ email: null, devOtp: null })
+
+    // Resend rejects already verified accounts
+    const resendVerified = await resendStudentOtp({
+      data: { email: reg.email },
+    })
+    expect(resendVerified.ok).toBe(false)
 
     const me = await getCurrentUser()
     expect(me).not.toBeNull()
     expect(me?.studentId).toBe('2024999001')
     expect(me?.isVerified).toBe(true)
+    expect(me?.campus).toBe('UiTM Shah Alam')
 
-    // Campus update works while signed in
+    // Rejects unknown campus strings
+    const invalidCampus = await completeCampusSelection({
+      data: { campus: 'Hogwarts Campus' },
+    })
+    expect(invalidCampus.ok).toBe(false)
+
+    // Campus update works while signed in and canonicalizes aliases
     const campusRes = await completeCampusSelection({
       data: { campus: 'UiTM Kampus Puncak Alam' },
     })
@@ -162,5 +232,184 @@ describe('server/auth', () => {
     }
     const me = await getCurrentUser()
     expect(me?.role).toBe('banned')
+  })
+
+  it('exposes googleClientId in getAuthConfig only when configured', async () => {
+    delete process.env.GOOGLE_CLIENT_ID
+    expect(await getAuthConfig()).toEqual({ googleClientId: null })
+
+    process.env.GOOGLE_CLIENT_ID = '  test-client-id.apps.googleusercontent.com  '
+    expect(await getAuthConfig()).toEqual({
+      googleClientId: 'test-client-id.apps.googleusercontent.com',
+    })
+  })
+
+  it('validates Google ID tokens and rejects unconfigured, invalid, expired, or non-UiTM tokens', async () => {
+    delete process.env.GOOGLE_CLIENT_ID
+    const unconfigured = await googleAuthStudent({
+      data: { idToken: 'valid-looking-token-12345' },
+    })
+    expect(unconfigured.ok).toBe(false)
+
+    process.env.GOOGLE_CLIENT_ID = 'uitm-step-client.apps.googleusercontent.com'
+    const futureExp = String(Math.floor(Date.now() / 1000) + 3600)
+
+    // Tokeninfo returns HTTP 400
+    mockGoogleTokenInfo({ error: 'invalid_token' }, 400)
+    expect(
+      (await googleAuthStudent({ data: { idToken: 'bad-token-123456' } })).ok,
+    ).toBe(false)
+
+    // Audience mismatch
+    mockGoogleTokenInfo({
+      aud: 'other-client.apps.googleusercontent.com',
+      email: '2024888001@student.uitm.edu.my',
+      email_verified: 'true',
+      iss: 'https://accounts.google.com',
+      exp: futureExp,
+    })
+    expect(
+      (await googleAuthStudent({ data: { idToken: 'wrong-aud-token-123' } })).ok,
+    ).toBe(false)
+
+    // Unverified email claim
+    mockGoogleTokenInfo({
+      aud: 'uitm-step-client.apps.googleusercontent.com',
+      email: '2024888001@student.uitm.edu.my',
+      email_verified: 'false',
+      iss: 'https://accounts.google.com',
+      exp: futureExp,
+    })
+    expect(
+      (await googleAuthStudent({ data: { idToken: 'unverified-email-123' } })).ok,
+    ).toBe(false)
+
+    // Expired token
+    mockGoogleTokenInfo({
+      aud: 'uitm-step-client.apps.googleusercontent.com',
+      email: '2024888001@student.uitm.edu.my',
+      email_verified: 'true',
+      iss: 'https://accounts.google.com',
+      exp: String(Math.floor(Date.now() / 1000) - 60),
+    })
+    expect(
+      (await googleAuthStudent({ data: { idToken: 'expired-token-1234' } })).ok,
+    ).toBe(false)
+
+    // Non-UiTM email domain
+    mockGoogleTokenInfo({
+      aud: 'uitm-step-client.apps.googleusercontent.com',
+      email: 'outsider@gmail.com',
+      email_verified: 'true',
+      iss: 'https://accounts.google.com',
+      exp: futureExp,
+    })
+    const nonUitm = await googleAuthStudent({
+      data: { idToken: 'gmail-token-123456' },
+    })
+    expect(nonUitm.ok).toBe(false)
+    if (!nonUitm.ok) {
+      expect(nonUitm.error).toMatch(/@student\.uitm\.edu\.my/i)
+    }
+  })
+
+  it('provisions new Google students into campus selection, auto-verifies pending password users, and preserves banned state', async () => {
+    process.env.GOOGLE_CLIENT_ID = 'uitm-step-client.apps.googleusercontent.com'
+    const futureExp = String(Math.floor(Date.now() / 1000) + 3600)
+
+    // 1. New Google student -> created verified with empty campus & needsCampus: true
+    mockGoogleTokenInfo({
+      aud: 'uitm-step-client.apps.googleusercontent.com',
+      email: '2024777001@student.uitm.edu.my',
+      email_verified: 'true',
+      name: "NURUL AINA BINTI O'CONNOR-ALI",
+      iss: 'https://accounts.google.com',
+      exp: futureExp,
+    })
+    const firstSignIn = await googleAuthStudent({
+      data: { idToken: 'google-new-student-token' },
+    })
+    expect(firstSignIn.ok).toBe(true)
+    if (!firstSignIn.ok) return
+    expect(firstSignIn.needsCampus).toBe(true)
+    expect(firstSignIn.user.studentId).toBe('2024777001')
+    expect(firstSignIn.user.isVerified).toBe(true)
+    expect(firstSignIn.user.campus).toBe('')
+    expect(firstSignIn.user.name).toBe("Nurul Aina Binti O'Connor-Ali")
+
+    // Complete campus selection, then sign in again via Google -> needsCampus: false
+    const setCampus = await completeCampusSelection({
+      data: { campus: 'UiTM Kampus Dengkil' },
+    })
+    expect(setCampus.ok).toBe(true)
+    await logoutStudent()
+
+    mockGoogleTokenInfo({
+      aud: 'uitm-step-client.apps.googleusercontent.com',
+      email: '2024777001@student.uitm.edu.my',
+      email_verified: true,
+      name: 'Nurul Aina',
+      iss: 'accounts.google.com',
+      exp: futureExp,
+    })
+    const returningSignIn = await googleAuthStudent({
+      data: { idToken: 'google-returning-token' },
+    })
+    expect(returningSignIn.ok).toBe(true)
+    if (returningSignIn.ok) {
+      expect(returningSignIn.needsCampus).toBe(false)
+      expect(returningSignIn.user.campus).toBe('UiTM Kampus Dengkil')
+    }
+    await logoutStudent()
+
+    // 2. Existing unverified email/password user -> auto-verified when signing in with Google
+    await registerStudent({
+      data: {
+        email: '2024777002@student.uitm.edu.my',
+        name: 'Faris Iskandar',
+        password: 'password123',
+        campus: 'UiTM Shah Alam',
+      },
+    })
+    mockGoogleTokenInfo({
+      aud: 'uitm-step-client.apps.googleusercontent.com',
+      email: '2024777002@student.uitm.edu.my',
+      email_verified: 'true',
+      name: 'Faris Iskandar',
+      iss: 'https://accounts.google.com',
+      exp: futureExp,
+    })
+    const upgradedSignIn = await googleAuthStudent({
+      data: { idToken: 'google-upgrade-unverified' },
+    })
+    expect(upgradedSignIn.ok).toBe(true)
+    if (upgradedSignIn.ok) {
+      expect(upgradedSignIn.user.isVerified).toBe(true)
+      expect(upgradedSignIn.needsCampus).toBe(false)
+    }
+    await logoutStudent()
+
+    // 3. Banned student signing in via Google -> stays banned with needsCampus: false
+    await testDbHandle.db
+      .update(schema.users)
+      .set({ role: 'banned', campus: '' })
+      .where(eq(schema.users.email, '2024777002@student.uitm.edu.my'))
+
+    mockGoogleTokenInfo({
+      aud: 'uitm-step-client.apps.googleusercontent.com',
+      email: '2024777002@student.uitm.edu.my',
+      email_verified: 'true',
+      name: 'Faris Iskandar',
+      iss: 'https://accounts.google.com',
+      exp: futureExp,
+    })
+    const bannedGoogle = await googleAuthStudent({
+      data: { idToken: 'google-banned-token-123' },
+    })
+    expect(bannedGoogle.ok).toBe(true)
+    if (bannedGoogle.ok) {
+      expect(bannedGoogle.user.role).toBe('banned')
+      expect(bannedGoogle.needsCampus).toBe(false)
+    }
   })
 })

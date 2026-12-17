@@ -28,6 +28,12 @@ export async function requireVerifiedStudent(): Promise<
       error: 'A verified student account is required for this action.',
     }
   }
+  if (!user.campus.trim()) {
+    return {
+      ok: false,
+      error: 'Select your home UiTM campus before continuing.',
+    }
+  }
   return { ok: true, user }
 }
 
