@@ -691,12 +691,13 @@ function LandingPage() {
                 Guides to Help You Grow
               </h2>
               <p className="mt-1 text-sm text-[#4B3D60]">
-                Practical student advice for building your portfolio, pricing in
-                RM, and balancing finals.
+                Practical student advice for building your portfolio, pricing
+                your first gig, and balancing finals.
               </p>
             </div>
             <Link
               to="/guides"
+              search={{ topic: undefined }}
               className="inline-flex items-center gap-1.5 self-start text-xs font-bold text-[#330066] underline decoration-[#B89200] decoration-2 underline-offset-4 sm:self-auto"
             >
               See all guides
@@ -706,8 +707,8 @@ function LandingPage() {
 
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
             <Link
-              to="/guides"
-              hash="portfolio"
+              to="/guides/$slug"
+              params={{ slug: 'portfolio' }}
               className="flyer-paper group flex flex-col overflow-hidden p-4"
             >
               <div className="aspect-[16/10] w-full overflow-hidden rounded-lg border border-[#ECE7F4] bg-[#F6F4FA]">
@@ -728,8 +729,8 @@ function LandingPage() {
             </Link>
 
             <Link
-              to="/guides"
-              hash="pricing"
+              to="/guides/$slug"
+              params={{ slug: 'pricing' }}
               className="flyer-paper group flex flex-col overflow-hidden p-4"
             >
               <div className="flex aspect-[16/10] w-full items-center justify-center rounded-lg border border-[#E2DAEE] bg-[#F2EFF7] p-4">
@@ -739,7 +740,7 @@ function LandingPage() {
                       Pricing 101
                     </span>
                     <span className="mt-1 font-mono text-xs font-semibold text-[#4B3D60]">
-                      MYR (RM) Rate Guide
+                      Student Rate Guide
                     </span>
                   </div>
                 </div>
@@ -748,14 +749,14 @@ function LandingPage() {
                 Pricing your first gig: A student&apos;s guide
               </h3>
               <p className="mt-2 text-pretty text-sm leading-relaxed text-[#4B3D60]">
-                Anchor your student-friendly RM rates clearly with explicit scope
-                and revision limits upfront.
+                Anchor student-friendly rates clearly with explicit scope and
+                revision limits upfront.
               </p>
             </Link>
 
             <Link
-              to="/guides"
-              hash="time"
+              to="/guides/$slug"
+              params={{ slug: 'time' }}
               className="flyer-paper group flex flex-col overflow-hidden p-4"
             >
               <div className="aspect-[16/10] w-full overflow-hidden rounded-lg border border-[#ECE7F4] bg-[#F6F4FA]">

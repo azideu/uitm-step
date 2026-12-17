@@ -18,7 +18,6 @@ import { Route as CompleteRegistrationRouteImport } from './routes/complete-regi
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FeedbackRouteImport } from './routes/feedback'
-import { Route as GuidesRouteImport } from './routes/guides'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
@@ -29,6 +28,8 @@ import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
 import { Route as GigsGigIdRouteImport } from './routes/gigs.$gigId'
 import { Route as GigsNewRouteImport } from './routes/gigs.new'
+import { Route as GuidesIndexRouteImport } from './routes/guides.index'
+import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
 import { Route as ProfileIndexRouteImport } from './routes/profile.index'
 import { Route as ProfileUserIdRouteImport } from './routes/profile.$userId'
 import { Route as GigsGigIdEditRouteImport } from './routes/gigs.$gigId_.edit'
@@ -78,11 +79,6 @@ const FaqRoute = FaqRouteImport.update({
 const FeedbackRoute = FeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GuidesRoute = GuidesRouteImport.update({
-  id: '/guides',
-  path: '/guides',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -135,6 +131,16 @@ const GigsNewRoute = GigsNewRouteImport.update({
   path: '/gigs/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesSlugRoute = GuidesSlugRouteImport.update({
+  id: '/guides/$slug',
+  path: '/guides/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileIndexRoute = ProfileIndexRouteImport.update({
   id: '/profile/',
   path: '/profile/',
@@ -171,7 +177,6 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/faq': typeof FaqRoute
   '/feedback': typeof FeedbackRoute
-  '/guides': typeof GuidesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
@@ -182,7 +187,9 @@ export interface FileRoutesByFullPath {
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/profile/$userId': typeof ProfileUserIdRoute
+  '/guides/': typeof GuidesIndexRoute
   '/profile/': typeof ProfileIndexRoute
   '/gigs/$gigId/edit': typeof GigsGigIdEditRoute
   '/uploads/avatars/$filename': typeof UploadsAvatarsFilenameRoute
@@ -198,7 +205,6 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/faq': typeof FaqRoute
   '/feedback': typeof FeedbackRoute
-  '/guides': typeof GuidesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
@@ -209,7 +215,9 @@ export interface FileRoutesByTo {
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/profile/$userId': typeof ProfileUserIdRoute
+  '/guides': typeof GuidesIndexRoute
   '/profile': typeof ProfileIndexRoute
   '/gigs/$gigId/edit': typeof GigsGigIdEditRoute
   '/uploads/avatars/$filename': typeof UploadsAvatarsFilenameRoute
@@ -226,7 +234,6 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/faq': typeof FaqRoute
   '/feedback': typeof FeedbackRoute
-  '/guides': typeof GuidesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
@@ -237,7 +244,9 @@ export interface FileRoutesById {
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/profile/$userId': typeof ProfileUserIdRoute
+  '/guides/': typeof GuidesIndexRoute
   '/profile/': typeof ProfileIndexRoute
   '/gigs/$gigId_/edit': typeof GigsGigIdEditRoute
   '/uploads/avatars/$filename': typeof UploadsAvatarsFilenameRoute
@@ -255,7 +264,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/faq'
     | '/feedback'
-    | '/guides'
     | '/how-it-works'
     | '/login'
     | '/marketplace'
@@ -266,7 +274,9 @@ export interface FileRouteTypes {
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
+    | '/guides/$slug'
     | '/profile/$userId'
+    | '/guides/'
     | '/profile/'
     | '/gigs/$gigId/edit'
     | '/uploads/avatars/$filename'
@@ -282,7 +292,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/faq'
     | '/feedback'
-    | '/guides'
     | '/how-it-works'
     | '/login'
     | '/marketplace'
@@ -293,7 +302,9 @@ export interface FileRouteTypes {
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
+    | '/guides/$slug'
     | '/profile/$userId'
+    | '/guides'
     | '/profile'
     | '/gigs/$gigId/edit'
     | '/uploads/avatars/$filename'
@@ -309,7 +320,6 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/faq'
     | '/feedback'
-    | '/guides'
     | '/how-it-works'
     | '/login'
     | '/marketplace'
@@ -320,7 +330,9 @@ export interface FileRouteTypes {
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
+    | '/guides/$slug'
     | '/profile/$userId'
+    | '/guides/'
     | '/profile/'
     | '/gigs/$gigId_/edit'
     | '/uploads/avatars/$filename'
@@ -337,7 +349,6 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   FaqRoute: typeof FaqRoute
   FeedbackRoute: typeof FeedbackRoute
-  GuidesRoute: typeof GuidesRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
   MarketplaceRoute: typeof MarketplaceRoute
@@ -348,7 +359,9 @@ export interface RootRouteChildren {
   CheckoutOrderIdRoute: typeof CheckoutOrderIdRoute
   GigsGigIdRoute: typeof GigsGigIdRoute
   GigsNewRoute: typeof GigsNewRoute
+  GuidesSlugRoute: typeof GuidesSlugRoute
   ProfileUserIdRoute: typeof ProfileUserIdRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
   ProfileIndexRoute: typeof ProfileIndexRoute
   GigsGigIdEditRoute: typeof GigsGigIdEditRoute
   UploadsAvatarsFilenameRoute: typeof UploadsAvatarsFilenameRoute
@@ -418,13 +431,6 @@ declare module '@tanstack/react-router' {
       path: '/feedback'
       fullPath: '/feedback'
       preLoaderRoute: typeof FeedbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/guides': {
-      id: '/guides'
-      path: '/guides'
-      fullPath: '/guides'
-      preLoaderRoute: typeof GuidesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -497,6 +503,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GigsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/$slug': {
+      id: '/guides/$slug'
+      path: '/guides/$slug'
+      fullPath: '/guides/$slug'
+      preLoaderRoute: typeof GuidesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile/': {
       id: '/profile/'
       path: '/profile'
@@ -545,7 +565,6 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   FaqRoute: FaqRoute,
   FeedbackRoute: FeedbackRoute,
-  GuidesRoute: GuidesRoute,
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,
   MarketplaceRoute: MarketplaceRoute,
@@ -556,7 +575,9 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutOrderIdRoute: CheckoutOrderIdRoute,
   GigsGigIdRoute: GigsGigIdRoute,
   GigsNewRoute: GigsNewRoute,
+  GuidesSlugRoute: GuidesSlugRoute,
   ProfileUserIdRoute: ProfileUserIdRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
   ProfileIndexRoute: ProfileIndexRoute,
   GigsGigIdEditRoute: GigsGigIdEditRoute,
   UploadsAvatarsFilenameRoute: UploadsAvatarsFilenameRoute,

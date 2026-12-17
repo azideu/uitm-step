@@ -136,8 +136,8 @@ pnpm db:seed
 ## Legacy Parity & Roadmap
 - [x] Admin Moderation Dashboard (`/admin`) for reviewing user reports, bans, appeals, orders, and feedback
 - [x] Google OAuth 2.0 Sign-In (`@student.uitm.edu.my` domain-restricted), `/complete-registration`, and `/verify-email` OTP resume
-- [x] Legal & Support pages (`/about`, `/faq`, `/feedback`, `/privacy`, `/terms`, `/how-it-works`, `/guides`)
-- [ ] Full guide articles, seller earnings analytics charts, and production SMTP / DigitalOcean Spaces wiring
+- [x] Legal & Support pages (`/about`, `/faq`, `/feedback`, `/privacy`, `/terms`, `/how-it-works`, `/guides`, `/guides/$slug`)
+- [ ] Seller earnings analytics charts, chat typing indicator, and production SMTP / DigitalOcean Spaces wiring
 
 ---
 
