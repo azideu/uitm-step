@@ -123,6 +123,14 @@ describe('server/dashboard', () => {
     expect(res.authenticated).toBe(false)
   })
 
+  it('denies dashboard data access to banned or unverified accounts', async () => {
+    mockCurrentUser = { ...studentA, role: 'banned' }
+    expect((await getDashboardData()).authenticated).toBe(false)
+
+    mockCurrentUser = { ...studentA, isVerified: false }
+    expect((await getDashboardData()).authenticated).toBe(false)
+  })
+
   it('computes accurate buying/selling KPIs, orders, and seller gig summaries', async () => {
     mockCurrentUser = studentA
     const res = await getDashboardData()

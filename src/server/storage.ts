@@ -4,6 +4,7 @@ import path from 'node:path'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireVerifiedStudent } from './guard'
+import { checkRateLimit } from './rateLimit'
 import {
   deleteObjectFromSpaces,
   getSpacesConfig,
@@ -67,6 +68,17 @@ export const uploadGigImage = createServerFn({ method: 'POST' })
     const auth = await requireVerifiedStudent()
     if (!auth.ok) {
       return { ok: false as const, error: auth.error }
+    }
+
+    const rate = checkRateLimit(`upload:${auth.user.userId}`, {
+      limit: 20,
+      windowMs: 600_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Upload limit reached. Try again in ${rate.retryAfterSec}s.`,
+      }
     }
 
     const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(
@@ -153,6 +165,17 @@ export const uploadAvatar = createServerFn({ method: 'POST' })
     const auth = await requireVerifiedStudent()
     if (!auth.ok) {
       return { ok: false as const, error: auth.error }
+    }
+
+    const rate = checkRateLimit(`upload:${auth.user.userId}`, {
+      limit: 20,
+      windowMs: 600_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Upload limit reached. Try again in ${rate.retryAfterSec}s.`,
+      }
     }
 
     const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(

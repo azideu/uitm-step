@@ -25,6 +25,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
 import { Route as GigsGigIdRouteImport } from './routes/gigs.$gigId'
 import { Route as GigsNewRouteImport } from './routes/gigs.new'
@@ -116,6 +117,11 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
   path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutOrderIdRoute = CheckoutOrderIdRouteImport.update({
   id: '/checkout/$orderId',
   path: '/checkout/$orderId',
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/api/health': typeof ApiHealthRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
@@ -212,6 +219,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/api/health': typeof ApiHealthRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
@@ -241,6 +249,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/api/health': typeof ApiHealthRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/gigs/$gigId': typeof GigsGigIdRoute
   '/gigs/new': typeof GigsNewRoute
@@ -271,6 +280,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/terms'
     | '/verify-email'
+    | '/api/health'
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
@@ -299,6 +309,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/terms'
     | '/verify-email'
+    | '/api/health'
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
@@ -327,6 +338,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/terms'
     | '/verify-email'
+    | '/api/health'
     | '/checkout/$orderId'
     | '/gigs/$gigId'
     | '/gigs/new'
@@ -356,6 +368,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   TermsRoute: typeof TermsRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   CheckoutOrderIdRoute: typeof CheckoutOrderIdRoute
   GigsGigIdRoute: typeof GigsGigIdRoute
   GigsNewRoute: typeof GigsNewRoute
@@ -482,6 +495,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout/$orderId': {
       id: '/checkout/$orderId'
       path: '/checkout/$orderId'
@@ -572,6 +592,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   TermsRoute: TermsRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  ApiHealthRoute: ApiHealthRoute,
   CheckoutOrderIdRoute: CheckoutOrderIdRoute,
   GigsGigIdRoute: GigsGigIdRoute,
   GigsNewRoute: GigsNewRoute,

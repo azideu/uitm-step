@@ -525,6 +525,17 @@ export const submitUserReport = createServerFn({ method: 'POST' })
     }
 
     const me = guard.user
+    const rate = checkRateLimit(`report:${me.userId}`, {
+      limit: 5,
+      windowMs: 600_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many report submissions. Try again in ${rate.retryAfterSec}s.`,
+      }
+    }
+
     if (data.reportedId === me.userId) {
       return { ok: false as const, error: 'You cannot report your own account.' }
     }

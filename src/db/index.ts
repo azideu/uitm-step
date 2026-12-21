@@ -36,7 +36,10 @@ function createDb(): { db: DbInstance; ready: Promise<void> } {
     return { db, ready: globalForDb.__uitmStepReady }
   }
 
-  const dataDir = path.resolve(process.cwd(), '.data/pgdata')
+  const customDir = process.env.PGLITE_DATA_DIR?.trim()
+  const dataDir = customDir
+    ? path.resolve(customDir)
+    : path.resolve(process.cwd(), '.data/pgdata')
   fs.mkdirSync(dataDir, { recursive: true })
   const client = globalForDb.__uitmStepPglite ?? new PGlite(dataDir)
   globalForDb.__uitmStepPglite = client

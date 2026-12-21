@@ -5,6 +5,7 @@ import { getDb, schema } from '../db'
 import { shortCampusName } from '../lib/uitm'
 import { getCurrentUser } from './auth'
 import { requireBannedUser } from './guard'
+import { checkRateLimit } from './rateLimit'
 
 export interface BanAppealView {
   appealId: number
@@ -102,6 +103,17 @@ export const submitBanAppeal = createServerFn({ method: 'POST' })
     const guard = await requireBannedUser()
     if (!guard.ok) {
       return { ok: false as const, error: guard.error }
+    }
+
+    const rate = checkRateLimit(`appeal:${guard.user.userId}`, {
+      limit: 5,
+      windowMs: 600_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many appeal submissions. Try again in ${rate.retryAfterSec}s.`,
+      }
     }
 
     const db = await getDb()

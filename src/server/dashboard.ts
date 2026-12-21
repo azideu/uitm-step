@@ -179,7 +179,7 @@ export function buildSellerAnalytics(
 export const getDashboardData = createServerFn({ method: 'GET' }).handler(
   async () => {
     const user = await getCurrentUser()
-    if (!user) {
+    if (!user || user.role === 'banned' || !user.isVerified) {
       return { authenticated: false as const }
     }
 

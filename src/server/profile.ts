@@ -7,6 +7,7 @@ import { getCampusCode, shortCampusName, UITM_CAMPUSES } from '../lib/uitm'
 import type { AuthUser } from './auth'
 import { requireVerifiedStudent } from './guard'
 import type { GigListItem } from './marketplace'
+import { checkRateLimit } from './rateLimit'
 import { deleteLocalAvatar, isAllowedAvatarUrl } from './storage'
 
 const VALID_CAMPUS_VALUES = new Set(UITM_CAMPUSES.map((c) => c.value))
@@ -384,6 +385,17 @@ export const changeMyPassword = createServerFn({ method: 'POST' })
     const auth = await requireVerifiedStudent()
     if (!auth.ok) {
       return { ok: false as const, error: auth.error }
+    }
+
+    const rate = checkRateLimit(`change-pw:${auth.user.userId}`, {
+      limit: 10,
+      windowMs: 600_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many password attempts. Try again in ${rate.retryAfterSec}s.`,
+      }
     }
 
     const db = await getDb()

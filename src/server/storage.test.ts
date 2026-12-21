@@ -1,8 +1,9 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockCreateServerFn } from '../test/testServerEnv'
 import type { AuthUser } from './auth'
+import { resetRateLimits } from './rateLimit'
 
 let mockCurrentUser: AuthUser | null = {
   userId: 77,
@@ -46,6 +47,10 @@ describe('server/storage', () => {
   for (const key of SPACES_ENV_KEYS) {
     savedEnv[key] = process.env[key]
   }
+
+  beforeEach(() => {
+    resetRateLimits()
+  })
 
   afterEach(async () => {
     vi.restoreAllMocks()

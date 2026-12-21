@@ -112,14 +112,21 @@ pnpm db:seed
 | Command | Description |
 | :--- | :--- |
 | `pnpm dev` | Start Vite + TanStack Start dev server on port `3000` |
-| `pnpm build` | Build production client and server bundles |
-| `pnpm start` | Run the compiled production server |
+| `pnpm build` | Build production client and server bundles (`dist/client`, `dist/server`) |
+| `pnpm start` | Run the compiled production server (`server.mjs`, includes `/api/health`) |
 | `pnpm typecheck` | Run TypeScript (`tsc --noEmit`) |
 | `pnpm test` | Run Vitest unit test suite |
 | `pnpm test:watch` | Run Vitest in watch mode |
-| `pnpm db:generate` | Generate Drizzle SQL migrations |
+| `pnpm test:e2e` | Run production HTTP E2E smoke suite against `server.mjs` |
+| `pnpm db:generate` | Generate Drizzle SQL migrations under `drizzle/` |
 | `pnpm db:push` | Push Drizzle schema to PostgreSQL |
 | `pnpm db:seed` | Seed demo students, tags, gigs, orders, and reviews |
+
+### Deployment & CI
+- **Production Server:** `pnpm build && pnpm start` launches `server.mjs` (serving `dist/client` static assets, SSR via `dist/server/server.js`, security headers, graceful shutdown, and `GET /api/health` readiness probe).
+- **Docker:** Build with `docker build -t uitm-step .` and run with `docker run -p 3000:3000 --env-file .env uitm-step` (defaults to embedded PGlite inside `/app/.data`, or connect external PostgreSQL via `DATABASE_URL`).
+- **Database Migrations:** Initial PostgreSQL migration is committed in `drizzle/0000_init.sql`.
+- **CI:** GitHub Actions workflow at `.github/workflows/ci.yml` runs `typecheck`, `test`, `build`, and `test:e2e` on pushes to `main` and pull requests.
 
 ---
 
