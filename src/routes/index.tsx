@@ -78,7 +78,7 @@ const POPULAR_SERVICES = [
 const VALUE_PROPS = [
   {
     title: 'The best for every budget',
-    body: 'Find student talent at transparent, fixed MYR (RM) rates agreed upfront before work starts.',
+    body: 'Find student talent at transparent, fixed rates agreed upfront before work starts.',
     Icon: BadgeDollarSign,
   },
   {
@@ -375,7 +375,7 @@ function LandingPage() {
                     onClick={() => setCampusScope('local')}
                     aria-pressed={effectiveScope === 'local'}
                     title="Show listings at your campus"
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       effectiveScope === 'local'
                         ? 'bg-[#330066] text-white'
                         : 'text-[#4B3D60] hover:text-[#330066]'
@@ -389,7 +389,7 @@ function LandingPage() {
                     onClick={() => setCampusScope('all')}
                     aria-pressed={effectiveScope === 'all'}
                     title="Show listings across all 34 UiTM campuses"
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       effectiveScope === 'all'
                         ? 'bg-[#330066] text-white'
                         : 'text-[#4B3D60] hover:text-[#330066]'
@@ -404,7 +404,7 @@ function LandingPage() {
                   <Link
                     to="/login"
                     title="Sign in with your @student.uitm.edu.my account to filter listings at your campus"
-                    className="inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[12.5px] font-semibold text-[#4B3D60] transition-colors hover:text-[#330066]"
+                    className="inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold text-[#4B3D60] transition-colors hover:text-[#330066]"
                   >
                     <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
                     Your Campus (Sign in)
@@ -413,7 +413,7 @@ function LandingPage() {
                     type="button"
                     aria-pressed={true}
                     title="Showing listings across all 34 UiTM campuses"
-                    className="inline-flex cursor-default items-center gap-1.5 rounded-md bg-[#330066] px-3.5 py-1.5 text-[12.5px] font-semibold text-white"
+                    className="inline-flex cursor-default items-center gap-1.5 rounded-md bg-[#330066] px-3.5 py-1.5 text-xs font-semibold text-white"
                   >
                     <Globe aria-hidden="true" className="h-3.5 w-3.5" />
                     All Campuses
@@ -437,7 +437,7 @@ function LandingPage() {
                       setSelectedTag((prev) => (prev === t.name ? '' : t.name))
                     }
                     aria-pressed={active}
-                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       active
                         ? 'border-[#330066] bg-[#330066] text-white'
                         : 'border-[#E2DAEE] bg-white text-[#1B112B] hover:border-[#330066] hover:text-[#330066]'
@@ -787,7 +787,7 @@ function LandingPage() {
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#E5DFEF] sm:text-base">
               Join verified UiTM students exchanging skills across all 34
-              campuses in MYR (RM).
+              campuses.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               {currentUser ? (

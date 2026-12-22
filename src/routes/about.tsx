@@ -29,7 +29,7 @@ const PILLARS = [
   {
     icon: Workflow,
     title: 'Accountable Order Workflow',
-    body: 'Orders move cleanly through Pending, Paid, Delivered, and Complete in MYR (RM), backed by on-platform chat warnings, peer reviews, and moderator review.',
+    body: 'Orders move cleanly through Pending, Paid, Delivered, and Complete, backed by on-platform chat warnings, peer reviews, and moderator review.',
   },
 ] as const
 

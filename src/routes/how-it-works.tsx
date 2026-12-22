@@ -19,7 +19,7 @@ const STEPS = [
     stage: 'Paid',
     title: '2. Confirm Settlement',
     detail:
-      'Settle the agreed RM rate via on-platform checkout to receive a traceable STEP-TXN reference number.',
+      'Settle the agreed rate via on-platform checkout to receive a traceable STEP-TXN reference number.',
   },
   {
     stage: 'Delivered',

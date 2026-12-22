@@ -664,7 +664,7 @@ function CheckoutPage() {
                       (label, idx) => (
                         <li key={label} className="flex flex-col items-center gap-1">
                           <span
-                            className={`flex h-6 w-6 items-center justify-center rounded-full font-mono text-[11px] font-bold ${
+                            className={`flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-bold ${
                               idx === 0
                                 ? 'bg-[#330066] text-white'
                                 : 'bg-[#DCD3EC] text-[#4B3D60]'
@@ -673,7 +673,7 @@ function CheckoutPage() {
                             {idx + 1}
                           </span>
                           <span
-                            className={`font-mono text-[11px] font-semibold ${
+                            className={`font-mono text-xs font-semibold ${
                               idx === 0 ? 'text-[#330066]' : 'text-[#65577B]'
                             }`}
                           >

@@ -62,7 +62,7 @@ const FAQ_ITEMS: ReadonlyArray<FaqItem> = [
     category: 'general',
     question: 'What is UiTM STEP?',
     answer:
-      'UiTM STEP (Student Talent Exchange Platform) is a peer-to-peer talent marketplace built exclusively for verified Universiti Teknologi MARA students across all 34 campuses in Malaysia. Students can offer their skills or hire peers for academic, creative, technical, and tutoring tasks priced in MYR (RM).',
+      'UiTM STEP (Student Talent Exchange Platform) is a peer-to-peer talent marketplace built exclusively for verified Universiti Teknologi MARA students across all 34 campuses in Malaysia. Students can offer their skills or hire peers for academic, creative, technical, and tutoring tasks.',
   },
   {
     id: 'is-it-free',

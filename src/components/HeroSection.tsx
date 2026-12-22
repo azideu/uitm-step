@@ -92,7 +92,7 @@ export function HeroSection({ showcaseGigs, tags }: HeroSectionProps) {
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left column: direct headline, value prop, frosted search bar, popular skill chips */}
           <div className="lg:col-span-7">
-            <h1 className="font-display text-[40px] leading-[1.06] font-bold tracking-[-0.03em] text-[#14111D] sm:text-5xl lg:text-[58px]">
+            <h1 className="font-display text-4xl leading-[1.06] font-bold tracking-[-0.03em] text-[#14111D] sm:text-5xl lg:text-[58px]">
               Student talent,
               <br />
               tailored for{' '}
@@ -121,8 +121,8 @@ export function HeroSection({ showcaseGigs, tags }: HeroSectionProps) {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="What service do you need today?"
-                  className="h-11 min-w-0 w-full bg-transparent text-[13px] text-[#14111D] placeholder-[#65577B] focus:outline-none sm:text-base"
+                  placeholder="Search student services..."
+                  className="h-11 min-w-0 w-full bg-transparent text-base text-[#14111D] placeholder-[#65577B] focus:outline-none"
                 />
               </div>
               <Button
@@ -190,7 +190,7 @@ export function HeroSection({ showcaseGigs, tags }: HeroSectionProps) {
                   </div>
 
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E2DAEE]/80 pt-3">
-                    <span className="truncate font-mono text-[11px] font-bold uppercase tracking-wider text-[#330066]">
+                    <span className="truncate font-mono text-xs font-bold uppercase tracking-wider text-[#330066]">
                       {primaryTag}
                     </span>
                     <span className="shrink-0 font-mono text-sm font-bold text-[#14111D] tabular-nums">

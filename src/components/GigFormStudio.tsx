@@ -214,7 +214,7 @@ export function GigFormStudio({
             {mode === 'edit' ? 'Edit Student Gig' : 'Post a New Student Gig'}
           </h1>
           <p className="mt-1.5 text-sm text-[#4B3D60]">
-            List a clear deliverable, fixed MYR rate, and campus context for fellow
+            List a clear deliverable, fixed rate, and campus context for fellow
             UiTM students.
           </p>
         </div>
