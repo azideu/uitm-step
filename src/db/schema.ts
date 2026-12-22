@@ -256,6 +256,25 @@ export const sessions = pgTable('sessions', {
     .defaultNow(),
 })
 
+export const passwordResetTokens = pgTable(
+  'password_reset_tokens',
+  {
+    tokenId: serial('token_id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.userId, { onDelete: 'cascade' }),
+    codeHash: varchar('code_hash', { length: 64 }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('idx_password_reset_tokens_user_created').on(t.userId, t.createdAt),
+  ],
+)
+
 export const feedback = pgTable('feedback', {
   id: serial('id').primaryKey(),
   name: varchar('name', { length: 100 }),

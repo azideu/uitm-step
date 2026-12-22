@@ -115,7 +115,12 @@ async function main() {
     const pricingHtml = await pricingRes.text()
     assert.match(pricingHtml, /Pricing 101/)
 
-    for (const authRoute of ['/login', '/register', '/verify-email']) {
+    for (const authRoute of [
+      '/login',
+      '/register',
+      '/verify-email',
+      '/forgot-password',
+    ]) {
       const res = await fetch(`${baseUrl}${authRoute}`)
       assert.equal(res.status, 200, `GET ${authRoute} should return 200`)
       assertSecurityHeaders(res, authRoute)

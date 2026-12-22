@@ -2,17 +2,32 @@ import crypto from 'node:crypto'
 import { createServerFn } from '@tanstack/react-start'
 import { deleteCookie, getCookie, setCookie } from '@tanstack/react-start/server'
 import bcrypt from 'bcryptjs'
-import { eq, or } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, or } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb, schema } from '../db'
 import { extractStudentId, isUitmStudentEmail, resolveCampusValue } from '../lib/uitm'
-import { sendOtpEmail } from './mail'
+import { sendOtpEmail, sendPasswordResetEmail } from './mail'
 import { checkRateLimit } from './rateLimit'
 
 const SESSION_COOKIE_NAME = 'uitm_step_session'
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 // 24 hours
 const VERIFY_EMAIL_COOKIE_NAME = 'uitm_step_verify_email'
 const VERIFY_EMAIL_COOKIE_TTL_SEC = 60 * 15 // 15 minutes
+const PASSWORD_RESET_TTL_MS = 1000 * 60 * 15 // 15 minutes
+const NEUTRAL_RESET_MESSAGE =
+  'If a verified @student.uitm.edu.my account exists for that email, a 6-digit reset code has been sent.'
+
+function hashResetCode(userId: number, code: string): string {
+  return crypto.createHash('sha256').update(`${userId}:${code}`).digest('hex')
+}
+
+function safeHexEqual(aHex: string, bHex: string): boolean {
+  if (!/^[a-f0-9]+$/i.test(aHex) || !/^[a-f0-9]+$/i.test(bHex)) return false
+  const aBuf = Buffer.from(aHex, 'hex')
+  const bBuf = Buffer.from(bHex, 'hex')
+  if (aBuf.length !== bBuf.length) return false
+  return crypto.timingSafeEqual(aBuf, bBuf)
+}
 
 function getSessionSecret(): string {
   return process.env.SESSION_SECRET?.trim() || ''
@@ -674,6 +689,174 @@ export const completeCampusSelection = createServerFn({ method: 'POST' })
       .where(eq(schema.users.userId, user.userId))
 
     return { ok: true as const, campus: canonicalCampus }
+  })
+
+export const requestPasswordReset = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      email: z.string().trim().email('Enter a valid @student.uitm.edu.my email.'),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const email = data.email.toLowerCase()
+    if (!isUitmStudentEmail(email)) {
+      return {
+        ok: false as const,
+        error: 'Enter a 10-digit @student.uitm.edu.my student email address.',
+      }
+    }
+
+    const rate = checkRateLimit(`reset-req:${email}`, {
+      limit: 3,
+      windowMs: 300_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many password reset requests. Try again in ${rate.retryAfterSec}s.`,
+      }
+    }
+
+    const db = await getDb()
+    const [user] = await db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.email, email))
+      .limit(1)
+
+    if (!user || !user.isVerified || user.role === 'banned') {
+      return {
+        ok: true as const,
+        message: NEUTRAL_RESET_MESSAGE,
+        email,
+        devResetCode: undefined,
+      }
+    }
+
+    await db
+      .delete(schema.passwordResetTokens)
+      .where(
+        and(
+          eq(schema.passwordResetTokens.userId, user.userId),
+          isNull(schema.passwordResetTokens.usedAt),
+        ),
+      )
+
+    const resetCode = String(crypto.randomInt(100000, 999999))
+    await db.insert(schema.passwordResetTokens).values({
+      userId: user.userId,
+      codeHash: hashResetCode(user.userId, resetCode),
+      expiresAt: new Date(Date.now() + PASSWORD_RESET_TTL_MS),
+    })
+
+    await sendPasswordResetEmail({
+      to: user.email,
+      name: user.name,
+      resetCode,
+    })
+
+    return {
+      ok: true as const,
+      message: NEUTRAL_RESET_MESSAGE,
+      email: user.email,
+      devResetCode: shouldExposeDevOtp() ? resetCode : undefined,
+    }
+  })
+
+export const resetStudentPassword = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      email: z.string().trim().email('Enter a valid @student.uitm.edu.my email.'),
+      code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit reset code.'),
+      newPassword: z
+        .string()
+        .min(8, 'New password must be at least 8 characters.')
+        .max(128, 'New password is too long.'),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const email = data.email.toLowerCase()
+    const rate = checkRateLimit(`reset-submit:${email}`, {
+      limit: 5,
+      windowMs: 600_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many reset attempts. Try again in ${rate.retryAfterSec}s.`,
+      }
+    }
+
+    const invalidError =
+      'Invalid or expired reset code. Request a new 6-digit code and try again.'
+
+    const db = await getDb()
+    const [user] = await db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.email, email))
+      .limit(1)
+
+    if (!user || !user.isVerified || user.role === 'banned') {
+      return { ok: false as const, error: invalidError }
+    }
+
+    const [token] = await db
+      .select()
+      .from(schema.passwordResetTokens)
+      .where(
+        and(
+          eq(schema.passwordResetTokens.userId, user.userId),
+          isNull(schema.passwordResetTokens.usedAt),
+          gt(schema.passwordResetTokens.expiresAt, new Date()),
+        ),
+      )
+      .orderBy(
+        desc(schema.passwordResetTokens.createdAt),
+        desc(schema.passwordResetTokens.tokenId),
+      )
+      .limit(1)
+
+    if (
+      !token ||
+      !safeHexEqual(token.codeHash, hashResetCode(user.userId, data.code))
+    ) {
+      return { ok: false as const, error: invalidError }
+    }
+
+    const newPasswordHash = await bcrypt.hash(data.newPassword, 10)
+    const consumed = await db.transaction(async (tx) => {
+      const claimed = await tx
+        .update(schema.passwordResetTokens)
+        .set({ usedAt: new Date() })
+        .where(
+          and(
+            eq(schema.passwordResetTokens.tokenId, token.tokenId),
+            isNull(schema.passwordResetTokens.usedAt),
+          ),
+        )
+        .returning({ tokenId: schema.passwordResetTokens.tokenId })
+
+      if (claimed.length === 0) return false
+
+      await tx
+        .update(schema.users)
+        .set({ password: newPasswordHash })
+        .where(eq(schema.users.userId, user.userId))
+
+      await tx
+        .delete(schema.sessions)
+        .where(eq(schema.sessions.userId, user.userId))
+
+      return true
+    })
+
+    if (!consumed) {
+      return { ok: false as const, error: invalidError }
+    }
+
+    deleteCookie(SESSION_COOKIE_NAME, { path: '/' })
+    return { ok: true as const }
   })
 
 export const logoutStudent = createServerFn({ method: 'POST' }).handler(

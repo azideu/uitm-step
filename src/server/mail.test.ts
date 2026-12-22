@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { isEmailDeliveryConfigured, sendOtpEmail } from './mail'
+import {
+  isEmailDeliveryConfigured,
+  sendOtpEmail,
+  sendPasswordResetEmail,
+} from './mail'
 
 const MAIL_ENV_KEYS = [
   'RESEND_API_KEY',
@@ -78,5 +82,55 @@ describe('server/mail', () => {
     expect((init?.headers as Record<string, string>).Authorization).toBe(
       'Bearer hook-secret',
     )
+  })
+
+  it('sends password reset emails via dev fallback, Resend, and webhook', async () => {
+    delete process.env.RESEND_API_KEY
+    delete process.env.MAIL_WEBHOOK_URL
+
+    const devRes = await sendPasswordResetEmail({
+      to: '2024000005@student.uitm.edu.my',
+      name: 'Nadia',
+      resetCode: '112233',
+    })
+    expect(devRes).toEqual({ delivered: false, provider: 'dev' })
+
+    process.env.RESEND_API_KEY = 're_test_reset'
+    process.env.MAIL_FROM = 'UiTM STEP <auth@uitmstep.app>'
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: 'msg_reset' }), { status: 200 }),
+      )
+
+    const resendRes = await sendPasswordResetEmail({
+      to: '2024000005@student.uitm.edu.my',
+      name: 'Nadia',
+      resetCode: '445566',
+    })
+    expect(resendRes).toEqual({ delivered: true, provider: 'resend' })
+    const resendBody = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body))
+    expect(resendBody.subject).toMatch(/password reset code: 445566/i)
+    expect(resendBody.text).toMatch(/15 minutes/i)
+
+    delete process.env.RESEND_API_KEY
+    process.env.MAIL_WEBHOOK_URL = 'https://mailer.uitmstep.app/reset'
+    process.env.MAIL_WEBHOOK_TOKEN = 'reset-hook-secret'
+    fetchSpy.mockResolvedValueOnce(new Response('ok', { status: 202 }))
+
+    const webhookRes = await sendPasswordResetEmail({
+      to: '2024000005@student.uitm.edu.my',
+      name: 'Nadia',
+      resetCode: '998877',
+    })
+    expect(webhookRes).toEqual({ delivered: true, provider: 'webhook' })
+    const [url, init] = fetchSpy.mock.calls[1]
+    expect(String(url)).toBe('https://mailer.uitmstep.app/reset')
+    expect((init?.headers as Record<string, string>).Authorization).toBe(
+      'Bearer reset-hook-secret',
+    )
+    const webhookBody = JSON.parse(String(init?.body))
+    expect(webhookBody.resetCode).toBe('998877')
+    expect(webhookBody.purpose).toBe('password_reset')
   })
 })

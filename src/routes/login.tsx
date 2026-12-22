@@ -6,8 +6,9 @@ import {
   useNavigate,
   useRouter,
 } from '@tanstack/react-router'
-import { Loader2 } from 'lucide-react'
+import { CheckCircle2, Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import { z } from 'zod'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -18,7 +19,12 @@ import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { Navbar } from '../components/Navbar'
 import { type AuthUser, getAuthConfig, loginStudent } from '../server/auth'
 
+const loginSearchSchema = z.object({
+  reset: z.enum(['success']).optional().catch(undefined),
+})
+
 export const Route = createFileRoute('/login')({
+  validateSearch: (search) => loginSearchSchema.parse(search),
   beforeLoad: ({ context }) => {
     const user = context.currentUser
     if (!user) return
@@ -43,6 +49,7 @@ export const Route = createFileRoute('/login')({
 function LoginPage() {
   const { currentUser } = Route.useRouteContext()
   const { googleClientId } = Route.useLoaderData()
+  const search = Route.useSearch()
   const router = useRouter()
   const navigate = useNavigate()
   const [serverError, setServerError] = useState<string | null>(null)
@@ -100,6 +107,18 @@ function LoginPage() {
             Verified <span className="font-mono">@student.uitm.edu.my</span> student accounts only.
           </p>
 
+          {search.reset === 'success' && !serverError && (
+            <Alert
+              aria-live="polite"
+              className="mt-4 border-[#0F7B5F]/30 bg-[#F1F8F5] text-[#0B5E48]"
+            >
+              <CheckCircle2 className="h-4 w-4 text-[#0B5E48]" />
+              <AlertDescription className="text-xs font-medium text-[#0B5E48]">
+                Your password has been updated. Sign in with your new password.
+              </AlertDescription>
+            </Alert>
+          )}
+
           {serverError && (
             <Alert
               variant="destructive"
@@ -144,12 +163,20 @@ function LoginPage() {
             <form.Field name="password">
               {(field) => (
                 <div>
-                  <Label
-                    htmlFor="login-password"
-                    className="mb-1.5 text-xs font-bold text-[#1B112B]"
-                  >
-                    Password
-                  </Label>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <Label
+                      htmlFor="login-password"
+                      className="text-xs font-bold text-[#1B112B]"
+                    >
+                      Password
+                    </Label>
+                    <Link
+                      to="/forgot-password"
+                      className="text-xs font-semibold text-[#330066] hover:underline"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
                   <Input
                     id="login-password"
                     type="password"

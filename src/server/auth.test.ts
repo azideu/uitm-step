@@ -43,7 +43,9 @@ import {
   loginStudent,
   logoutStudent,
   registerStudent,
+  requestPasswordReset,
   resendStudentOtp,
+  resetStudentPassword,
   verifyStudentOtp,
 } from './auth'
 import { resetRateLimits } from './rateLimit'
@@ -511,6 +513,248 @@ describe('server/auth', () => {
     expect(throttled.ok).toBe(false)
     if (!throttled.ok) {
       expect(throttled.error).toMatch(/Too many/i)
+    }
+  })
+
+  it('supports password reset, revokes active sessions, enforces single-use/rotation/expiry, and prevents enumeration', async () => {
+    const email = '2024555001@student.uitm.edu.my'
+    const reg = await registerStudent({
+      data: {
+        email,
+        name: 'Aiman Hakimi',
+        password: 'oldpassword123',
+        campus: 'UiTM Shah Alam',
+      },
+    })
+    expect(reg.ok).toBe(true)
+    if (!reg.ok || !reg.devOtp) return
+
+    const verified = await verifyStudentOtp({
+      data: { email, otp: reg.devOtp },
+    })
+    expect(verified.ok).toBe(true)
+    const oldSessionCookie = cookieJar.getCookie('uitm_step_session')
+    expect(oldSessionCookie).toBeTruthy()
+    expect((await getCurrentUser())?.email).toBe(email)
+
+    const [userRow] = await testDbHandle.db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.email, email))
+      .limit(1)
+    expect(userRow).toBeTruthy()
+
+    // Request first reset code, then request a second one to verify rotation supersedes the first
+    const req1 = await requestPasswordReset({ data: { email } })
+    expect(req1.ok).toBe(true)
+    if (!req1.ok || !req1.devResetCode) return
+    expect(req1.devResetCode).toMatch(/^\d{6}$/)
+
+    const req2 = await requestPasswordReset({ data: { email } })
+    expect(req2.ok).toBe(true)
+    if (!req2.ok || !req2.devResetCode) return
+    expect(req2.devResetCode).toMatch(/^\d{6}$/)
+    expect(req2.message).toBe(req1.message)
+
+    // Superseded first code fails (when different from second code)
+    if (req1.devResetCode !== req2.devResetCode) {
+      const supersededRes = await resetStudentPassword({
+        data: {
+          email,
+          code: req1.devResetCode,
+          newPassword: 'newpassword123',
+        },
+      })
+      expect(supersededRes.ok).toBe(false)
+    }
+
+    // Valid second code succeeds and revokes ALL sessions for the user
+    const resetOk = await resetStudentPassword({
+      data: {
+        email,
+        code: req2.devResetCode,
+        newPassword: 'newpassword123',
+      },
+    })
+    expect(resetOk.ok).toBe(true)
+    expect(await getCurrentUser()).toBeNull()
+
+    const sessionsAfterReset = await testDbHandle.db
+      .select()
+      .from(schema.sessions)
+      .where(eq(schema.sessions.userId, userRow.userId))
+    expect(sessionsAfterReset).toHaveLength(0)
+
+    // Even replaying the old session cookie returns null
+    cookieJar.setCookie('uitm_step_session', oldSessionCookie!)
+    expect(await getCurrentUser()).toBeNull()
+
+    // Reusing the same reset code fails (single-use)
+    const reuseRes = await resetStudentPassword({
+      data: {
+        email,
+        code: req2.devResetCode,
+        newPassword: 'anotherpassword123',
+      },
+    })
+    expect(reuseRes.ok).toBe(false)
+
+    // Old password fails; new password logs in
+    const oldPwLogin = await loginStudent({
+      data: { email, password: 'oldpassword123' },
+    })
+    expect(oldPwLogin.ok).toBe(false)
+
+    const newPwLogin = await loginStudent({
+      data: { email, password: 'newpassword123' },
+    })
+    expect(newPwLogin.ok).toBe(true)
+
+    // Expired reset token is rejected
+    const req3 = await requestPasswordReset({ data: { email } })
+    expect(req3.ok).toBe(true)
+    if (!req3.ok || !req3.devResetCode) return
+
+    await testDbHandle.db
+      .update(schema.passwordResetTokens)
+      .set({ expiresAt: new Date(Date.now() - 60_000) })
+      .where(eq(schema.passwordResetTokens.userId, userRow.userId))
+
+    const expiredRes = await resetStudentPassword({
+      data: {
+        email,
+        code: req3.devResetCode,
+        newPassword: 'expiredpassword123',
+      },
+    })
+    expect(expiredRes.ok).toBe(false)
+
+    // Anti-enumeration: unknown, unverified, and banned accounts return identical neutral message with no devResetCode or DB token
+    const unknownEmail = '2024555999@student.uitm.edu.my'
+    const unknownRes = await requestPasswordReset({
+      data: { email: unknownEmail },
+    })
+    expect(unknownRes).toEqual({
+      ok: true,
+      message: req1.message,
+      email: unknownEmail,
+      devResetCode: undefined,
+    })
+
+    const unverifiedEmail = '2024555002@student.uitm.edu.my'
+    await registerStudent({
+      data: {
+        email: unverifiedEmail,
+        name: 'Unverified Student',
+        password: 'password123',
+        campus: 'UiTM Shah Alam',
+      },
+    })
+    const [unverifiedUser] = await testDbHandle.db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.email, unverifiedEmail))
+      .limit(1)
+    const unverifiedRes = await requestPasswordReset({
+      data: { email: unverifiedEmail },
+    })
+    expect(unverifiedRes).toEqual({
+      ok: true,
+      message: req1.message,
+      email: unverifiedEmail,
+      devResetCode: undefined,
+    })
+    const unverifiedTokens = await testDbHandle.db
+      .select()
+      .from(schema.passwordResetTokens)
+      .where(eq(schema.passwordResetTokens.userId, unverifiedUser.userId))
+    expect(unverifiedTokens).toHaveLength(0)
+
+    const bannedEmail = '2024555003@student.uitm.edu.my'
+    const bannedReg = await registerStudent({
+      data: {
+        email: bannedEmail,
+        name: 'Banned Student',
+        password: 'password123',
+        campus: 'UiTM Shah Alam',
+      },
+    })
+    expect(bannedReg.ok).toBe(true)
+    await testDbHandle.db
+      .update(schema.users)
+      .set({ isVerified: true, role: 'banned' })
+      .where(eq(schema.users.email, bannedEmail))
+    const [bannedUser] = await testDbHandle.db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.email, bannedEmail))
+      .limit(1)
+    const bannedRes = await requestPasswordReset({
+      data: { email: bannedEmail },
+    })
+    expect(bannedRes).toEqual({
+      ok: true,
+      message: req1.message,
+      email: bannedEmail,
+      devResetCode: undefined,
+    })
+    const bannedTokens = await testDbHandle.db
+      .select()
+      .from(schema.passwordResetTokens)
+      .where(eq(schema.passwordResetTokens.userId, bannedUser.userId))
+    expect(bannedTokens).toHaveLength(0)
+
+    // Non-UiTM email format rejected
+    const nonUitmRes = await requestPasswordReset({
+      data: { email: 'outsider@gmail.com' },
+    })
+    expect(nonUitmRes.ok).toBe(false)
+  })
+
+  it('hides devResetCode in production and rate-limits password reset requests and submissions', async () => {
+    process.env.NODE_ENV = 'production'
+    delete process.env.ALLOW_DEV_OTP
+
+    const email = '2024555010@student.uitm.edu.my'
+    const reg = await registerStudent({
+      data: {
+        email,
+        name: 'Prod Reset Student',
+        password: 'password123',
+        campus: 'UiTM Shah Alam',
+      },
+    })
+    expect(reg.ok).toBe(true)
+    await testDbHandle.db
+      .update(schema.users)
+      .set({ isVerified: true, otpCode: null })
+      .where(eq(schema.users.email, email))
+
+    // 3 reset requests allowed in 5 minutes; devResetCode suppressed in production
+    for (let i = 0; i < 3; i += 1) {
+      const r = await requestPasswordReset({ data: { email } })
+      expect(r.ok).toBe(true)
+      if (r.ok) expect(r.devResetCode).toBeUndefined()
+    }
+    const reqThrottled = await requestPasswordReset({ data: { email } })
+    expect(reqThrottled.ok).toBe(false)
+    if (!reqThrottled.ok) {
+      expect(reqThrottled.error).toMatch(/Too many/i)
+    }
+
+    // 5 reset submissions allowed in 10 minutes; 6th is throttled
+    for (let i = 0; i < 5; i += 1) {
+      const r = await resetStudentPassword({
+        data: { email, code: '000000', newPassword: 'newpassword123' },
+      })
+      expect(r.ok).toBe(false)
+    }
+    const submitThrottled = await resetStudentPassword({
+      data: { email, code: '000000', newPassword: 'newpassword123' },
+    })
+    expect(submitThrottled.ok).toBe(false)
+    if (!submitThrottled.ok) {
+      expect(submitThrottled.error).toMatch(/Too many/i)
     }
   })
 })

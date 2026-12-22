@@ -155,6 +155,16 @@ CREATE TABLE IF NOT EXISTS sessions (
   last_access TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  token_id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  code_hash VARCHAR(64) NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  used_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_user_created ON password_reset_tokens(user_id, created_at);
+
 CREATE TABLE IF NOT EXISTS feedback (
   id SERIAL PRIMARY KEY,
   name VARCHAR(100),
@@ -197,6 +207,7 @@ export async function seedDatabaseIfEmpty(
     await db.delete(schema.gigTags)
     await db.delete(schema.gigs)
     await db.delete(schema.tags)
+    await db.delete(schema.passwordResetTokens)
     await db.delete(schema.sessions)
     await db.delete(schema.users)
   }
