@@ -12,6 +12,5 @@ coverage/
 .env.local
 .env.*.local
 .impeccable/config.local.json
-legacy/vendor/
 *.log
 .DS_Store

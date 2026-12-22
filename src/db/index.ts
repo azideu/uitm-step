@@ -24,14 +24,24 @@ function createDb(): { db: DbInstance; ready: Promise<void> } {
   const databaseUrl = process.env.DATABASE_URL?.trim()
 
   if (databaseUrl) {
+    const useSsl = process.env.DATABASE_SSL === 'true'
     const pool =
-      globalForDb.__uitmStepPool ?? new Pool({ connectionString: databaseUrl })
+      globalForDb.__uitmStepPool ??
+      new Pool({
+        connectionString: databaseUrl,
+        ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+      })
     globalForDb.__uitmStepPool = pool
     const db = drizzlePg(pool, { schema })
     globalForDb.__uitmStepDb = db
+    const shouldAutoSeed =
+      process.env.NODE_ENV !== 'production' ||
+      process.env.AUTO_SEED_DEMO_DATA === 'true'
     globalForDb.__uitmStepReady = (async () => {
       await pool.query(POSTGRES_DDL)
-      await seedDatabaseIfEmpty(db)
+      if (shouldAutoSeed) {
+        await seedDatabaseIfEmpty(db)
+      }
     })()
     return { db, ready: globalForDb.__uitmStepReady }
   }

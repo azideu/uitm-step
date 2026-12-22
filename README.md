@@ -62,17 +62,21 @@ UiTM STEP is a centralized marketplace exclusively for the **34 campuses** of Un
 ## Project Structure
 
 ```text
-├── public/images/         # Static brand marks, hero imagery, and category assets
+├── drizzle/               # Committed PostgreSQL SQL migrations
+├── public/                # Static brand marks, fonts, textures, and imagery
+├── scripts/               # Production E2E smoke test runner (`e2e-smoke.mjs`)
 ├── src/
-│   ├── components/        # Shared UI (Navbar, Footer, FlyerCard, GigFormStudio, dialogs)
+│   ├── components/        # Shared UI (Navbar, Footer, FlyerCard, GigFormStudio, dialogs, charts)
 │   │   └── ui/            # shadcn/ui (Radix) primitives
-│   ├── db/                # Drizzle schema, PGlite/Postgres driver, and seed script
-│   ├── lib/               # UiTM 34-campus directory, email/RM helpers, utilities
-│   ├── routes/            # TanStack Router pages & upload handlers
-│   ├── server/            # Typed server functions (auth, marketplace, gigs, orders, dashboard, chat, profile, storage)
+│   ├── db/                # Drizzle schema, PGlite/Postgres driver, bootstrap, and seed script
+│   ├── lib/               # UiTM 34-campus directory, guides catalog, email/RM helpers, utilities
+│   ├── routes/            # TanStack Router pages, `/api/health`, and upload handlers
+│   ├── server/            # Typed server functions (auth, marketplace, gigs, orders, dashboard, chat, profile, admin, mail, spaces, storage, rateLimit)
 │   ├── styles/            # Tailwind v4 tokens and Faculty Pinboard styles
 │   └── test/              # In-memory PGlite test harness
-├── legacy/                # Original PHP 8 / MySQL reference implementation
+├── server.mjs             # Zero-dependency Node production HTTP server
+├── Dockerfile             # Multi-stage Node 22 Alpine container image
+├── docker-compose.yml     # Local/self-hosted App + PostgreSQL 16 stack
 ├── DESIGN.md              # Visual direction and design tokens
 ├── PRODUCT.md             # Product requirements and domain constraints
 └── drizzle.config.ts      # Drizzle Kit configuration
@@ -119,13 +123,16 @@ pnpm db:seed
 | `pnpm test:watch` | Run Vitest in watch mode |
 | `pnpm test:e2e` | Run production HTTP E2E smoke suite against `server.mjs` |
 | `pnpm db:generate` | Generate Drizzle SQL migrations under `drizzle/` |
-| `pnpm db:push` | Push Drizzle schema to PostgreSQL |
+| `pnpm db:migrate` | Apply committed Drizzle SQL migrations to PostgreSQL |
+| `pnpm db:push` | Push Drizzle schema directly to PostgreSQL |
 | `pnpm db:seed` | Seed demo students, tags, gigs, orders, and reviews |
 
 ### Deployment & CI
 - **Production Server:** `pnpm build && pnpm start` launches `server.mjs` (serving `dist/client` static assets, SSR via `dist/server/server.js`, security headers, graceful shutdown, and `GET /api/health` readiness probe).
-- **Docker:** Build with `docker build -t uitm-step .` and run with `docker run -p 3000:3000 --env-file .env uitm-step` (defaults to embedded PGlite inside `/app/.data`, or connect external PostgreSQL via `DATABASE_URL`).
-- **Database Migrations:** Initial PostgreSQL migration is committed in `drizzle/0000_init.sql`.
+- **Docker Compose (App + PostgreSQL 16):** Run `docker compose up --build` to start PostgreSQL 16 (`postgres:16-alpine`) and the production app together with persistent `pgdata` and `uploads` volumes, then run `pnpm db:migrate` (and optional `pnpm db:seed`) against the database.
+- **Standalone Docker:** Build with `docker build -t uitm-step .` and run with `docker run -p 3000:3000 --env-file .env uitm-step` (defaults to embedded PGlite inside `/app/.data`, or connect external PostgreSQL via `DATABASE_URL`).
+- **Database Migrations:** Initial PostgreSQL migration is committed in `drizzle/0000_init.sql`. Demo seeding is automatically skipped on external PostgreSQL when `NODE_ENV=production` unless `AUTO_SEED_DEMO_DATA=true`.
+- **Production Env Checklist:** Set `NODE_ENV=production`, `DATABASE_URL` (plus `DATABASE_SSL=true` for managed TLS Postgres), `SESSION_SECRET` (32+ random chars), `GOOGLE_CLIENT_ID`, `RESEND_API_KEY` (or `MAIL_WEBHOOK_URL`), and `DO_SPACES_*` (optional `DO_SPACES_CDN_URL`).
 - **CI:** GitHub Actions workflow at `.github/workflows/ci.yml` runs `typecheck`, `test`, `build`, and `test:e2e` on pushes to `main` and pull requests.
 
 ---

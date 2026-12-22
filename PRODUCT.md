@@ -42,7 +42,7 @@ Built exclusively for verified UiTM students—every account is anchored to an o
   - Preserve the mandatory 10-digit `@student.uitm.edu.my` student verification gate.
   - Preserve local-campus vs. all-34-campuses marketplace filtering.
   - English-only UI for now (no Bahasa Melayu / bilingual requirement yet).
-- **Canonical terminology:** The canonical full name is **UiTM STEP (Student Talent Exchange Platform)** (matching `README.md` and `src/lib/uitm.ts`; legacy `USER_MANUAL.md`, `terms.php`, and `about.php` previously drifted between "Empowerment" and "Engagement").
+- **Canonical terminology:** The canonical full name is **UiTM STEP (Student Talent Exchange Platform)** (matching `README.md` and `src/lib/uitm.ts`; earlier PHP drafts drifted between "Empowerment" and "Engagement").
 - **Explicitly undecided product decisions:**
   - **Payment settlement roadmap:** `/checkout/$orderId` currently runs simulated STEP-Pay checkout (issuing `STEP-TXN-*` receipts and marking orders `paid` immediately), whereas live payment gateway or real escrow integration is not yet decided.
   - **Institutional endorsement & credits:** Official UiTM affiliation/endorsement status and whether `/about` preserves founding CSC264/ISP250 Group 6 credits or transitions to an active operations/team page remain open.
@@ -51,16 +51,16 @@ Built exclusively for verified UiTM students—every account is anchored to an o
 ## Brand Commitments
 
 - **Canonical name:** UiTM STEP — Student Talent Exchange Platform.
-- **Domain & support contact in repo:** `uitmstep.app` (`README.md`), `support@step.uitm.edu.my` (`terms.php`).
-- **Existing brand & media assets:** `assets/img/STEP.svg`, `assets/img/uitm_logo.png`, hero/category/guide imagery under `assets/img/`, and founding team portraits under `assets/img/team/`.
+- **Domain & support contact in repo:** `uitmstep.app` (`README.md`), `support@step.uitm.edu.my` (`src/lib/uitm.ts`).
+- **Existing brand & media assets:** `public/images/STEP.svg`, `public/images/uitm_logo.png`, `public/assets/plates/pinboard-linen-texture.png`, hero/category/guide imagery under `public/images/`, and founding team portraits under `public/images/team/`.
 - **Voice:** Clear, direct, trustworthy peer-to-peer student voice.
 
 ## Evidence on Hand
 
-- Working web application codebase with database schema (`db/schema.sql`) and seed fixtures (`db/seed.sql`).
-- Written documentation and support content: `USER_MANUAL.md`, `faq.php`, `how-it-works.php`, `terms.php`, `privacy.php`, and three guides (`guides/portfolio.php`, `guides/pricing.php`, `guides/time.php`).
-- Static image and SVG assets on disk under `assets/img/` and `assets/img/team/`.
-- **Absences future work must not fabricate:** No verified real-student testimonials, live user counts, or real transaction metrics are on hand yet. The testimonials and fallback hero cards in `index.php` and the sandbox order in `payment-gateway.php` are static placeholders and must not be cited or expanded as verified user proof.
+- Working TanStack Start web application codebase with Drizzle PostgreSQL schema (`src/db/schema.ts`), initial SQL migration (`drizzle/0000_init.sql`), bootstrap seed fixtures (`src/db/bootstrap.ts`), and production HTTP server (`server.mjs`).
+- Written documentation and support content: `README.md`, `DESIGN.md`, `src/lib/guides.ts`, and routes `/faq`, `/how-it-works`, `/terms`, `/privacy`, `/about`, and `/feedback`.
+- Static image, font, texture, and SVG assets on disk under `public/`.
+- **Absences future work must not fabricate:** No verified real-student testimonials, live user counts, or real transaction metrics are on hand yet. Seeded demo accounts, listings, and simulated STEP-Pay orders are fixtures only and must not be cited or expanded as verified user proof.
 
 ## Product Principles
 
