@@ -1,5 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
-import { Link, useRouter } from '@tanstack/react-router'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useRouter,
+} from '@tanstack/react-router'
 import { Menu, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -37,8 +42,24 @@ function getInitials(name: string): string {
   return (parts[0]?.slice(0, 2) || 'US').toUpperCase()
 }
 
+function isProtectedRoute(pathname: string): boolean {
+  return (
+    pathname === '/admin' ||
+    pathname === '/dashboard' ||
+    pathname === '/chat' ||
+    pathname === '/profile' ||
+    pathname === '/complete-registration' ||
+    pathname === '/gigs/new' ||
+    pathname.startsWith('/checkout/') ||
+    /^\/gigs\/[^/]+\/edit$/.test(pathname)
+  )
+}
+
 export function Navbar({ currentUser }: NavbarProps) {
   const router = useRouter()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const queryClient = useQueryClient()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const { data: unreadData } = useQuery({
@@ -53,7 +74,11 @@ export function Navbar({ currentUser }: NavbarProps) {
   async function handleLogout() {
     await logoutStudent()
     setMobileOpen(false)
+    queryClient.clear()
     await router.invalidate()
+    if (isProtectedRoute(location.pathname)) {
+      await navigate({ to: '/login', replace: true })
+    }
   }
 
   return (

@@ -74,7 +74,7 @@ export const Route = createFileRoute('/admin')({
   validateSearch: (search) => adminSearchSchema.parse(search),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
-      queryKey: ['admin-dashboard-data'],
+      queryKey: ['admin-dashboard-data', context.currentUser?.userId ?? null],
       queryFn: () => getAdminDashboardData(),
     })
   },
@@ -133,7 +133,7 @@ function AdminModerationPage() {
   const queryClient = useQueryClient()
 
   const { data: res } = useSuspenseQuery({
-    queryKey: ['admin-dashboard-data'],
+    queryKey: ['admin-dashboard-data', currentUser?.userId ?? null],
     queryFn: () => getAdminDashboardData(),
   })
 
@@ -402,7 +402,7 @@ function AdminModerationPage() {
     })
   }, [dashboardData, feedbackSearch, feedbackNatureFilter])
 
-  if (res.status === 'unauthenticated') {
+  if (!currentUser || res.status === 'unauthenticated') {
     return (
       <div className="pinboard-surface flex min-h-screen flex-col text-[#14111D]">
         <Navbar currentUser={currentUser} />
@@ -427,7 +427,7 @@ function AdminModerationPage() {
     )
   }
 
-  if (res.status === 'forbidden') {
+  if (currentUser.role !== 'admin' || res.status === 'forbidden') {
     return (
       <div className="pinboard-surface flex min-h-screen flex-col text-[#14111D]">
         <Navbar currentUser={currentUser} />

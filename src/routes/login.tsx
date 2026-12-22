@@ -1,4 +1,5 @@
 import { useForm } from '@tanstack/react-form'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
   Link,
@@ -52,9 +53,11 @@ function LoginPage() {
   const search = Route.useSearch()
   const router = useRouter()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [serverError, setServerError] = useState<string | null>(null)
 
   async function routeAuthenticatedUser(user: AuthUser, needsCampus: boolean) {
+    queryClient.clear()
     await router.invalidate()
     if (user.role === 'banned') {
       await navigate({ to: '/banned' })

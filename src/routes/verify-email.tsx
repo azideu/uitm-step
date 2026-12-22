@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
   Link,
@@ -53,6 +54,7 @@ function VerifyEmailPage() {
   const pending = Route.useLoaderData()
   const router = useRouter()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   const initialEmail =
     pending.email || search.email?.trim().toLowerCase() || ''
@@ -98,6 +100,7 @@ function VerifyEmailPage() {
         setError(res.error)
         return
       }
+      queryClient.clear()
       await router.invalidate()
       if (res.user.role === 'banned') {
         await navigate({ to: '/banned' })

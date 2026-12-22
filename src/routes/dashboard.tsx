@@ -63,7 +63,7 @@ export const Route = createFileRoute('/dashboard')({
   validateSearch: (search) => dashboardSearchSchema.parse(search),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
-      queryKey: ['dashboard-data'],
+      queryKey: ['dashboard-data', context.currentUser?.userId ?? null],
       queryFn: () => getDashboardData(),
     })
   },
@@ -750,7 +750,7 @@ function DashboardPage() {
   const queryClient = useQueryClient()
 
   const { data } = useSuspenseQuery({
-    queryKey: ['dashboard-data'],
+    queryKey: ['dashboard-data', currentUser?.userId ?? null],
     queryFn: () => getDashboardData(),
   })
 
@@ -836,7 +836,7 @@ function DashboardPage() {
     },
   })
 
-  if (!data.authenticated) {
+  if (!currentUser || !data.authenticated) {
     return (
       <div className="pinboard-surface flex min-h-screen flex-col text-[#14111D]">
         <Navbar currentUser={currentUser} />

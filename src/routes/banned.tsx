@@ -30,7 +30,7 @@ import { logoutStudent } from '../server/auth'
 export const Route = createFileRoute('/banned')({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
-      queryKey: ['my-ban-status'],
+      queryKey: ['my-ban-status', context.currentUser?.userId ?? null],
       queryFn: () => getMyBanStatus(),
     })
   },
@@ -111,12 +111,13 @@ function BannedShell({
 }
 
 function BannedPage() {
+  const { currentUser } = Route.useRouteContext()
   const router = useRouter()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
   const { data } = useSuspenseQuery({
-    queryKey: ['my-ban-status'],
+    queryKey: ['my-ban-status', currentUser?.userId ?? null],
     queryFn: () => getMyBanStatus(),
   })
 

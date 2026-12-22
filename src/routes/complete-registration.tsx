@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import {
   createFileRoute,
   redirect,
@@ -49,6 +50,7 @@ function CompleteRegistrationPage() {
   const { currentUser } = Route.useRouteContext()
   const router = useRouter()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   const [campus, setCampus] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -88,6 +90,7 @@ function CompleteRegistrationPage() {
     setIsSwitching(true)
     try {
       await logoutStudent()
+      queryClient.clear()
       await router.invalidate()
       await navigate({ to: '/login' })
     } finally {

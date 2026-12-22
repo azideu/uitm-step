@@ -45,7 +45,7 @@ export const Route = createFileRoute('/checkout/$orderId')({
     const orderId = Number(params.orderId)
     if (!Number.isInteger(orderId) || orderId <= 0) return
     await context.queryClient.ensureQueryData({
-      queryKey: ['checkout-order', orderId],
+      queryKey: ['checkout-order', orderId, context.currentUser?.userId ?? null],
       queryFn: () => getOrderForCheckout({ data: { orderId } }),
     })
   },
@@ -66,7 +66,7 @@ function CheckoutPage() {
   const queryClient = useQueryClient()
 
   const { data } = useSuspenseQuery({
-    queryKey: ['checkout-order', numericOrderId],
+    queryKey: ['checkout-order', numericOrderId, currentUser?.userId ?? null],
     queryFn: () =>
       Number.isInteger(numericOrderId) && numericOrderId > 0
         ? getOrderForCheckout({ data: { orderId: numericOrderId } })
@@ -113,7 +113,7 @@ function CheckoutPage() {
     },
   })
 
-  if (data.status === 'unauthenticated') {
+  if (!currentUser || data.status === 'unauthenticated') {
     return (
       <div className="pinboard-surface flex min-h-screen flex-col text-[#14111D]">
         <Navbar currentUser={currentUser} />
