@@ -6,7 +6,7 @@ import {
   isValidMalaysiaPhone,
   resolveCampusValue,
 } from '../lib/uitm'
-import { checkRateLimit } from './rateLimit'
+import { checkIpAndKeyRateLimit } from './rateLimit'
 
 export const FEEDBACK_NATURES = [
   'Complaint',
@@ -62,9 +62,12 @@ export const submitFeedbackSchema = z.object({
 export const submitFeedback = createServerFn({ method: 'POST' })
   .validator(submitFeedbackSchema)
   .handler(async ({ data }) => {
-    const rate = checkRateLimit(`feedback:${data.email}`, {
+    const rate = checkIpAndKeyRateLimit({
+      key: `feedback:${data.email}`,
       limit: 5,
       windowMs: 600_000,
+      ipPrefix: 'feedback-ip',
+      ipLimit: 10,
     })
     if (!rate.allowed) {
       throw new Error(

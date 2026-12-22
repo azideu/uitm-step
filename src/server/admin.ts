@@ -219,7 +219,8 @@ export const getAdminDashboardData = createServerFn({ method: 'GET' }).handler(
           paymentProofPath: schema.orders.paymentProofPath,
           createdAt: schema.orders.createdAt,
           gigTitle: schema.gigs.title,
-          price: schema.gigs.price,
+          unitPrice: schema.orders.unitPrice,
+          gigPrice: schema.gigs.price,
           sellerId: schema.gigs.sellerId,
         })
         .from(schema.orders)
@@ -342,7 +343,7 @@ export const getAdminDashboardData = createServerFn({ method: 'GET' }).handler(
         orderId: o.orderId,
         gigId: o.gigId,
         gigTitle: o.gigTitle,
-        price: Number.parseFloat(o.price),
+        price: Number.parseFloat(o.unitPrice ?? o.gigPrice),
         buyerId: o.buyerId,
         buyerName: buyer?.name ?? `User #${o.buyerId}`,
         buyerEmail: buyer?.email ?? '',

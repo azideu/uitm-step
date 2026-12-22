@@ -1,10 +1,11 @@
 import { createServerFn } from '@tanstack/react-start'
-import { and, asc, count, desc, eq, gte, ilike, inArray, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gte, ilike, inArray, ne, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb, schema } from '../db'
 import { getCampusCode, getCampusMatchValues, shortCampusName } from '../lib/uitm'
 import { getCurrentUser } from './auth'
 import { requireVerifiedStudent } from './guard'
+import { checkRateLimit } from './rateLimit'
 
 export type GigSortOption =
   | 'newest'
@@ -367,7 +368,13 @@ export const getGigById = createServerFn({ method: 'GET' })
       })
       .from(schema.gigs)
       .innerJoin(schema.users, eq(schema.gigs.sellerId, schema.users.userId))
-      .where(eq(schema.gigs.gigId, data.gigId))
+      .where(
+        and(
+          eq(schema.gigs.gigId, data.gigId),
+          ne(schema.users.role, 'banned'),
+          eq(schema.users.isVerified, true),
+        ),
+      )
       .limit(1)
 
     const gig = rows[0]
@@ -442,14 +449,33 @@ export const createOrderForGig = createServerFn({ method: 'POST' })
     }
     const { user } = auth
 
+    const rate = checkRateLimit(`create-order:${user.userId}`, {
+      limit: 20,
+      windowMs: 600_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many order requests. Try again in ${rate.retryAfterSec}s.`,
+      }
+    }
+
     const db = await getDb()
     const [gig] = await db
-      .select()
+      .select({
+        gigId: schema.gigs.gigId,
+        sellerId: schema.gigs.sellerId,
+        price: schema.gigs.price,
+        status: schema.gigs.status,
+        sellerRole: schema.users.role,
+        sellerVerified: schema.users.isVerified,
+      })
       .from(schema.gigs)
+      .innerJoin(schema.users, eq(schema.gigs.sellerId, schema.users.userId))
       .where(eq(schema.gigs.gigId, data.gigId))
       .limit(1)
 
-    if (!gig) {
+    if (!gig || gig.sellerRole === 'banned' || !gig.sellerVerified) {
       return { ok: false as const, error: 'Listing not found.' }
     }
     if (gig.status !== 'active') {
@@ -489,6 +515,7 @@ export const createOrderForGig = createServerFn({ method: 'POST' })
       .values({
         buyerId: user.userId,
         gigId: gig.gigId,
+        unitPrice: gig.price,
         status: 'pending',
       })
       .returning({ orderId: schema.orders.orderId })

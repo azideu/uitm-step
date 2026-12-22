@@ -46,7 +46,8 @@ CREATE TABLE IF NOT EXISTS users (
   profile_picture VARCHAR(255),
   bio TEXT,
   is_verified BOOLEAN NOT NULL DEFAULT FALSE,
-  otp_code VARCHAR(10),
+  otp_code VARCHAR(64),
+  otp_expires_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_users_campus_role ON users(campus, role);
@@ -81,6 +82,7 @@ CREATE TABLE IF NOT EXISTS orders (
   buyer_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
   gig_id INTEGER NOT NULL REFERENCES gigs(gig_id) ON DELETE CASCADE,
   status order_status NOT NULL DEFAULT 'pending',
+  unit_price NUMERIC(10, 2),
   payment_proof_path VARCHAR(255),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -175,6 +177,10 @@ CREATE TABLE IF NOT EXISTS feedback (
   message TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE users ALTER COLUMN otp_code TYPE VARCHAR(64);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_expires_at TIMESTAMPTZ;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS unit_price NUMERIC(10, 2);
 `
 
 export async function seedDatabaseIfEmpty(
@@ -632,6 +638,7 @@ export async function seedDatabaseIfEmpty(
       seedOrders.map((o) => ({
         buyerId: uId(o.buyer),
         gigId: gId(o.gig),
+        unitPrice: seedGigs[o.gig - 1].price,
         status: 'complete' as const,
       })),
     )

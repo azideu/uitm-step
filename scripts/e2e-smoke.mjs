@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
+import http from 'node:http'
 import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
@@ -53,6 +54,10 @@ function assertSecurityHeaders(res, routeLabel) {
     res.headers.get('referrer-policy'),
     'strict-origin-when-cross-origin',
     `${routeLabel}: missing Referrer-Policy`,
+  )
+  assert.ok(
+    res.headers.get('content-security-policy'),
+    `${routeLabel}: missing Content-Security-Policy`,
   )
 }
 
@@ -151,7 +156,32 @@ async function main() {
     const traversalBody = await traversalRes.text()
     assert.doesNotMatch(traversalBody, /"dependencies"/)
 
-    // 6. Unknown route renders clean not-found page (never 500)
+    // 6. Oversized request body guard (413)
+    const oversizedStatus = await new Promise((resolve, reject) => {
+      const req = http.request(
+        `${baseUrl}/api/health`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Content-Length': String(11 * 1024 * 1024),
+          },
+        },
+        (res) => {
+          res.resume()
+          res.on('end', () => resolve(res.statusCode))
+        },
+      )
+      req.on('error', reject)
+      req.end('{}')
+    })
+    assert.equal(
+      oversizedStatus,
+      413,
+      `Oversized Content-Length should return 413 (got ${oversizedStatus})`,
+    )
+
+    // 7. Unknown route renders clean not-found page (never 500)
     const notFoundRes = await fetch(`${baseUrl}/definitely-not-a-real-route`)
     assert.ok(
       notFoundRes.status === 404 || notFoundRes.status === 200,

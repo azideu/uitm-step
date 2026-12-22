@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { getDb, schema } from '../db'
 import { extractYouTubeVideoId } from '../lib/uitm'
 import { requireVerifiedStudent } from './guard'
+import { checkRateLimit } from './rateLimit'
+import { isAllowedGigImageUrl } from './storage'
 
 const gigInputSchema = z.object({
   title: z
@@ -37,13 +39,12 @@ const gigInputSchema = z.object({
     .refine(
       (val) => {
         if (!val) return true
-        return (
-          val.startsWith('/uploads/gigs/') ||
-          val.startsWith('/images/') ||
-          val.startsWith('https://')
-        )
+        return isAllowedGigImageUrl(val)
       },
-      { message: 'Cover image path must be an uploaded cover or HTTPS URL.' },
+      {
+        message:
+          'Cover image path must be an uploaded cover image or built-in asset.',
+      },
     ),
   youtubeUrl: z
     .string()
@@ -69,6 +70,17 @@ export const createGig = createServerFn({ method: 'POST' })
       return { ok: false as const, error: auth.error }
     }
     const { user } = auth
+
+    const rate = checkRateLimit(`create-gig:${user.userId}`, {
+      limit: 15,
+      windowMs: 600_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many listings created recently. Try again in ${rate.retryAfterSec}s.`,
+      }
+    }
 
     const db = await getDb()
     const uniqueTagIds = Array.from(new Set(data.tagIds))

@@ -28,6 +28,7 @@ vi.mock('./auth', () => ({
 import {
   deleteLocalAvatar,
   isAllowedAvatarUrl,
+  isAllowedGigImageUrl,
   uploadAvatar,
   uploadGigImage,
 } from './storage'
@@ -108,7 +109,9 @@ describe('server/storage', () => {
     expect(res.ok).toBe(true)
     if (!res.ok) return
 
-    expect(res.avatarUrl).toMatch(/^\/uploads\/avatars\/avatar_.*\.png$/)
+    expect(res.avatarUrl).toMatch(/^\/uploads\/avatars\/avatar_77_.*\.png$/)
+    expect(isAllowedAvatarUrl(res.avatarUrl, 77)).toBe(true)
+    expect(isAllowedAvatarUrl(res.avatarUrl, 99)).toBe(false)
     const filename = path.basename(res.avatarUrl)
     const diskPath = path.resolve(
       process.cwd(),
@@ -120,7 +123,11 @@ describe('server/storage', () => {
     const written = await fs.readFile(diskPath)
     expect(written.equals(pngBytes)).toBe(true)
 
-    await deleteLocalAvatar(res.avatarUrl)
+    // Non-owner deleteLocalAvatar must NOT delete another student's avatar
+    await deleteLocalAvatar(res.avatarUrl, 99)
+    await expect(fs.access(diskPath)).resolves.toBeUndefined()
+
+    await deleteLocalAvatar(res.avatarUrl, 77)
     await expect(fs.access(diskPath)).rejects.toThrow()
   })
 
@@ -146,12 +153,22 @@ describe('server/storage', () => {
     if (!uploaded.ok) return
 
     expect(uploaded.avatarUrl).toMatch(
-      /^https:\/\/uitm-step-media\.sgp1\.digitaloceanspaces\.com\/avatars\/avatar_.*\.png$/,
+      /^https:\/\/uitm-step-media\.sgp1\.digitaloceanspaces\.com\/avatars\/avatar_77_.*\.png$/,
     )
     expect(isAllowedAvatarUrl(uploaded.avatarUrl)).toBe(true)
+    expect(isAllowedAvatarUrl(uploaded.avatarUrl, 77)).toBe(true)
+    expect(isAllowedAvatarUrl(uploaded.avatarUrl, 99)).toBe(false)
     expect(isAllowedAvatarUrl('https://evil.example.com/avatars/avatar_1.png')).toBe(
       false,
     )
+    expect(isAllowedGigImageUrl('/uploads/gigs/gig_abc-123.png')).toBe(true)
+    expect(isAllowedGigImageUrl('/images/cat_design.jpg')).toBe(true)
+    expect(isAllowedGigImageUrl('https://evil.example.com/pixel.png')).toBe(false)
+    expect(
+      isAllowedGigImageUrl(
+        'https://uitm-step-media.sgp1.digitaloceanspaces.com/gigs/gig_123.png',
+      ),
+    ).toBe(true)
 
     const [putUrl, putInit] = fetchSpy.mock.calls[0]
     expect(String(putUrl)).toBe(uploaded.avatarUrl)

@@ -152,9 +152,21 @@ export function extractManagedSpacesKey(
   }
 }
 
-export function isConfiguredSpacesAvatarUrl(url: string): boolean {
+export function isConfiguredSpacesAvatarUrl(
+  url: string,
+  ownerUserId?: number,
+): boolean {
   const key = extractManagedSpacesKey(url)
-  return Boolean(key && key.startsWith('avatars/'))
+  if (!key || !key.startsWith('avatars/')) return false
+  if (ownerUserId !== undefined) {
+    return key.startsWith(`avatars/avatar_${ownerUserId}_`)
+  }
+  return true
+}
+
+export function isConfiguredSpacesGigUrl(url: string): boolean {
+  const key = extractManagedSpacesKey(url)
+  return Boolean(key && key.startsWith('gigs/'))
 }
 
 export async function uploadObjectToSpaces(params: {

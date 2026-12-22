@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import * as schema from '../db/schema'
 import {
@@ -103,8 +104,8 @@ describe('server/orders', () => {
     const [o1, o2] = await db
       .insert(schema.orders)
       .values([
-        { gigId, buyerId: buyer.userId, status: 'pending' },
-        { gigId, buyerId: buyer.userId, status: 'pending' },
+        { gigId, buyerId: buyer.userId, unitPrice: '25.00', status: 'pending' },
+        { gigId, buyerId: buyer.userId, unitPrice: '25.00', status: 'pending' },
       ])
       .returning()
     orderId = o1.orderId
@@ -204,5 +205,44 @@ describe('server/orders', () => {
       },
     })
     expect(payCancelled.ok).toBe(false)
+  })
+
+  it('snapshots order unitPrice so seller price edits cannot alter pending orders', async () => {
+    const [snapOrder] = await testDbHandle.db
+      .insert(schema.orders)
+      .values({
+        gigId,
+        buyerId: buyer.userId,
+        unitPrice: '25.00',
+        status: 'pending',
+      })
+      .returning()
+
+    // Seller spikes gig price after order creation
+    await testDbHandle.db
+      .update(schema.gigs)
+      .set({ price: '999.00' })
+      .where(eq(schema.gigs.gigId, gigId))
+
+    mockCurrentUser = buyer
+    const checkout = await getOrderForCheckout({
+      data: { orderId: snapOrder.orderId },
+    })
+    expect(checkout.status).toBe('ok')
+    if (checkout.status === 'ok') {
+      expect(checkout.order.price).toBe(25)
+    }
+
+    const paid = await completeSimulatedCheckout({
+      data: {
+        orderId: snapOrder.orderId,
+        paymentMethod: 'fpx',
+        fpxBank: 'Maybank2u',
+      },
+    })
+    expect(paid.ok).toBe(true)
+    if (paid.ok) {
+      expect(paid.amount).toBe(25)
+    }
   })
 })

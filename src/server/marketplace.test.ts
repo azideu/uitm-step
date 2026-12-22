@@ -19,6 +19,7 @@ vi.mock('@tanstack/react-start/server', () => ({
   getCookie: (name: string) => cookieJar.getCookie(name),
   setCookie: (name: string, value: string) => cookieJar.setCookie(name, value),
   deleteCookie: (name: string) => cookieJar.deleteCookie(name),
+  getRequestIP: () => undefined,
 }))
 
 vi.mock('../db', () => ({
@@ -304,5 +305,34 @@ describe('server/marketplace', () => {
     const highestRated = await listGigs({ data: { sort: 'highest_rated' } })
     expect(highestRated.items[0]?.gigId).toBe(premiumGig.gigId)
     expect(highestRated.items[0]?.avgRating).toBe(5)
+  })
+
+  it('hides gigs belonging to banned sellers in getGigById', async () => {
+    const [bannedSeller] = await testDbHandle.db
+      .insert(schema.users)
+      .values({
+        studentId: '2024100099',
+        name: 'Suspended Seller',
+        email: '2024100099@student.uitm.edu.my',
+        password: 'hash',
+        campus: 'UiTM Shah Alam',
+        role: 'banned',
+        isVerified: true,
+      })
+      .returning()
+
+    const [bannedGig] = await testDbHandle.db
+      .insert(schema.gigs)
+      .values({
+        sellerId: bannedSeller.userId,
+        title: 'Hidden Suspended Listing',
+        description: 'Should not be readable directly via getGigById.',
+        price: '50.00',
+        category: 'Tech',
+        status: 'active',
+      })
+      .returning()
+
+    expect(await getGigById({ data: { gigId: bannedGig.gigId } })).toBeNull()
   })
 })

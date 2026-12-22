@@ -25,11 +25,20 @@ function createDb(): { db: DbInstance; ready: Promise<void> } {
 
   if (databaseUrl) {
     const useSsl = process.env.DATABASE_SSL === 'true'
+    const sslCa = process.env.DATABASE_SSL_CA?.trim()
     const pool =
       globalForDb.__uitmStepPool ??
       new Pool({
         connectionString: databaseUrl,
-        ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+        ...(useSsl
+          ? {
+              ssl: {
+                rejectUnauthorized:
+                  process.env.DATABASE_SSL_ALLOW_INSECURE !== 'true',
+                ...(sslCa ? { ca: sslCa } : {}),
+              },
+            }
+          : {}),
       })
     globalForDb.__uitmStepPool = pool
     const db = drizzlePg(pool, { schema })

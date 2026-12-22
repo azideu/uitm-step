@@ -6,6 +6,7 @@ import { getDb, schema } from '../db'
 import { getCampusCode, shortCampusName } from '../lib/uitm'
 import { getCurrentUser } from './auth'
 import { requireVerifiedStudent } from './guard'
+import { checkRateLimit } from './rateLimit'
 
 export interface CheckoutTransactionInfo {
   referenceNumber: string
@@ -64,7 +65,8 @@ export const getOrderForCheckout = createServerFn({ method: 'GET' })
         gigTitle: schema.gigs.title,
         gigCategory: schema.gigs.category,
         gigImageUrl: schema.gigs.imageUrl,
-        price: schema.gigs.price,
+        unitPrice: schema.orders.unitPrice,
+        gigPrice: schema.gigs.price,
         sellerName: schema.users.name,
         sellerCampus: schema.users.campus,
       })
@@ -103,7 +105,7 @@ export const getOrderForCheckout = createServerFn({ method: 'GET' })
       gigTitle: row.gigTitle,
       gigCategory: row.gigCategory,
       gigImageUrl: row.gigImageUrl,
-      price: Number.parseFloat(row.price),
+      price: Number.parseFloat(row.unitPrice ?? row.gigPrice),
       orderStatus: row.orderStatus,
       createdAt: row.createdAt.toISOString(),
       sellerName: row.sellerName,
@@ -146,13 +148,25 @@ export const completeSimulatedCheckout = createServerFn({ method: 'POST' })
     }
     const { user } = auth
 
+    const rate = checkRateLimit(`checkout:${user.userId}`, {
+      limit: 20,
+      windowMs: 600_000,
+    })
+    if (!rate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many checkout attempts. Try again in ${rate.retryAfterSec}s.`,
+      }
+    }
+
     const db = await getDb()
     const rows = await db
       .select({
         orderId: schema.orders.orderId,
         buyerId: schema.orders.buyerId,
         status: schema.orders.status,
-        price: schema.gigs.price,
+        unitPrice: schema.orders.unitPrice,
+        gigPrice: schema.gigs.price,
       })
       .from(schema.orders)
       .innerJoin(schema.gigs, eq(schema.orders.gigId, schema.gigs.gigId))
@@ -199,13 +213,14 @@ export const completeSimulatedCheckout = createServerFn({ method: 'POST' })
         return null
       }
 
+      const effectivePrice = order.unitPrice ?? order.gigPrice
       const [insertedTxn] = await tx
         .insert(schema.transactions)
         .values({
           orderId: data.orderId,
           referenceNumber,
           bankName,
-          amount: order.price,
+          amount: effectivePrice,
           status: 'success',
         })
         .returning({

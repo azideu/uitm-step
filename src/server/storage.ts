@@ -9,12 +9,19 @@ import {
   deleteObjectFromSpaces,
   getSpacesConfig,
   isConfiguredSpacesAvatarUrl,
+  isConfiguredSpacesGigUrl,
   uploadObjectToSpaces,
 } from './spaces'
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 const SAFE_AVATAR_URL_RE =
   /^\/uploads\/avatars\/(avatar_[a-zA-Z0-9_-]+\.(?:jpg|png|webp))$/
+const OWNED_AVATAR_URL_RE =
+  /^\/uploads\/avatars\/(avatar_(\d+)_[a-zA-Z0-9_-]+\.(?:jpg|png|webp))$/
+const SAFE_GIG_IMAGE_URL_RE =
+  /^\/uploads\/gigs\/gig_[a-zA-Z0-9_-]+\.(?:jpg|png|webp)$/
+const SAFE_STATIC_IMAGE_URL_RE =
+  /^\/images\/[a-zA-Z0-9_.-]+\.(?:jpg|jpeg|png|webp|svg)$/
 
 const MIME_BY_EXT: Record<'jpg' | 'png' | 'webp', string> = {
   jpg: 'image/jpeg',
@@ -22,11 +29,30 @@ const MIME_BY_EXT: Record<'jpg' | 'png' | 'webp', string> = {
   webp: 'image/webp',
 }
 
-export function isAllowedAvatarUrl(url: string): boolean {
+export function isAllowedAvatarUrl(
+  url: string,
+  ownerUserId?: number,
+): boolean {
   const trimmed = url.trim()
+  if (ownerUserId !== undefined) {
+    const ownedMatch = OWNED_AVATAR_URL_RE.exec(trimmed)
+    if (ownedMatch && Number(ownedMatch[2]) === ownerUserId) {
+      return true
+    }
+    return isConfiguredSpacesAvatarUrl(trimmed, ownerUserId)
+  }
   return (
     SAFE_AVATAR_URL_RE.test(trimmed) || isConfiguredSpacesAvatarUrl(trimmed)
   )
+}
+
+export function isAllowedGigImageUrl(url: string): boolean {
+  const trimmed = url.trim()
+  if (SAFE_GIG_IMAGE_URL_RE.test(trimmed)) return true
+  if (SAFE_STATIC_IMAGE_URL_RE.test(trimmed) && !trimmed.includes('..')) {
+    return true
+  }
+  return isConfiguredSpacesGigUrl(trimmed)
 }
 
 function detectImageExtension(buffer: Buffer): 'jpg' | 'png' | 'webp' | null {
@@ -136,9 +162,16 @@ export const uploadGigImage = createServerFn({ method: 'POST' })
     }
   })
 
-export async function deleteLocalAvatar(avatarUrl: string): Promise<void> {
+export async function deleteLocalAvatar(
+  avatarUrl: string,
+  ownerUserId?: number,
+): Promise<void> {
   const trimmed = avatarUrl.trim()
-  if (isConfiguredSpacesAvatarUrl(trimmed)) {
+  if (ownerUserId !== undefined && !isAllowedAvatarUrl(trimmed, ownerUserId)) {
+    return
+  }
+
+  if (isConfiguredSpacesAvatarUrl(trimmed, ownerUserId)) {
     await deleteObjectFromSpaces(trimmed)
     return
   }
@@ -205,7 +238,7 @@ export const uploadAvatar = createServerFn({ method: 'POST' })
       }
     }
 
-    const filename = `avatar_${crypto.randomUUID()}.${ext}`
+    const filename = `avatar_${auth.user.userId}_${crypto.randomUUID()}.${ext}`
 
     if (getSpacesConfig()) {
       const spacesUrl = await uploadObjectToSpaces({

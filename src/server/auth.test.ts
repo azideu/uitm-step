@@ -27,6 +27,7 @@ vi.mock('@tanstack/react-start/server', () => ({
   getCookie: (name: string) => cookieJar.getCookie(name),
   setCookie: (name: string, value: string) => cookieJar.setCookie(name, value),
   deleteCookie: (name: string) => cookieJar.deleteCookie(name),
+  getRequestIP: () => '127.0.0.1',
 }))
 
 vi.mock('../db', () => ({
@@ -150,7 +151,7 @@ describe('server/auth', () => {
 
     const pendingAfterLogin = await getPendingVerification()
     expect(pendingAfterLogin.email).toBe('2024999001@student.uitm.edu.my')
-    expect(pendingAfterLogin.devOtp).toBe(reg.devOtp)
+    expect(pendingAfterLogin.devOtp).toMatch(/^\d{6}$/)
 
     // Resend rotates OTP code and works for verification
     const resent = await resendStudentOtp({
@@ -173,11 +174,14 @@ describe('server/auth', () => {
     expect(verified.ok).toBe(true)
     expect(await getPendingVerification()).toEqual({ email: null, devOtp: null })
 
-    // Resend rejects already verified accounts
+    // Resend returns neutral response (anti-enumeration) without issuing a devOtp for already-verified accounts
     const resendVerified = await resendStudentOtp({
       data: { email: reg.email },
     })
-    expect(resendVerified.ok).toBe(false)
+    expect(resendVerified.ok).toBe(true)
+    if (resendVerified.ok) {
+      expect(resendVerified.devOtp).toBeUndefined()
+    }
 
     const me = await getCurrentUser()
     expect(me).not.toBeNull()
@@ -470,6 +474,7 @@ describe('server/auth', () => {
 
   it('hides devOtp in production unless ALLOW_DEV_OTP=true and throttles repeated OTP resends', async () => {
     process.env.NODE_ENV = 'production'
+    process.env.SESSION_SECRET = 'test-prod-session-secret-at-least-32-chars'
     delete process.env.ALLOW_DEV_OTP
 
     const reg = await registerStudent({
@@ -713,6 +718,7 @@ describe('server/auth', () => {
 
   it('hides devResetCode in production and rate-limits password reset requests and submissions', async () => {
     process.env.NODE_ENV = 'production'
+    process.env.SESSION_SECRET = 'test-prod-session-secret-at-least-32-chars'
     delete process.env.ALLOW_DEV_OTP
 
     const email = '2024555010@student.uitm.edu.my'
@@ -756,5 +762,49 @@ describe('server/auth', () => {
     if (!submitThrottled.ok) {
       expect(submitThrottled.error).toMatch(/Too many/i)
     }
+  })
+
+  it('fails closed in production without SESSION_SECRET, expires signup OTPs, and rate-limits googleAuthStudent', async () => {
+    // 1. Expired signup OTP is rejected
+    const expEmail = '2024555020@student.uitm.edu.my'
+    const expReg = await registerStudent({
+      data: {
+        email: expEmail,
+        name: 'Expired OTP Student',
+        password: 'password123',
+        campus: 'UiTM Shah Alam',
+      },
+    })
+    expect(expReg.ok).toBe(true)
+    if (!expReg.ok || !expReg.devOtp) return
+
+    await testDbHandle.db
+      .update(schema.users)
+      .set({ otpExpiresAt: new Date(Date.now() - 60_000) })
+      .where(eq(schema.users.email, expEmail))
+
+    const expiredVerify = await verifyStudentOtp({
+      data: { email: expEmail, otp: expReg.devOtp },
+    })
+    expect(expiredVerify.ok).toBe(false)
+
+    // 2. googleAuthStudent rate-limits after 20 requests/min per IP
+    delete process.env.GOOGLE_CLIENT_ID
+    for (let i = 0; i < 20; i += 1) {
+      await googleAuthStudent({ data: { idToken: 'dummy-token-123456' } })
+    }
+    const googleThrottled = await googleAuthStudent({
+      data: { idToken: 'dummy-token-123456' },
+    })
+    expect(googleThrottled.ok).toBe(false)
+    if (!googleThrottled.ok) {
+      expect(googleThrottled.error).toMatch(/Too many/i)
+    }
+
+    // 3. Missing SESSION_SECRET throws in production
+    process.env.NODE_ENV = 'production'
+    delete process.env.SESSION_SECRET
+    cookieJar.setCookie('uitm_step_session', 'abc.def')
+    await expect(getCurrentUser()).rejects.toThrow(/SESSION_SECRET/i)
   })
 })

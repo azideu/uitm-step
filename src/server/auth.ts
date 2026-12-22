@@ -7,15 +7,29 @@ import { z } from 'zod'
 import { getDb, schema } from '../db'
 import { extractStudentId, isUitmStudentEmail, resolveCampusValue } from '../lib/uitm'
 import { sendOtpEmail, sendPasswordResetEmail } from './mail'
-import { checkRateLimit } from './rateLimit'
+import { checkIpAndKeyRateLimit, checkRateLimit, getClientIp } from './rateLimit'
+import {
+  createUserSession,
+  SESSION_COOKIE_NAME,
+  verifySessionToken,
+} from './session'
 
-const SESSION_COOKIE_NAME = 'uitm_step_session'
-const SESSION_TTL_MS = 1000 * 60 * 60 * 24 // 24 hours
 const VERIFY_EMAIL_COOKIE_NAME = 'uitm_step_verify_email'
+const DEV_OTP_COOKIE_NAME = 'uitm_step_dev_otp'
 const VERIFY_EMAIL_COOKIE_TTL_SEC = 60 * 15 // 15 minutes
+const SIGNUP_OTP_TTL_MS = 1000 * 60 * 15 // 15 minutes
 const PASSWORD_RESET_TTL_MS = 1000 * 60 * 15 // 15 minutes
 const NEUTRAL_RESET_MESSAGE =
   'If a verified @student.uitm.edu.my account exists for that email, a 6-digit reset code has been sent.'
+const NEUTRAL_VERIFY_RESEND_MESSAGE =
+  'If a pending @student.uitm.edu.my registration exists for that email, a fresh 6-digit verification code has been sent.'
+
+function hashSignupOtp(email: string, otp: string): string {
+  return crypto
+    .createHash('sha256')
+    .update(`signup:${email.toLowerCase()}:${otp}`)
+    .digest('hex')
+}
 
 function hashResetCode(userId: number, code: string): string {
   return crypto.createHash('sha256').update(`${userId}:${code}`).digest('hex')
@@ -27,45 +41,6 @@ function safeHexEqual(aHex: string, bHex: string): boolean {
   const bBuf = Buffer.from(bHex, 'hex')
   if (aBuf.length !== bBuf.length) return false
   return crypto.timingSafeEqual(aBuf, bBuf)
-}
-
-function getSessionSecret(): string {
-  return process.env.SESSION_SECRET?.trim() || ''
-}
-
-function signSessionToken(sessionId: string): string {
-  const secret = getSessionSecret()
-  if (!secret) return sessionId
-  const sig = crypto
-    .createHmac('sha256', secret)
-    .update(sessionId)
-    .digest('hex')
-  return `${sessionId}.${sig}`
-}
-
-function verifySessionToken(rawCookie: string): string | null {
-  const secret = getSessionSecret()
-  if (!secret) {
-    return rawCookie.includes('.') ? rawCookie.split('.')[0] : rawCookie
-  }
-
-  const dotIdx = rawCookie.indexOf('.')
-  if (dotIdx <= 0) return null
-
-  const sessionId = rawCookie.slice(0, dotIdx)
-  const providedHex = rawCookie.slice(dotIdx + 1)
-  if (!/^[a-f0-9]+$/i.test(providedHex)) return null
-
-  const expectedHex = crypto
-    .createHmac('sha256', secret)
-    .update(sessionId)
-    .digest('hex')
-
-  const providedBuf = Buffer.from(providedHex, 'hex')
-  const expectedBuf = Buffer.from(expectedHex, 'hex')
-  if (providedBuf.length !== expectedBuf.length) return null
-
-  return crypto.timingSafeEqual(providedBuf, expectedBuf) ? sessionId : null
 }
 
 export function shouldExposeDevOtp(): boolean {
@@ -135,27 +110,6 @@ async function resolveSessionUser(): Promise<AuthUser | null> {
   }
 }
 
-async function createUserSession(userId: number): Promise<void> {
-  const db = await getDb()
-  const sessionId = crypto.randomBytes(32).toString('hex')
-  const expiresAt = new Date(Date.now() + SESSION_TTL_MS)
-
-  await db.insert(schema.sessions).values({
-    id: sessionId,
-    userId,
-    data: JSON.stringify({ userId }),
-    expiresAt,
-  })
-
-  setCookie(SESSION_COOKIE_NAME, signSessionToken(sessionId), {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: Math.floor(SESSION_TTL_MS / 1000),
-    secure: process.env.NODE_ENV === 'production',
-  })
-}
-
 function toAuthUser(row: {
   userId: number
   studentId: string
@@ -180,7 +134,7 @@ function toAuthUser(row: {
   }
 }
 
-function setVerifyEmailCookie(email: string): void {
+function setVerifyEmailCookie(email: string, devOtp?: string): void {
   setCookie(VERIFY_EMAIL_COOKIE_NAME, email.toLowerCase(), {
     httpOnly: true,
     sameSite: 'lax',
@@ -188,10 +142,22 @@ function setVerifyEmailCookie(email: string): void {
     maxAge: VERIFY_EMAIL_COOKIE_TTL_SEC,
     secure: process.env.NODE_ENV === 'production',
   })
+  if (shouldExposeDevOtp() && devOtp) {
+    setCookie(DEV_OTP_COOKIE_NAME, devOtp, {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: VERIFY_EMAIL_COOKIE_TTL_SEC,
+      secure: process.env.NODE_ENV === 'production',
+    })
+  } else {
+    deleteCookie(DEV_OTP_COOKIE_NAME, { path: '/' })
+  }
 }
 
 function clearVerifyEmailCookie(): void {
   deleteCookie(VERIFY_EMAIL_COOKIE_NAME, { path: '/' })
+  deleteCookie(DEV_OTP_COOKIE_NAME, { path: '/' })
 }
 
 function normalizeDisplayName(raw: string): string {
@@ -275,14 +241,20 @@ export const loginStudent = createServerFn({ method: 'POST' })
   .validator(
     z.object({
       email: z.string().trim().email('Enter a valid @student.uitm.edu.my email.'),
-      password: z.string().min(1, 'Password is required.'),
+      password: z
+        .string()
+        .min(1, 'Password is required.')
+        .max(128, 'Password is too long.'),
     }),
   )
   .handler(async ({ data }) => {
     const email = data.email.toLowerCase()
-    const rate = checkRateLimit(`login:${email}`, {
+    const rate = checkIpAndKeyRateLimit({
+      key: `login:${email}`,
       limit: 10,
       windowMs: 60_000,
+      ipPrefix: 'login-ip',
+      ipLimit: 30,
     })
     if (!rate.allowed) {
       return {
@@ -308,15 +280,15 @@ export const loginStudent = createServerFn({ method: 'POST' })
     }
 
     if (user.role !== 'banned' && !user.isVerified) {
-      let otpCode = user.otpCode
-      if (!otpCode) {
-        otpCode = String(crypto.randomInt(100000, 999999))
-        await db
-          .update(schema.users)
-          .set({ otpCode })
-          .where(eq(schema.users.userId, user.userId))
-      }
-      setVerifyEmailCookie(user.email)
+      const otpCode = String(crypto.randomInt(100000, 999999))
+      await db
+        .update(schema.users)
+        .set({
+          otpCode: hashSignupOtp(user.email, otpCode),
+          otpExpiresAt: new Date(Date.now() + SIGNUP_OTP_TTL_MS),
+        })
+        .where(eq(schema.users.userId, user.userId))
+      setVerifyEmailCookie(user.email, otpCode)
       await sendOtpEmail({ to: user.email, name: user.name, otpCode })
       return {
         ok: false as const,
@@ -340,15 +312,21 @@ export const registerStudent = createServerFn({ method: 'POST' })
     z.object({
       email: z.string().trim().email(),
       name: z.string().trim().min(2, 'Full name must be at least 2 characters.'),
-      password: z.string().min(6, 'Password must be at least 6 characters.'),
+      password: z
+        .string()
+        .min(6, 'Password must be at least 6 characters.')
+        .max(128, 'Password is too long.'),
       campus: z.string().trim().min(2, 'Please select your UiTM campus.'),
     }),
   )
   .handler(async ({ data }) => {
     const email = data.email.toLowerCase()
-    const rate = checkRateLimit(`register:${email}`, {
+    const rate = checkIpAndKeyRateLimit({
+      key: `register:${email}`,
       limit: 5,
       windowMs: 600_000,
+      ipPrefix: 'register-ip',
+      ipLimit: 15,
     })
     if (!rate.allowed) {
       return {
@@ -401,10 +379,11 @@ export const registerStudent = createServerFn({ method: 'POST' })
       campus: resolvedCampus,
       role: 'student',
       isVerified: false,
-      otpCode,
+      otpCode: hashSignupOtp(email, otpCode),
+      otpExpiresAt: new Date(Date.now() + SIGNUP_OTP_TTL_MS),
     })
 
-    setVerifyEmailCookie(email)
+    setVerifyEmailCookie(email, otpCode)
     await sendOtpEmail({ to: email, name: data.name, otpCode })
 
     return {
@@ -441,7 +420,9 @@ export const getPendingVerification = createServerFn({ method: 'GET' }).handler(
 
     return {
       email: user.email,
-      devOtp: shouldExposeDevOtp() ? (user.otpCode ?? null) : null,
+      devOtp: shouldExposeDevOtp()
+        ? (getCookie(DEV_OTP_COOKIE_NAME) ?? null)
+        : null,
     }
   },
 )
@@ -454,9 +435,19 @@ export const resendStudentOtp = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data }) => {
     const email = data.email.toLowerCase()
-    const rate = checkRateLimit(`resend-otp:${email}`, {
+    if (!isUitmStudentEmail(email)) {
+      return {
+        ok: false as const,
+        error: 'Enter a 10-digit @student.uitm.edu.my student email address.',
+      }
+    }
+
+    const rate = checkIpAndKeyRateLimit({
+      key: `resend-otp:${email}`,
       limit: 3,
       windowMs: 300_000,
+      ipPrefix: 'resend-otp-ip',
+      ipLimit: 10,
     })
     if (!rate.allowed) {
       return {
@@ -472,41 +463,34 @@ export const resendStudentOtp = createServerFn({ method: 'POST' })
       .where(eq(schema.users.email, email))
       .limit(1)
 
-    if (!user) {
-      return {
-        ok: false as const,
-        error: 'No pending student account found for that email. Register first.',
+    if (!user || user.role === 'banned' || user.isVerified) {
+      if (user?.isVerified) {
+        clearVerifyEmailCookie()
       }
-    }
-
-    if (user.role === 'banned') {
       return {
-        ok: false as const,
-        error: 'This account is suspended. Sign in to submit an appeal.',
-      }
-    }
-
-    if (user.isVerified) {
-      clearVerifyEmailCookie()
-      return {
-        ok: false as const,
-        error:
-          'This account is already verified. Sign in with your password or Google.',
+        ok: true as const,
+        email,
+        message: NEUTRAL_VERIFY_RESEND_MESSAGE,
+        devOtp: undefined,
       }
     }
 
     const otpCode = String(crypto.randomInt(100000, 999999))
     await db
       .update(schema.users)
-      .set({ otpCode })
+      .set({
+        otpCode: hashSignupOtp(user.email, otpCode),
+        otpExpiresAt: new Date(Date.now() + SIGNUP_OTP_TTL_MS),
+      })
       .where(eq(schema.users.userId, user.userId))
 
-    setVerifyEmailCookie(user.email)
+    setVerifyEmailCookie(user.email, otpCode)
     await sendOtpEmail({ to: user.email, name: user.name, otpCode })
 
     return {
       ok: true as const,
       email: user.email,
+      message: NEUTRAL_VERIFY_RESEND_MESSAGE,
       devOtp: shouldExposeDevOtp() ? otpCode : undefined,
     }
   })
@@ -515,14 +499,17 @@ export const verifyStudentOtp = createServerFn({ method: 'POST' })
   .validator(
     z.object({
       email: z.string().trim().email(),
-      otp: z.string().trim().length(6, 'Enter the 6-digit verification code.'),
+      otp: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit verification code.'),
     }),
   )
   .handler(async ({ data }) => {
     const email = data.email.toLowerCase()
-    const rate = checkRateLimit(`verify-otp:${email}`, {
+    const rate = checkIpAndKeyRateLimit({
+      key: `verify-otp:${email}`,
       limit: 10,
       windowMs: 600_000,
+      ipPrefix: 'verify-otp-ip',
+      ipLimit: 20,
     })
     if (!rate.allowed) {
       return {
@@ -531,6 +518,9 @@ export const verifyStudentOtp = createServerFn({ method: 'POST' })
       }
     }
 
+    const invalidOtpError =
+      'Invalid or expired 6-digit verification code. Request a new code and try again.'
+
     const db = await getDb()
     const [user] = await db
       .select()
@@ -538,25 +528,24 @@ export const verifyStudentOtp = createServerFn({ method: 'POST' })
       .where(eq(schema.users.email, email))
       .limit(1)
 
-    if (!user) {
-      return { ok: false as const, error: 'Student account not found.' }
+    if (!user || user.isVerified || user.role === 'banned') {
+      if (user?.isVerified) clearVerifyEmailCookie()
+      return { ok: false as const, error: invalidOtpError }
     }
 
-    if (user.isVerified) {
-      clearVerifyEmailCookie()
-      return {
-        ok: false as const,
-        error: 'This account is already verified. Sign in to continue.',
-      }
-    }
-
-    if (user.otpCode !== data.otp) {
-      return { ok: false as const, error: 'Invalid 6-digit OTP code.' }
+    const isExpired =
+      !user.otpExpiresAt || user.otpExpiresAt.getTime() <= Date.now()
+    if (
+      isExpired ||
+      !user.otpCode ||
+      !safeHexEqual(user.otpCode, hashSignupOtp(email, data.otp))
+    ) {
+      return { ok: false as const, error: invalidOtpError }
     }
 
     await db
       .update(schema.users)
-      .set({ isVerified: true, otpCode: null })
+      .set({ isVerified: true, otpCode: null, otpExpiresAt: null })
       .where(eq(schema.users.userId, user.userId))
 
     clearVerifyEmailCookie()
@@ -574,6 +563,18 @@ export const googleAuthStudent = createServerFn({ method: 'POST' })
     }),
   )
   .handler(async ({ data }) => {
+    const clientIp = getClientIp() ?? 'global'
+    const googleRate = checkRateLimit(`google-auth:${clientIp}`, {
+      limit: 20,
+      windowMs: 60_000,
+    })
+    if (!googleRate.allowed) {
+      return {
+        ok: false as const,
+        error: `Too many Google sign-in attempts. Try again in ${googleRate.retryAfterSec}s.`,
+      }
+    }
+
     const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() || ''
     if (!googleClientId) {
       return {
@@ -647,7 +648,7 @@ export const googleAuthStudent = createServerFn({ method: 'POST' })
     } else if (user.role !== 'banned' && !user.isVerified) {
       const [updated] = await db
         .update(schema.users)
-        .set({ isVerified: true, otpCode: null })
+        .set({ isVerified: true, otpCode: null, otpExpiresAt: null })
         .where(eq(schema.users.userId, user.userId))
         .returning()
       user = updated
@@ -706,9 +707,12 @@ export const requestPasswordReset = createServerFn({ method: 'POST' })
       }
     }
 
-    const rate = checkRateLimit(`reset-req:${email}`, {
+    const rate = checkIpAndKeyRateLimit({
+      key: `reset-req:${email}`,
       limit: 3,
       windowMs: 300_000,
+      ipPrefix: 'reset-req-ip',
+      ipLimit: 10,
     })
     if (!rate.allowed) {
       return {
@@ -776,9 +780,12 @@ export const resetStudentPassword = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data }) => {
     const email = data.email.toLowerCase()
-    const rate = checkRateLimit(`reset-submit:${email}`, {
+    const rate = checkIpAndKeyRateLimit({
+      key: `reset-submit:${email}`,
       limit: 5,
       windowMs: 600_000,
+      ipPrefix: 'reset-submit-ip',
+      ipLimit: 15,
     })
     if (!rate.allowed) {
       return {

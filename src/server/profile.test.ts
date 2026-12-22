@@ -1,3 +1,5 @@
+import fs from 'node:fs/promises'
+import path from 'node:path'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -10,6 +12,7 @@ import type { AuthUser } from './auth'
 
 let testDbHandle: Awaited<ReturnType<typeof createInMemoryTestDb>>
 let mockCurrentUser: AuthUser | null = null
+const mockCreateUserSession = vi.fn(async (_userId: number) => {})
 
 vi.mock('@tanstack/react-start', () => ({
   createServerFn: () => mockCreateServerFn(),
@@ -22,6 +25,10 @@ vi.mock('../db', () => ({
 
 vi.mock('./auth', () => ({
   getCurrentUser: async () => mockCurrentUser,
+}))
+
+vi.mock('./session', () => ({
+  createUserSession: (userId: number) => mockCreateUserSession(userId),
 }))
 
 import {
@@ -216,24 +223,55 @@ describe('server/profile', () => {
     })
     expect(badAvatar.ok).toBe(false)
 
-    const okRes = await updateMyProfile({
+    const otherStudentAvatar = `/uploads/avatars/avatar_${buyer.userId}_stolen.png`
+    const stolenAvatarRes = await updateMyProfile({
       data: {
-        name: 'Nadia A.',
-        bio: 'CS & Design student at Shah Alam.',
-        campus: 'UiTM Kampus Puncak Alam',
-        profilePicture: '/uploads/avatars/avatar_test-123.png',
+        name: 'Nadia Designer',
+        bio: 'Updated bio',
+        campus: 'UiTM Shah Alam',
+        profilePicture: otherStudentAvatar,
       },
     })
-    expect(okRes.ok).toBe(true)
-    if (!okRes.ok) return
-    expect(okRes.user.name).toBe('Nadia A.')
-    expect(okRes.user.campus).toBe('UiTM Kampus Puncak Alam')
-    expect(okRes.user.profilePicture).toBe('/uploads/avatars/avatar_test-123.png')
-    mockCurrentUser = okRes.user
+    expect(stolenAvatarRes.ok).toBe(false)
+
+    // Verify a real file belonging to buyer is untouched even if seller tries to clear/overwrite
+    const avatarDir = path.resolve(process.cwd(), '.data/uploads/avatars')
+    await fs.mkdir(avatarDir, { recursive: true })
+    const buyerDiskFile = path.join(avatarDir, `avatar_${buyer.userId}_real.png`)
+    await fs.writeFile(buyerDiskFile, Buffer.from('fake-png'))
+    try {
+      const ownedAvatar = `/uploads/avatars/avatar_${seller.userId}_test-123.png`
+      const okRes = await updateMyProfile({
+        data: {
+          name: 'Nadia A.',
+          bio: 'CS & Design student at Shah Alam.',
+          campus: 'UiTM Kampus Puncak Alam',
+          profilePicture: ownedAvatar,
+        },
+      })
+      expect(okRes.ok).toBe(true)
+      if (!okRes.ok) return
+      expect(okRes.user.name).toBe('Nadia A.')
+      expect(okRes.user.campus).toBe('UiTM Kampus Puncak Alam')
+      expect(okRes.user.profilePicture).toBe(ownedAvatar)
+      mockCurrentUser = okRes.user
+      await expect(fs.access(buyerDiskFile)).resolves.toBeUndefined()
+    } finally {
+      await fs.rm(buyerDiskFile, { force: true })
+    }
   })
 
-  it('validates current password and updates hash on changeMyPassword', async () => {
+  it('validates current password, updates hash, and revokes old sessions on changeMyPassword', async () => {
     mockCurrentUser = seller
+    mockCreateUserSession.mockClear()
+
+    // Seed an existing session that must be revoked when password changes
+    await testDbHandle.db.insert(schema.sessions).values({
+      id: 'old-session-before-pw-change',
+      userId: seller.userId,
+      data: '{}',
+      expiresAt: new Date(Date.now() + 60_000),
+    })
 
     const wrongCurrent = await changeMyPassword({
       data: {
@@ -266,6 +304,13 @@ describe('server/profile', () => {
       .limit(1)
 
     expect(await bcrypt.compare('NewPassword123!', row.password)).toBe(true)
+
+    const remainingSessions = await testDbHandle.db
+      .select()
+      .from(schema.sessions)
+      .where(eq(schema.sessions.userId, seller.userId))
+    expect(remainingSessions).toHaveLength(0)
+    expect(mockCreateUserSession).toHaveBeenCalledWith(seller.userId)
   })
 
   it('lists only reports submitted by the signed-in student', async () => {

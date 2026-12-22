@@ -63,7 +63,8 @@ export const users = pgTable(
     profilePicture: varchar('profile_picture', { length: 255 }),
     bio: text('bio'),
     isVerified: boolean('is_verified').notNull().default(false),
-    otpCode: varchar('otp_code', { length: 10 }),
+    otpCode: varchar('otp_code', { length: 64 }),
+    otpExpiresAt: timestamp('otp_expires_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -121,6 +122,7 @@ export const orders = pgTable(
       .notNull()
       .references(() => gigs.gigId, { onDelete: 'cascade' }),
     status: orderStatusEnum('status').notNull().default('pending'),
+    unitPrice: numeric('unit_price', { precision: 10, scale: 2 }),
     paymentProofPath: varchar('payment_proof_path', { length: 255 }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()

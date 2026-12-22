@@ -138,12 +138,10 @@ function VerifyEmailPage() {
       }
       setEmail(res.email)
       setEditingEmail(false)
-      if (res.devOtp) {
-        setDevOtp(res.devOtp)
-      }
+      setDevOtp(res.devOtp ?? null)
       setOtp('')
       setCooldownSeconds(30)
-      setStatusMessage('A new 6-digit code was issued.')
+      setStatusMessage(res.message)
     } finally {
       setIsResending(false)
     }

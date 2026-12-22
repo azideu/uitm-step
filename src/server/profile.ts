@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { getDb, schema } from '../db'
 import { getCampusCode, shortCampusName, UITM_CAMPUSES } from '../lib/uitm'
 import type { AuthUser } from './auth'
+import { createUserSession } from './session'
 import { requireVerifiedStudent } from './guard'
 import type { GigListItem } from './marketplace'
 import { checkRateLimit } from './rateLimit'
@@ -328,7 +329,10 @@ export const updateMyProfile = createServerFn({ method: 'POST' })
     if (data.profilePicture !== undefined) {
       if (data.profilePicture === null || data.profilePicture === '') {
         nextPicture = null
-      } else if (isAllowedAvatarUrl(data.profilePicture)) {
+      } else if (
+        data.profilePicture === auth.user.profilePicture ||
+        isAllowedAvatarUrl(data.profilePicture, auth.user.userId)
+      ) {
         nextPicture = data.profilePicture
       } else {
         return {
@@ -362,7 +366,20 @@ export const updateMyProfile = createServerFn({ method: 'POST' })
       })
 
     if (previousPicture && previousPicture !== nextPicture) {
-      await deleteLocalAvatar(previousPicture)
+      const [otherRef] = await db
+        .select({ userId: schema.users.userId })
+        .from(schema.users)
+        .where(
+          and(
+            eq(schema.users.profilePicture, previousPicture),
+            ne(schema.users.userId, auth.user.userId),
+          ),
+        )
+        .limit(1)
+
+      if (!otherRef) {
+        await deleteLocalAvatar(previousPicture, auth.user.userId)
+      }
     }
 
     return {
@@ -374,7 +391,10 @@ export const updateMyProfile = createServerFn({ method: 'POST' })
 export const changeMyPassword = createServerFn({ method: 'POST' })
   .validator(
     z.object({
-      currentPassword: z.string().min(1, 'Current password is required.'),
+      currentPassword: z
+        .string()
+        .min(1, 'Current password is required.')
+        .max(128, 'Current password is too long.'),
       newPassword: z
         .string()
         .min(8, 'New password must be at least 8 characters.')
@@ -426,11 +446,18 @@ export const changeMyPassword = createServerFn({ method: 'POST' })
     }
 
     const hashed = await bcrypt.hash(data.newPassword, 10)
-    await db
-      .update(schema.users)
-      .set({ password: hashed })
-      .where(eq(schema.users.userId, auth.user.userId))
+    await db.transaction(async (tx) => {
+      await tx
+        .update(schema.users)
+        .set({ password: hashed })
+        .where(eq(schema.users.userId, auth.user.userId))
 
+      await tx
+        .delete(schema.sessions)
+        .where(eq(schema.sessions.userId, auth.user.userId))
+    })
+
+    await createUserSession(auth.user.userId)
     return { ok: true as const }
   })
 

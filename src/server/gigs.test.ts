@@ -187,5 +187,21 @@ describe('server/gigs', () => {
     })
     expect(reactivated.ok).toBe(true)
     if (reactivated.ok) expect(reactivated.status).toBe('active')
+
+    // Rejects arbitrary external HTTPS image URLs at runtime schema validation
+    await expect(
+      createGig({
+        data: {
+          title: 'External Tracker Image Gig',
+          category: 'Tech',
+          price: 30,
+          description:
+            'Attempting to save an arbitrary external HTTPS cover URL.',
+          imageUrl: 'https://evil.example.com/tracker.png',
+          youtubeUrl: null,
+          tagIds: [],
+        },
+      }),
+    ).rejects.toThrow(/uploaded cover image/i)
   })
 })
