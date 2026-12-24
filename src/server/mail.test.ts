@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   isEmailDeliveryConfigured,
+  sendNotificationEmail,
   sendOtpEmail,
   sendPasswordResetEmail,
 } from './mail'
@@ -132,5 +133,36 @@ describe('server/mail', () => {
     const webhookBody = JSON.parse(String(init?.body))
     expect(webhookBody.resetCode).toBe('998877')
     expect(webhookBody.purpose).toBe('password_reset')
+  })
+
+  it('sends notification emails via dev fallback and Resend', async () => {
+    delete process.env.RESEND_API_KEY
+    delete process.env.MAIL_WEBHOOK_URL
+
+    const devRes = await sendNotificationEmail({
+      to: '2024000005@student.uitm.edu.my',
+      name: 'Nadia',
+      title: 'New order #12',
+      body: 'A student placed an order for your listing.',
+    })
+    expect(devRes).toEqual({ delivered: false, provider: 'dev' })
+
+    process.env.RESEND_API_KEY = 're_test_notify'
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: 'msg_notify' }), { status: 200 }),
+      )
+
+    const resendRes = await sendNotificationEmail({
+      to: '2024000005@student.uitm.edu.my',
+      name: 'Nadia',
+      title: 'Payment received for Order #12',
+      body: 'Payment confirmed.',
+    })
+    expect(resendRes).toEqual({ delivered: true, provider: 'resend' })
+    const payload = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body))
+    expect(payload.subject).toBe('UiTM STEP: Payment received for Order #12')
+    expect(payload.text).toMatch(/Payment confirmed\./)
   })
 })

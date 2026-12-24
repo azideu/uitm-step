@@ -5,6 +5,7 @@ import { getDb, schema } from '../db'
 import { shortCampusName } from '../lib/uitm'
 import { getCurrentUser } from './auth'
 import { requireAdmin } from './guard'
+import { createNotification } from './notify'
 
 export type OrderStatus =
   | 'pending'
@@ -415,6 +416,7 @@ export const resolveAdminReport = createServerFn({ method: 'POST' })
     const [report] = await db
       .select({
         reportId: schema.reports.reportId,
+        reporterId: schema.reports.reporterId,
         reportedId: schema.reports.reportedId,
       })
       .from(schema.reports)
@@ -470,6 +472,14 @@ export const resolveAdminReport = createServerFn({ method: 'POST' })
           .where(eq(schema.gigs.sellerId, report.reportedId))
       })
 
+      await createNotification({
+        userId: report.reporterId,
+        type: 'report_resolved',
+        title: `Report #${data.reportId} updated`,
+        body: 'Action was taken on your report and the reported account has been suspended.',
+        href: '/profile',
+      })
+
       return {
         ok: true as const,
         reportId: data.reportId,
@@ -481,6 +491,17 @@ export const resolveAdminReport = createServerFn({ method: 'POST' })
       .update(schema.reports)
       .set({ status: data.action, adminNote: noteValue })
       .where(eq(schema.reports.reportId, data.reportId))
+
+    await createNotification({
+      userId: report.reporterId,
+      type: 'report_resolved',
+      title: `Report #${data.reportId} updated`,
+      body:
+        data.action === 'dismissed'
+          ? 'Your submitted report was reviewed and dismissed by a moderator.'
+          : 'Your submitted report has been marked as reviewed by a moderator.',
+      href: '/profile',
+    })
 
     return {
       ok: true as const,
@@ -541,6 +562,7 @@ export const resolveAdminAppeal = createServerFn({ method: 'POST' })
         return {
           ok: true as const,
           appealId: data.appealId,
+          userId: appeal.userId,
           status: 'approved' as const,
         }
       }
@@ -553,9 +575,41 @@ export const resolveAdminAppeal = createServerFn({ method: 'POST' })
       return {
         ok: true as const,
         appealId: data.appealId,
+        userId: appeal.userId,
         status: 'rejected' as const,
       }
     })
+
+    if (outcome.ok) {
+      const [appellant] = await db
+        .select({ name: schema.users.name, email: schema.users.email })
+        .from(schema.users)
+        .where(eq(schema.users.userId, outcome.userId))
+        .limit(1)
+
+      const approved = outcome.status === 'approved'
+      const bodyBase = approved
+        ? 'Your suspension appeal was approved and your student account has been reinstated.'
+        : 'Your suspension appeal was rejected. This decision is final.'
+      const body = noteValue ? `${bodyBase} Note: ${noteValue}` : bodyBase
+
+      await createNotification({
+        userId: outcome.userId,
+        type: 'appeal_resolved',
+        title: approved ? 'Ban appeal approved' : 'Ban appeal rejected',
+        body,
+        href: approved ? '/dashboard' : '/banned',
+        email: appellant
+          ? { to: appellant.email, name: appellant.name }
+          : null,
+      })
+
+      return {
+        ok: true as const,
+        appealId: outcome.appealId,
+        status: outcome.status,
+      }
+    }
 
     return outcome
   })
@@ -575,8 +629,14 @@ export const overrideAdminOrderStatus = createServerFn({ method: 'POST' })
 
     const db = await getDb()
     const [existing] = await db
-      .select({ orderId: schema.orders.orderId })
+      .select({
+        orderId: schema.orders.orderId,
+        buyerId: schema.orders.buyerId,
+        sellerId: schema.gigs.sellerId,
+        gigTitle: schema.gigs.title,
+      })
       .from(schema.orders)
+      .innerJoin(schema.gigs, eq(schema.orders.gigId, schema.gigs.gigId))
       .where(eq(schema.orders.orderId, data.orderId))
       .limit(1)
 
@@ -588,6 +648,23 @@ export const overrideAdminOrderStatus = createServerFn({ method: 'POST' })
       .update(schema.orders)
       .set({ status: data.status })
       .where(eq(schema.orders.orderId, data.orderId))
+
+    await Promise.all([
+      createNotification({
+        userId: existing.buyerId,
+        type: 'order_status_admin',
+        title: `Order #${data.orderId} updated by moderator`,
+        body: `Status for "${existing.gigTitle}" was updated to ${data.status}.`,
+        href: '/dashboard?mode=buying',
+      }),
+      createNotification({
+        userId: existing.sellerId,
+        type: 'order_status_admin',
+        title: `Order #${data.orderId} updated by moderator`,
+        body: `Status for "${existing.gigTitle}" was updated to ${data.status}.`,
+        href: '/dashboard?mode=selling',
+      }),
+    ])
 
     return {
       ok: true as const,

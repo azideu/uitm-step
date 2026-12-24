@@ -35,6 +35,23 @@ DO $$ BEGIN
   CREATE TYPE message_status AS ENUM ('sent', 'delivered');
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
+DO $$ BEGIN
+  CREATE TYPE notification_type AS ENUM (
+    'order_created',
+    'order_paid',
+    'order_delivered',
+    'order_completed',
+    'order_cancelled',
+    'order_status_admin',
+    'review_received',
+    'report_submitted',
+    'report_resolved',
+    'appeal_submitted',
+    'appeal_resolved',
+    'feedback_submitted'
+  );
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
 CREATE TABLE IF NOT EXISTS users (
   user_id SERIAL PRIMARY KEY,
   student_id VARCHAR(20) NOT NULL UNIQUE,
@@ -178,6 +195,18 @@ CREATE TABLE IF NOT EXISTS feedback (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS notifications (
+  notification_id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  type notification_type NOT NULL,
+  title VARCHAR(140) NOT NULL,
+  body TEXT NOT NULL,
+  href VARCHAR(255) NOT NULL,
+  is_read BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_read_created ON notifications(user_id, is_read, created_at);
+
 ALTER TABLE users ALTER COLUMN otp_code TYPE VARCHAR(64);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_expires_at TIMESTAMPTZ;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS unit_price NUMERIC(10, 2);
@@ -213,6 +242,7 @@ export async function seedDatabaseIfEmpty(
     await db.delete(schema.gigTags)
     await db.delete(schema.gigs)
     await db.delete(schema.tags)
+    await db.delete(schema.notifications)
     await db.delete(schema.passwordResetTokens)
     await db.delete(schema.sessions)
     await db.delete(schema.users)

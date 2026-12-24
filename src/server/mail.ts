@@ -123,3 +123,30 @@ export async function sendPasswordResetEmail(params: {
     },
   })
 }
+
+export async function sendNotificationEmail(params: {
+  to: string
+  name: string
+  title: string
+  body: string
+}): Promise<SendOtpEmailResult> {
+  const subject = `UiTM STEP: ${params.title}`
+  const text = [
+    `Hi ${params.name},`,
+    '',
+    params.body,
+    '',
+    'Sign in to UiTM STEP to view details and take action.',
+  ].join('\n')
+
+  return deliverEmail({
+    to: params.to,
+    name: params.name,
+    subject,
+    text,
+    webhookPayload: {
+      purpose: 'notification',
+      title: params.title,
+    },
+  })
+}

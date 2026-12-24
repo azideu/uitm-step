@@ -5,6 +5,7 @@ import { getDb, schema } from '../db'
 import { getCampusCode, getCampusMatchValues, shortCampusName } from '../lib/uitm'
 import { getCurrentUser } from './auth'
 import { requireVerifiedStudent } from './guard'
+import { createNotification } from './notify'
 import { checkRateLimit } from './rateLimit'
 
 export type GigSortOption =
@@ -464,11 +465,14 @@ export const createOrderForGig = createServerFn({ method: 'POST' })
     const [gig] = await db
       .select({
         gigId: schema.gigs.gigId,
+        gigTitle: schema.gigs.title,
         sellerId: schema.gigs.sellerId,
         price: schema.gigs.price,
         status: schema.gigs.status,
         sellerRole: schema.users.role,
         sellerVerified: schema.users.isVerified,
+        sellerName: schema.users.name,
+        sellerEmail: schema.users.email,
       })
       .from(schema.gigs)
       .innerJoin(schema.users, eq(schema.gigs.sellerId, schema.users.userId))
@@ -519,6 +523,15 @@ export const createOrderForGig = createServerFn({ method: 'POST' })
         status: 'pending',
       })
       .returning({ orderId: schema.orders.orderId })
+
+    await createNotification({
+      userId: gig.sellerId,
+      type: 'order_created',
+      title: `New order #${created.orderId}`,
+      body: `${user.name} placed an order for "${gig.gigTitle}".`,
+      href: '/dashboard?mode=selling',
+      email: { to: gig.sellerEmail, name: gig.sellerName },
+    })
 
     return { ok: true as const, orderId: created.orderId }
   })

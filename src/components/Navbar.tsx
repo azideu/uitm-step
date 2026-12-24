@@ -21,13 +21,14 @@ import type { AuthUser } from '../server/auth'
 import { logoutStudent } from '../server/auth'
 import { getUnreadMessageCount } from '../server/chat'
 import { shortCampusName } from '../lib/uitm'
+import { NotificationBell } from './NotificationBell'
 
 interface NavbarProps {
   currentUser: AuthUser | null
 }
 
 const NAV_LINK_CLASS =
-  'rounded-md px-3.5 py-2 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700]'
+  'whitespace-nowrap rounded-md px-2.5 py-2 transition-colors hover:bg-white/10 hover:text-[#FFD700] focus-visible:outline-[#FFD700] xl:px-3.5'
 
 const NAV_ACTIVE_PROPS = {
   className:
@@ -101,7 +102,7 @@ export function Navbar({ currentUser }: NavbarProps) {
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-1 text-sm font-medium text-white/90 md:flex"
+          className="hidden items-center gap-0.5 text-sm font-medium text-white/90 lg:flex xl:gap-1"
         >
           <Link
             to="/marketplace"
@@ -167,14 +168,17 @@ export function Navbar({ currentUser }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-2">
+          {currentUser && currentUser.role !== 'banned' && (
+            <NotificationBell currentUser={currentUser} />
+          )}
           {currentUser ? (
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="hidden items-center gap-2 lg:flex">
               {currentUser.role === 'student' && (
                 <Button
                   asChild
                   variant="secondary"
                   size="sm"
-                  className="rounded-full px-3.5 text-xs font-bold"
+                  className="shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-bold"
                 >
                   <Link to="/gigs/new">
                     <Plus aria-hidden="true" className="h-3.5 w-3.5" />
@@ -186,7 +190,7 @@ export function Navbar({ currentUser }: NavbarProps) {
                 <Link
                   to="/admin"
                   search={{ tab: undefined }}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1 pr-3 pl-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700]"
+                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/10 py-1 pr-3 pl-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700]"
                 >
                   <Avatar size="sm" className="after:border-transparent">
                     {currentUser.profilePicture && (
@@ -197,14 +201,14 @@ export function Navbar({ currentUser }: NavbarProps) {
                     </AvatarFallback>
                   </Avatar>
                   <span>{currentUser.name}</span>
-                  <span className="border-l border-white/25 pl-2 font-mono text-xs text-[#FFE875]">
+                  <span className="hidden border-l border-white/25 pl-2 font-mono text-xs text-[#FFE875] xl:inline">
                     Admin
                   </span>
                 </Link>
               ) : (
                 <Link
                   to="/profile"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1 pr-3 pl-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700]"
+                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/10 py-1 pr-3 pl-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-[#FFD700]"
                 >
                   <Avatar size="sm" className="after:border-transparent">
                     {currentUser.profilePicture && (
@@ -215,7 +219,7 @@ export function Navbar({ currentUser }: NavbarProps) {
                     </AvatarFallback>
                   </Avatar>
                   <span>{currentUser.name}</span>
-                  <span className="border-l border-white/25 pl-2 font-mono text-xs text-[#FFE875]">
+                  <span className="hidden border-l border-white/25 pl-2 font-mono text-xs text-[#FFE875] xl:inline">
                     {shortCampusName(currentUser.campus)}
                   </span>
                 </Link>
@@ -225,19 +229,19 @@ export function Navbar({ currentUser }: NavbarProps) {
                 variant="outline"
                 size="sm"
                 onClick={handleLogout}
-                className="rounded-full border-white/35 bg-transparent px-4 text-xs font-semibold text-white hover:border-white hover:bg-white/15 hover:text-white focus-visible:outline-[#FFD700]"
+                className="shrink-0 whitespace-nowrap rounded-full border-white/35 bg-transparent px-4 text-xs font-semibold text-white hover:border-white hover:bg-white/15 hover:text-white focus-visible:outline-[#FFD700]"
               >
                 Sign out
               </Button>
             </div>
           ) : (
             <>
-              <div className="hidden items-center gap-2 md:flex">
+              <div className="hidden items-center gap-2 lg:flex">
                 <Button
                   asChild
                   variant="ghost"
                   size="default"
-                  className="text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-[#FFD700]"
+                  className="whitespace-nowrap text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-[#FFD700]"
                 >
                   <Link to="/login">Login</Link>
                 </Button>
@@ -245,7 +249,7 @@ export function Navbar({ currentUser }: NavbarProps) {
                   asChild
                   variant="secondary"
                   size="default"
-                  className="rounded-full px-5 text-sm font-bold"
+                  className="whitespace-nowrap rounded-full px-5 text-sm font-bold"
                 >
                   <Link to="/register">Register</Link>
                 </Button>
@@ -254,7 +258,7 @@ export function Navbar({ currentUser }: NavbarProps) {
                 asChild
                 variant="secondary"
                 size="sm"
-                className="rounded-full px-3.5 text-xs font-bold md:hidden"
+                className="rounded-full px-3.5 text-xs font-bold lg:hidden"
               >
                 <Link to="/register">Register</Link>
               </Button>
@@ -271,7 +275,7 @@ export function Navbar({ currentUser }: NavbarProps) {
                   mobileOpen ? 'Close navigation menu' : 'Open navigation menu'
                 }
                 aria-expanded={mobileOpen}
-                className="h-10 w-10 rounded-lg border border-white/25 bg-white/10 text-white hover:bg-white/15 hover:text-white focus-visible:outline-[#FFD700] md:hidden"
+                className="h-10 w-10 rounded-lg border border-white/25 bg-white/10 text-white hover:bg-white/15 hover:text-white focus-visible:outline-[#FFD700] lg:hidden"
               >
                 <Menu className="h-5 w-5" />
               </Button>

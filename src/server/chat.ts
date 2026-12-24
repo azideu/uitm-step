@@ -5,6 +5,7 @@ import { getDb, schema } from '../db'
 import { getCampusCode, shortCampusName } from '../lib/uitm'
 import { getCurrentUser } from './auth'
 import { requireVerifiedStudent } from './guard'
+import { notifyVerifiedAdmins } from './notify'
 import { checkRateLimit } from './rateLimit'
 
 export const TYPING_WINDOW_MS = 6_000
@@ -577,6 +578,13 @@ export const submitUserReport = createServerFn({ method: 'POST' })
       reason: data.reason,
       details: data.details,
       status: 'pending',
+    })
+
+    await notifyVerifiedAdmins({
+      type: 'report_submitted',
+      title: 'New infraction report',
+      body: `${me.name} submitted a ${data.reason.replace(/_/g, ' ')} report.`,
+      href: '/admin?tab=reports',
     })
 
     return { ok: true as const }

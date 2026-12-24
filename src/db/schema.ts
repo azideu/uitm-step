@@ -49,6 +49,20 @@ export const appealStatusEnum = pgEnum('appeal_status', [
   'rejected',
 ])
 export const messageStatusEnum = pgEnum('message_status', ['sent', 'delivered'])
+export const notificationTypeEnum = pgEnum('notification_type', [
+  'order_created',
+  'order_paid',
+  'order_delivered',
+  'order_completed',
+  'order_cancelled',
+  'order_status_admin',
+  'review_received',
+  'report_submitted',
+  'report_resolved',
+  'appeal_submitted',
+  'appeal_resolved',
+  'feedback_submitted',
+])
 
 export const users = pgTable(
   'users',
@@ -289,3 +303,28 @@ export const feedback = pgTable('feedback', {
     .notNull()
     .defaultNow(),
 })
+
+export const notifications = pgTable(
+  'notifications',
+  {
+    notificationId: serial('notification_id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.userId, { onDelete: 'cascade' }),
+    type: notificationTypeEnum('type').notNull(),
+    title: varchar('title', { length: 140 }).notNull(),
+    body: text('body').notNull(),
+    href: varchar('href', { length: 255 }).notNull(),
+    isRead: boolean('is_read').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('idx_notifications_user_read_created').on(
+      t.userId,
+      t.isRead,
+      t.createdAt,
+    ),
+  ],
+)

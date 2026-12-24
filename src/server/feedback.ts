@@ -6,6 +6,7 @@ import {
   isValidMalaysiaPhone,
   resolveCampusValue,
 } from '../lib/uitm'
+import { notifyVerifiedAdmins } from './notify'
 import { checkIpAndKeyRateLimit } from './rateLimit'
 
 export const FEEDBACK_NATURES = [
@@ -92,6 +93,13 @@ export const submitFeedback = createServerFn({ method: 'POST' })
         id: schema.feedback.id,
         createdAt: schema.feedback.createdAt,
       })
+
+    await notifyVerifiedAdmins({
+      type: 'feedback_submitted',
+      title: `New student ${data.nature.toLowerCase()}`,
+      body: `${data.name} submitted ${data.nature.toLowerCase()} feedback.`,
+      href: '/admin?tab=feedback',
+    })
 
     return {
       ok: true as const,

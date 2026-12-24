@@ -6,6 +6,7 @@ import { getDb, schema } from '../db'
 import { getCampusCode, shortCampusName } from '../lib/uitm'
 import { getCurrentUser } from './auth'
 import { requireVerifiedStudent } from './guard'
+import { createNotification } from './notify'
 import { checkRateLimit } from './rateLimit'
 
 export interface CheckoutTransactionInfo {
@@ -167,9 +168,14 @@ export const completeSimulatedCheckout = createServerFn({ method: 'POST' })
         status: schema.orders.status,
         unitPrice: schema.orders.unitPrice,
         gigPrice: schema.gigs.price,
+        gigTitle: schema.gigs.title,
+        sellerId: schema.gigs.sellerId,
+        sellerName: schema.users.name,
+        sellerEmail: schema.users.email,
       })
       .from(schema.orders)
       .innerJoin(schema.gigs, eq(schema.orders.gigId, schema.gigs.gigId))
+      .innerJoin(schema.users, eq(schema.gigs.sellerId, schema.users.userId))
       .where(eq(schema.orders.orderId, data.orderId))
       .limit(1)
 
@@ -240,11 +246,21 @@ export const completeSimulatedCheckout = createServerFn({ method: 'POST' })
       }
     }
 
+    const amountNumber = Number.parseFloat(settled.amount)
+    await createNotification({
+      userId: order.sellerId,
+      type: 'order_paid',
+      title: `Payment received for Order #${data.orderId}`,
+      body: `${user.name} paid RM ${amountNumber.toFixed(2)} for "${order.gigTitle}" (${settled.referenceNumber}).`,
+      href: '/dashboard?mode=selling',
+      email: { to: order.sellerEmail, name: order.sellerName },
+    })
+
     return {
       ok: true as const,
       referenceNumber: settled.referenceNumber,
       bankName: settled.bankName,
-      amount: Number.parseFloat(settled.amount),
+      amount: amountNumber,
       createdAt: settled.createdAt.toISOString(),
     }
   })
@@ -269,6 +285,7 @@ export const transitionOrderStatus = createServerFn({ method: 'POST' })
         orderId: schema.orders.orderId,
         buyerId: schema.orders.buyerId,
         sellerId: schema.gigs.sellerId,
+        gigTitle: schema.gigs.title,
         status: schema.orders.status,
       })
       .from(schema.orders)
@@ -349,6 +366,41 @@ export const transitionOrderStatus = createServerFn({ method: 'POST' })
       }
     }
 
+    if (data.action === 'cancel') {
+      await createNotification({
+        userId: order.sellerId,
+        type: 'order_cancelled',
+        title: `Order #${order.orderId} cancelled`,
+        body: `${user.name} cancelled the pending order for "${order.gigTitle}".`,
+        href: '/dashboard?mode=selling',
+      })
+    } else if (data.action === 'deliver') {
+      const [buyerRow] = await db
+        .select({ name: schema.users.name, email: schema.users.email })
+        .from(schema.users)
+        .where(eq(schema.users.userId, order.buyerId))
+        .limit(1)
+
+      await createNotification({
+        userId: order.buyerId,
+        type: 'order_delivered',
+        title: `Order #${order.orderId} marked delivered`,
+        body: `${user.name} marked "${order.gigTitle}" as delivered. Review the handover and confirm completion.`,
+        href: '/dashboard?mode=buying',
+        email: buyerRow
+          ? { to: buyerRow.email, name: buyerRow.name }
+          : null,
+      })
+    } else {
+      await createNotification({
+        userId: order.sellerId,
+        type: 'order_completed',
+        title: `Order #${order.orderId} completed`,
+        body: `${user.name} confirmed completion for "${order.gigTitle}".`,
+        href: '/dashboard?mode=selling',
+      })
+    }
+
     return {
       ok: true as const,
       newStatus: nextStatus,
@@ -379,6 +431,7 @@ export const submitOrderReview = createServerFn({ method: 'POST' })
       .select({
         orderId: schema.orders.orderId,
         gigId: schema.orders.gigId,
+        gigTitle: schema.gigs.title,
         buyerId: schema.orders.buyerId,
         sellerId: schema.gigs.sellerId,
         status: schema.orders.status,
@@ -423,6 +476,14 @@ export const submitOrderReview = createServerFn({ method: 'POST' })
       sellerId: order.sellerId,
       rating: data.rating,
       reviewText: data.reviewText,
+    })
+
+    await createNotification({
+      userId: order.sellerId,
+      type: 'review_received',
+      title: `New ${data.rating}-star review`,
+      body: `${user.name} reviewed "${order.gigTitle}".`,
+      href: `/gigs/${order.gigId}`,
     })
 
     return {

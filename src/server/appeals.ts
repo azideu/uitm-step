@@ -5,6 +5,7 @@ import { getDb, schema } from '../db'
 import { shortCampusName } from '../lib/uitm'
 import { getCurrentUser } from './auth'
 import { requireBannedUser } from './guard'
+import { notifyVerifiedAdmins } from './notify'
 import { checkRateLimit } from './rateLimit'
 
 export interface BanAppealView {
@@ -155,6 +156,13 @@ export const submitBanAppeal = createServerFn({ method: 'POST' })
         adminNote: schema.banAppeals.adminNote,
         createdAt: schema.banAppeals.createdAt,
       })
+
+    await notifyVerifiedAdmins({
+      type: 'appeal_submitted',
+      title: 'New ban appeal submitted',
+      body: `${guard.user.name} (${guard.user.studentId}) submitted a suspension appeal.`,
+      href: '/admin?tab=appeals',
+    })
 
     return {
       ok: true as const,

@@ -12,6 +12,7 @@ const EXPECTED_TABLES = [
   'gig_tags',
   'gigs',
   'messages',
+  'notifications',
   'orders',
   'password_reset_tokens',
   'reports',
